@@ -655,6 +655,13 @@
         }
       },
       "convertOutput": "Конвертировать вывод",
+      "sprite": "Спрайт",
+      "motd": {
+        "alignment": "Выравнивание MOTD",
+        "left": "Слева",
+        "center": "По центру",
+        "right": "Справа"
+      },
       "miniTags": "MiniMessage теги",
       "miniTagGroups": {
         "decoration": "Декорации",

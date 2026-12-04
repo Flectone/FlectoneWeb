@@ -655,6 +655,13 @@
         }
       },
       "convertOutput": "Convert output",
+      "sprite": "Sprite",
+      "motd": {
+        "alignment": "MOTD alignment",
+        "left": "Left",
+        "center": "Center",
+        "right": "Right"
+      },
       "miniTags": "MiniMessage tags",
       "miniTagGroups": {
         "decoration": "Decorations",
