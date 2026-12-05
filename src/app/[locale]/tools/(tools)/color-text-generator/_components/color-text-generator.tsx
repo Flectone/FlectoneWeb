@@ -7,7 +7,7 @@ import {
   TextDecoration,
 } from "minimessage-js/dist/minimessage.esm.js"
 import { useTranslations } from "next-intl"
-import { Copy, Eraser, Plus } from "lucide-react"
+import { ChevronDown, Copy, Eraser, Plus } from "lucide-react"
 import { HexColorPicker } from "react-colorful"
 import MinecraftChat from "@/components/assets/minecraft-chat"
 import MinecraftTab from "@/components/assets/minecraft-tab"
@@ -16,6 +16,13 @@ import { Field, FieldGroup, FieldTitle } from "@/components/ui/field"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Label } from "@/components/ui/label"
 import {
   InputGroup,
@@ -26,10 +33,13 @@ import {
 import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 import {
+  DEFAULT_SPRITE_VERSION,
   getSpriteUrl,
   parsePreview,
   previewMiniMessage,
   renderMiniMessagePreview,
+  SPRITE_VERSIONS,
+  type SpriteVersion,
 } from "./minimessage-preview"
 
 const LEGACY_COLORS = [
@@ -219,8 +229,13 @@ function limitInput(value: string, mode: PreviewMode): string {
 
 function RenderedText({
   raw,
+  spriteVersion,
   style,
-}: Readonly<{ raw: string; style?: React.CSSProperties }>) {
+}: Readonly<{
+  raw: string
+  spriteVersion: SpriteVersion
+  style?: React.CSSProperties
+}>) {
   const t = useTranslations("FlectoneTools.ColorTextGenerator")
   const targetRef = useRef<HTMLSpanElement>(null)
   const filterId = useId()
@@ -230,8 +245,8 @@ function RenderedText({
     const target = targetRef.current
     if (!target) return
 
-    return renderMiniMessagePreview(component, target, filterId)
-  }, [component, filterId])
+    return renderMiniMessagePreview(component, target, filterId, spriteVersion)
+  }, [component, filterId, spriteVersion])
 
   if (
     !raw.trim() ||
@@ -498,6 +513,9 @@ export default function ColorTextGenerator() {
   const [format, setFormat] = useState<"legacy" | "minimessage">("legacy")
   const [convertOutput, setConvertOutput] = useState(true)
   const [previewMode, setPreviewMode] = useState<PreviewMode>("Chat")
+  const [spriteVersion, setSpriteVersion] = useState<SpriteVersion>(
+    DEFAULT_SPRITE_VERSION
+  )
   const [pickerColor, setPickerColor] = useState("#ff0000")
   const [showPicker, setShowPicker] = useState(false)
   const [motdAlignment, setMotdAlignment] = useState<MotdAlignment>("left")
@@ -675,6 +693,7 @@ export default function ColorTextGenerator() {
                 <div className="flex items-start gap-1">
                   <div className="flex items-center gap-1">
                     <RenderedText
+                      spriteVersion={spriteVersion}
                       raw={raw}
                       style={{
                         ...mc,
@@ -700,6 +719,7 @@ export default function ColorTextGenerator() {
                     <p className="text-[#ABD5E3]! [text-shadow:1.2px_1.2px_0px_#212F38]">
                       MISQZY:&#160;
                       <RenderedText
+                        spriteVersion={spriteVersion}
                         raw={raw}
                         style={{
                           ...mc,
@@ -729,6 +749,7 @@ export default function ColorTextGenerator() {
                 className="absolute -z-1"
               />
               <RenderedText
+                spriteVersion={spriteVersion}
                 raw={raw}
                 style={{
                   ...mc,
@@ -755,6 +776,7 @@ export default function ColorTextGenerator() {
                 className="absolute -z-1 w-48"
               />
               <RenderedText
+                spriteVersion={spriteVersion}
                 raw={raw}
                 style={{
                   ...mc,
@@ -794,10 +816,17 @@ export default function ColorTextGenerator() {
                   </p>
                   <div className="flex shrink-0 items-start gap-[5px]">
                     <p className="pt-px">
-                      <RenderedText raw="&70&8/&76" />
+                      <RenderedText
+                        spriteVersion={spriteVersion}
+                        raw="&70&8/&76"
+                      />
                     </p>
                     <img
-                      src={getSpriteUrl("gui", "server_list/ping_5")}
+                      src={getSpriteUrl(
+                        spriteVersion,
+                        "gui",
+                        "server_list/ping_5"
+                      )}
                       alt=""
                       width={10}
                       height={8}
@@ -809,7 +838,11 @@ export default function ColorTextGenerator() {
                   className="line-clamp-2 min-h-[18px] wrap-anywhere whitespace-pre-wrap"
                   style={{ width: MOTD_WIDTH }}
                 >
-                  <RenderedText raw={motd} style={{ color: "#808080" }} />
+                  <RenderedText
+                    spriteVersion={spriteVersion}
+                    raw={motd}
+                    style={{ color: "#808080" }}
+                  />
                 </div>
               </div>
             </div>
@@ -824,6 +857,7 @@ export default function ColorTextGenerator() {
             />
             <div className="relative z-10 flex items-center justify-center bg-black/50 px-1 text-[2em]">
               <RenderedText
+                spriteVersion={spriteVersion}
                 raw={raw}
                 style={{ ...mc, color: "#Fff", lineHeight: "1" }}
               />
@@ -851,6 +885,7 @@ export default function ColorTextGenerator() {
                 </span>
                 <div className="my-1 h-px w-full bg-[#2d0a63]" />
                 <RenderedText
+                  spriteVersion={spriteVersion}
                   raw={raw}
                   style={{ ...mc, color: "#BE00BE", fontSize: "12px" }}
                 />
@@ -876,6 +911,7 @@ export default function ColorTextGenerator() {
                 {tPreviews("Kick.Content.connection")}
               </span>
               <RenderedText
+                spriteVersion={spriteVersion}
                 raw={raw}
                 style={{
                   ...mc,
@@ -1042,13 +1078,84 @@ export default function ColorTextGenerator() {
                       {t("newline")}
                     </Button>
 
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => insertAtCursor("<sprite:block/oak_log>")}
-                    >
-                      {t("sprite")}
-                    </Button>
+                    <ButtonGroup className="w-full">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="min-w-0 flex-1 px-1.5 text-xs"
+                        onClick={() => insertAtCursor("<sprite:block/oak_log>")}
+                      >
+                        {t("sprite")}
+                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="shrink-0 gap-1 px-1.5 text-xs tabular-nums"
+                              aria-label={`${t("spriteVersion")} ${spriteVersion}`}
+                            >
+                              {spriteVersion}
+                              <ChevronDown className="size-3" />
+                            </Button>
+                          }
+                        />
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-24 min-w-0"
+                        >
+                          <DropdownMenuRadioGroup
+                            value={spriteVersion}
+                            onValueChange={setSpriteVersion}
+                          >
+                            {SPRITE_VERSIONS.map((version) => (
+                              <DropdownMenuRadioItem
+                                key={version}
+                                value={version}
+                                className="py-1 pr-6 text-xs whitespace-nowrap tabular-nums"
+                                closeOnClick
+                              >
+                                {version}
+                              </DropdownMenuRadioItem>
+                            ))}
+                          </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </ButtonGroup>
+
+                    {isMotd && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="px-1.5"
+                            >
+                              {t("motd.alignment")}
+                              <ChevronDown className="size-3" />
+                            </Button>
+                          }
+                        />
+                        <DropdownMenuContent>
+                          <DropdownMenuRadioGroup
+                            value={motdAlignment}
+                            onValueChange={setMotdAlignment}
+                          >
+                            {MOTD_ALIGNMENTS.map((alignment) => (
+                              <DropdownMenuRadioItem
+                                key={alignment}
+                                value={alignment}
+                                closeOnClick
+                              >
+                                {t(`motd.${alignment}`)}
+                              </DropdownMenuRadioItem>
+                            ))}
+                          </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
 
                     <GradientButton
                       disabled={!isMini}
@@ -1080,23 +1187,6 @@ export default function ColorTextGenerator() {
                       </Button>
                     ))}
                   </div>
-                  {isMotd && (
-                    <ButtonGroup aria-label={t("motd.alignment")}>
-                      {MOTD_ALIGNMENTS.map((alignment) => (
-                        <Button
-                          key={alignment}
-                          size="sm"
-                          variant={
-                            alignment === motdAlignment ? "default" : "outline"
-                          }
-                          aria-pressed={alignment === motdAlignment}
-                          onClick={() => setMotdAlignment(alignment)}
-                        >
-                          {t(`motd.${alignment}`)}
-                        </Button>
-                      ))}
-                    </ButtonGroup>
-                  )}
                 </Field>
                 <Field>
                   <FieldTitle>{t("outputFormat")}</FieldTitle>

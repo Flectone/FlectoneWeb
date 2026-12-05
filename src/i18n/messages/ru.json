@@ -656,8 +656,9 @@
       },
       "convertOutput": "Конвертировать вывод",
       "sprite": "Спрайт",
+      "spriteVersion": "Версия Minecraft для спрайтов",
       "motd": {
-        "alignment": "Выравнивание MOTD",
+        "alignment": "Выравнивание",
         "left": "Слева",
         "center": "По центру",
         "right": "Справа"

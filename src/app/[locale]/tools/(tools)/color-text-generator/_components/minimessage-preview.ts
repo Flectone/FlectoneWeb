@@ -6,6 +6,19 @@ import {
   TagResolver,
 } from "minimessage-js/dist/minimessage.esm.js"
 
+export const SPRITE_VERSIONS = [
+  "26.3",
+  "26.2",
+  "26.1.2",
+  "26.1.1",
+  "26.1",
+  "1.21.11",
+  "1.21.10",
+  "1.21.9",
+] as const
+export const DEFAULT_SPRITE_VERSION = SPRITE_VERSIONS[0]
+export type SpriteVersion = (typeof SPRITE_VERSIONS)[number]
+
 const ATLAS_FOLDERS = new Map([
   ["blocks", ""],
   ["items", ""],
@@ -15,8 +28,21 @@ const ATLAS_FOLDERS = new Map([
   ["paintings", "painting/"],
 ])
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg"
+const SPRITE_CACHE_SIZE = 256
 
-export function getSpriteUrl(atlas: string, path: string): string | undefined {
+type SpriteTexture = Pick<
+  ResourcePacks.SpriteRenderInfo,
+  "blob" | "width" | "height"
+>
+
+const spriteCache = new Map<string, Promise<SpriteTexture | null> | null>()
+const renderers = new Map<SpriteVersion, MiniMessage>()
+
+export function getSpriteUrl(
+  version: SpriteVersion,
+  atlas: string,
+  path: string
+): string | undefined {
   const folder = ATLAS_FOLDERS.get(atlas)
   if (
     folder === undefined ||
@@ -26,51 +52,105 @@ export function getSpriteUrl(atlas: string, path: string): string | undefined {
     return
   }
 
-  return `https://raw.githubusercontent.com/misode/mcmeta/1.21.9-assets/assets/minecraft/textures/${folder}${path}.png`
+  return `https://raw.githubusercontent.com/misode/mcmeta/${version}-assets/assets/minecraft/textures/${folder}${path}.png`
 }
 
-const spriteTextures: ResourcePacks = {
-  textures: [],
-  atlases: [],
-  atlasTextures: () => null,
-  sprite(key, atlas) {
-    if (
-      key.namespace() !== "minecraft" ||
-      (atlas && atlas.namespace() !== "minecraft")
-    ) {
-      return null
+async function fetchSpriteTexture(url: string): Promise<SpriteTexture | null> {
+  const response = await fetch(url, { cache: "force-cache" })
+  if (response.status === 404) return null
+  if (!response.ok)
+    throw new Error(`Unable to load sprite (HTTP ${response.status})`)
+
+  const blob = await response.blob()
+  const bitmap = await createImageBitmap(blob)
+  const { width, height } = bitmap
+  bitmap.close()
+  return { blob, width, height }
+}
+
+function loadSpriteTexture(url: string): Promise<SpriteTexture | null> {
+  const cached = spriteCache.get(url)
+  if (cached !== undefined) {
+    spriteCache.delete(url)
+    spriteCache.set(url, cached)
+    return Promise.resolve(cached)
+  }
+
+  const request = fetchSpriteTexture(url).then(
+    (image) => {
+      if (image === null && spriteCache.get(url) === request) {
+        spriteCache.set(url, null)
+      }
+      return image
+    },
+    (error: unknown) => {
+      if (spriteCache.get(url) === request) spriteCache.delete(url)
+      throw error
     }
+  )
+  spriteCache.set(url, request)
 
-    const texture = getSpriteUrl(atlas?.value() ?? "blocks", key.value())
-    if (!texture) return null
+  if (spriteCache.size > SPRITE_CACHE_SIZE) {
+    const oldest = spriteCache.keys().next().value
+    if (oldest) spriteCache.delete(oldest)
+  }
 
-    return {
-      key,
-      atlas: atlas ?? null,
-      async use<T>(
-        callback: (info: ResourcePacks.SpriteRenderInfo) => T
-      ): Promise<Awaited<T>> {
-        const response = await fetch(texture)
-        if (!response.ok) throw new Error(`Missing sprite: ${key.asString()}`)
+  return request
+}
 
-        const blob = await response.blob()
-        const bitmap = await createImageBitmap(blob)
-        const { width, height } = bitmap
-        bitmap.close()
+function createSpriteTextures(version: SpriteVersion): ResourcePacks {
+  return {
+    textures: [],
+    atlases: [],
+    atlasTextures: () => null,
+    sprite(key, atlas) {
+      if (
+        key.namespace() !== "minecraft" ||
+        (atlas && atlas.namespace() !== "minecraft")
+      ) {
+        return null
+      }
 
-        const url = URL.createObjectURL(blob)
-        try {
-          return await callback({ url, blob, width, height, animation: null })
-        } finally {
-          URL.revokeObjectURL(url)
-        }
-      },
-    }
-  },
+      const texture = getSpriteUrl(
+        version,
+        atlas?.value() ?? "blocks",
+        key.value()
+      )
+      if (!texture || spriteCache.get(texture) === null) return null
+
+      return {
+        key,
+        atlas: atlas ?? null,
+        async use<T>(
+          callback: (info: ResourcePacks.SpriteRenderInfo) => T
+        ): Promise<Awaited<T>> {
+          const image = await loadSpriteTexture(texture)
+          if (!image) throw new Error(`Missing sprite: ${key.asString()}`)
+
+          const url = URL.createObjectURL(image.blob)
+          try {
+            return await callback({ ...image, url, animation: null })
+          } finally {
+            URL.revokeObjectURL(url)
+          }
+        },
+      }
+    },
+  }
+}
+
+function getPreviewRenderer(version: SpriteVersion): MiniMessage {
+  const cached = renderers.get(version)
+  if (cached) return cached
+
+  const renderer = MiniMessage.builder()
+    .resourcePacks(createSpriteTextures(version))
+    .build()
+  renderers.set(version, renderer)
+  return renderer
 }
 
 export const previewMiniMessage = MiniMessage.builder()
-  .resourcePacks(spriteTextures)
   .editTags((tags) =>
     tags.resolver(
       TagResolver.dynamic("padding", (args) => {
@@ -93,10 +173,11 @@ export function parsePreview(input: string): Component {
 export function renderMiniMessagePreview(
   component: Component,
   target: HTMLElement,
-  filterPrefix: string
+  filterPrefix: string,
+  version: SpriteVersion
 ) {
   const content = document.createElement("span")
-  previewMiniMessage.toHTML(component, content)
+  getPreviewRenderer(version).toHTML(component, content)
   target.replaceChildren(content)
 
   const definitions = document.createElementNS(SVG_NAMESPACE, "svg")

@@ -656,8 +656,9 @@
       },
       "convertOutput": "Convert output",
       "sprite": "Sprite",
+      "spriteVersion": "Minecraft sprite version",
       "motd": {
-        "alignment": "MOTD alignment",
+        "alignment": "Alignment",
         "left": "Left",
         "center": "Center",
         "right": "Right"
