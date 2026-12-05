@@ -27,6 +27,7 @@
     "js-md5": "^0.10.0",
     "lucide-react": "^1.31.0",
     "lucide-static": "^1.31.0",
+    "minimessage-js": "2.1.2",
     "motion": "^14.0.0",
     "next": "16.4.6",
     "next-intl": "^4.13.6",

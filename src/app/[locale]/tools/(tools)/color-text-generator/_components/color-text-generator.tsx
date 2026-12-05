@@ -1,32 +1,46 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, useCallback, useMemo, useId } from "react"
+import { flushSync } from "react-dom"
+import {
+  ComponentFlattener,
+  TextDecoration,
+} from "minimessage-js/dist/minimessage.esm.js"
 import { useTranslations } from "next-intl"
-import { Copy, Eraser, Plus } from "lucide-react"
+import { ChevronDown, Copy, Eraser, Plus } from "lucide-react"
 import { HexColorPicker } from "react-colorful"
 import MinecraftChat from "@/components/assets/minecraft-chat"
 import MinecraftTab from "@/components/assets/minecraft-tab"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Field,
-  FieldContent,
-  FieldGroup,
-  FieldTitle,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { Field, FieldGroup, FieldTitle } from "@/components/ui/field"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
-  InputGroupInput,
   InputGroupTextarea,
 } from "@/components/ui/input-group"
 import { toast } from "@/components/ui/toast"
+import { cn } from "@/lib/utils"
+import {
+  DEFAULT_SPRITE_VERSION,
+  getSpriteUrl,
+  parsePreview,
+  previewMiniMessage,
+  renderMiniMessagePreview,
+  SPRITE_VERSIONS,
+  type SpriteVersion,
+} from "./minimessage-preview"
 
 const LEGACY_COLORS = [
   { code: "0", hex: "#000000" },
@@ -46,25 +60,6 @@ const LEGACY_COLORS = [
   { code: "e", hex: "#FFFF55" },
   { code: "f", hex: "#FFFFFF" },
 ]
-
-const MM_COLOR_TO_HEX: Record<string, string> = {
-  black: "#000000",
-  dark_blue: "#0000AA",
-  dark_green: "#00AA00",
-  dark_aqua: "#00AAAA",
-  dark_red: "#AA0000",
-  dark_purple: "#AA00AA",
-  gold: "#FFAA00",
-  gray: "#AAAAAA",
-  dark_gray: "#555555",
-  blue: "#5555FF",
-  green: "#55FF55",
-  aqua: "#55FFFF",
-  red: "#FF5555",
-  light_purple: "#FF55FF",
-  yellow: "#FFFF55",
-  white: "#FFFFFF",
-}
 
 const LEGACY_CODE_TO_MM: Record<string, string> = {
   "0": "black",
@@ -96,12 +91,6 @@ interface MiniTag {
 
 const MINI_TAGS: MiniTag[] = [
   {
-    label: "gradient",
-    insert: "<gradient:#ff0000:#0000ff>text</gradient>",
-    cursorOffset: -15,
-  },
-  { label: "rainbow", insert: "<rainbow>text</rainbow>", cursorOffset: -14 },
-  {
     label: "transition",
     insert: "<transition:#ff0000:#0000ff:0>text</transition>",
     cursorOffset: -17,
@@ -131,37 +120,12 @@ const MINI_TAGS: MiniTag[] = [
     insert: "<font:minecraft:uniform>text</font>",
     cursorOffset: -11,
   },
-  { label: "keybind", insert: "<key:key.jump>", cursorOffset: 0 },
-  { label: "lang", insert: "<lang:item.minecraft.diamond>", cursorOffset: 0 },
-  { label: "score", insert: "<score:playername:objective>", cursorOffset: 0 },
-  { label: "selector", insert: "<selector:@s>", cursorOffset: 0 },
-  { label: "nbt", insert: "<nbt:entity:'@s':Health>", cursorOffset: 0 },
-  { label: "newline", insert: "<newline>", cursorOffset: 0 },
+  { label: "keybind", insert: "<key:key.jump>" },
+  { label: "lang", insert: "<lang:item.minecraft.diamond>" },
+  { label: "score", insert: "<score:playername:objective>" },
+  { label: "selector", insert: "<selector:@s>" },
+  { label: "nbt", insert: "<nbt:entity:'@s':Health>" },
 ]
-
-const KNOWN_TAGS = new Set([
-  ...MINI_TAGS.map((t) => t.label.toLowerCase()),
-  "bold",
-  "italic",
-  "underlined",
-  "strikethrough",
-  "obfuscated",
-  "reset",
-  "newline",
-  "rainbow",
-  "gradient",
-  "transition",
-  "hover",
-  "click",
-  "key",
-  "lang",
-  "score",
-  "selector",
-  "nbt",
-  "font",
-  "insertion",
-  "shadow",
-])
 
 type PreviewMode =
   "Chat" | "Sign" | "Book" | "Motd" | "Nickname" | "Lore" | "Kick" | "Tab"
@@ -175,525 +139,130 @@ const PREVIEW_MODES: PreviewMode[] = [
   "Kick",
   "Tab",
 ]
+const PREVIEW_LIMITS: Partial<
+  Record<PreviewMode, { lines: number; columns: number }>
+> = {
+  Sign: { lines: 4, columns: 16 },
+  Book: { lines: 11, columns: 16 },
+  Nickname: { lines: 1, columns: 16 },
+}
 
-interface ParsedNode {
+const MOTD_ALIGNMENTS = ["left", "center", "right"] as const
+type MotdAlignment = (typeof MOTD_ALIGNMENTS)[number]
+
+const MOTD_ROW_WIDTH = 305
+const MOTD_WIDTH = MOTD_ROW_WIDTH - 4 - 32 - 2
+const MOTD_SPACE_WIDTH = 4
+const SPRITE_SIZE = 8
+const MOTD_FONT = "10px Minecraft"
+const MOTD_BOLD_FONT = "10px MinecraftBold"
+const TEXT_TOKENS =
+  /(?:&|§)([0-9a-fklmnor])|(?:&|§)(#[0-9a-f]{6})|<\/([a-z_]+)>|<((?:[^<>"'\n]|"[^"\n]*"|'[^'\n]*')+)>|([^&§<>\n]+|[<>&§])|(\n)/gi
+const NEWLINE_TAGS = /^(?:br|newline)\/?$/i
+const MOTD_OBJECT = "\uFFFC"
+const motdFlattener = ComponentFlattener.basic()
+  .toBuilder()
+  .mapper("object", () => MOTD_OBJECT)
+  .build()
+interface MotdEdit {
   text: string
-  color: string | null
-  bold: boolean
-  italic: boolean
-  underline: boolean
-  strikethrough: boolean
-  obfuscated: boolean
-  gradient: string[] | null
-  gradientPhase: number
-  rainbow: boolean
-  rainbowPhase: number
-  transition: { colors: string[]; phase: number } | null
-  hoverText: string | null
-  clickAction: string | null
-  clickValue: string | null
-  newline: boolean
+  start: number
+  end: number
 }
 
-interface ParserState {
-  color: string | null
-  bold: boolean
-  italic: boolean
-  underline: boolean
-  strikethrough: boolean
-  obfuscated: boolean
-  gradient: string[] | null
-  gradientPhase: number
-  rainbow: boolean
-  rainbowPhase: number
-  transition: { colors: string[]; phase: number } | null
-  hoverText: string | null
-  clickAction: string | null
-  clickValue: string | null
-}
-
-function emptyState(): ParserState {
+function readMotdEdit(input: HTMLTextAreaElement): MotdEdit {
   return {
-    color: null,
-    bold: false,
-    italic: false,
-    underline: false,
-    strikethrough: false,
-    obfuscated: false,
-    gradient: null,
-    gradientPhase: 0,
-    rainbow: false,
-    rainbowPhase: 0,
-    transition: null,
-    hoverText: null,
-    clickAction: null,
-    clickValue: null,
+    text: input.value,
+    start: input.selectionStart,
+    end: input.selectionEnd,
   }
-}
-
-function resolveColor(s: string): string | null {
-  if (MM_COLOR_TO_HEX[s.toLowerCase()]) return MM_COLOR_TO_HEX[s.toLowerCase()]
-  if (/^#[0-9a-fA-F]{6}$/.test(s)) return s
-  return null
-}
-
-function parseNodes(raw: string): ParsedNode[] {
-  const nodes: ParsedNode[] = []
-  const stack: Array<{ tag: string; savedState: ParserState }> = []
-  let state = emptyState()
-
-  const re =
-    /(?:&|§)([0-9a-fA-Fklmnor])|(?:&|§)(#[0-9a-fA-F]{6})|<\/([a-zA-Z_]+)>|<([^>]+)>|([^&§<>\n]+|[<>])|(\n)/gi
-  let m: RegExpExecArray | null
-
-  while ((m = re.exec(raw)) !== null) {
-    if (m[1] !== undefined) {
-      const code = m[1].toLowerCase()
-      if (code === "r") {
-        state = emptyState()
-      } else if (LEGACY_CODE_TO_MM[code]) {
-        state = {
-          ...state,
-          color: MM_COLOR_TO_HEX[LEGACY_CODE_TO_MM[code]],
-          gradient: null,
-          rainbow: false,
-          transition: null,
-        }
-      } else {
-        if (code === "l") state = { ...state, bold: true }
-        if (code === "o") state = { ...state, italic: true }
-        if (code === "n") state = { ...state, underline: true }
-        if (code === "m") state = { ...state, strikethrough: true }
-        if (code === "k") state = { ...state, obfuscated: true }
-      }
-    } else if (m[2] !== undefined) {
-      state = {
-        ...state,
-        color: m[2],
-        gradient: null,
-        rainbow: false,
-        transition: null,
-      }
-    } else if (m[3] !== undefined) {
-      const tag = m[3].toLowerCase()
-      const idx = [...stack]
-        .reverse()
-        .findIndex((s) => s.tag === tag || s.tag.startsWith(tag + ":"))
-      if (idx !== -1) {
-        const ri = stack.length - 1 - idx
-        state = { ...stack[ri].savedState }
-        stack.splice(ri, 1)
-      }
-    } else if (m[4] !== undefined) {
-      const raw_tag = m[4]
-      const lower = raw_tag.toLowerCase()
-      const tagName = lower.split(":")[0]
-
-      if (!KNOWN_TAGS.has(tagName) && resolveColor(raw_tag) === null) {
-        nodes.push({ text: `<${raw_tag}>`, ...state, newline: false })
-        continue
-      }
-
-      if (lower === "newline") {
-        nodes.push({ text: "\n", ...state, newline: true })
-        continue
-      }
-
-      stack.push({ tag: tagName, savedState: { ...state } })
-      const next = { ...state }
-
-      if (resolveColor(raw_tag)) {
-        Object.assign(next, {
-          color: resolveColor(raw_tag),
-          gradient: null,
-          rainbow: false,
-          transition: null,
-        })
-      } else if (lower.startsWith("gradient:")) {
-        const parts = raw_tag.slice(9).split(":")
-        const maybePhase = Number.parseFloat(parts.at(-1) as string)
-        const hasPhase =
-          !Number.isNaN(maybePhase) &&
-          /^-?\d*\.?\d+$/.test(parts.at(-1) as string)
-        const colors = (hasPhase ? parts.slice(0, -1) : parts).map(
-          (p) => resolveColor(p) ?? p
-        )
-        Object.assign(next, {
-          gradient: colors,
-          gradientPhase: hasPhase ? maybePhase : 0,
-          color: null,
-          rainbow: false,
-          transition: null,
-        })
-      } else if (lower.startsWith("rainbow")) {
-        Object.assign(next, {
-          rainbow: true,
-          rainbowPhase: parseFloat(raw_tag.slice(8)) || 0,
-          color: null,
-          gradient: null,
-          transition: null,
-        })
-      } else if (lower.startsWith("transition:")) {
-        const parts = raw_tag.slice(11).split(":")
-        const maybePhase = Number.parseFloat(parts.at(-1) as string)
-        const hasPhase = !Number.isNaN(maybePhase)
-        const colors = (hasPhase ? parts.slice(0, -1) : parts).map(
-          (p) => resolveColor(p) ?? p
-        )
-        Object.assign(next, {
-          transition: { colors, phase: hasPhase ? maybePhase : 0 },
-          color: null,
-          gradient: null,
-          rainbow: false,
-        })
-      } else if (lower === "bold") {
-        next.bold = true
-      } else if (lower === "italic") {
-        next.italic = true
-      } else if (lower === "underlined") {
-        next.underline = true
-      } else if (lower === "strikethrough") {
-        next.strikethrough = true
-      } else if (lower === "obfuscated") {
-        next.obfuscated = true
-      } else if (lower === "reset") {
-        Object.assign(next, emptyState())
-      } else if (lower.startsWith("hover:show_text:")) {
-        next.hoverText = raw_tag.slice(16).replaceAll(/^['"]|['"]$/g, "")
-        next.underline = true
-      } else if (
-        lower.startsWith("hover:show_item:") ||
-        lower.startsWith("hover:show_entity:")
-      ) {
-        next.hoverText = raw_tag.replaceAll(/^['"]|['"]$/g, "")
-        next.underline = true
-      } else if (lower.startsWith("click:")) {
-        const rest = raw_tag.slice(6)
-        const ci = rest.indexOf(":")
-        if (ci !== -1) {
-          next.clickAction = rest.slice(0, ci)
-          next.clickValue = rest.slice(ci + 1).replaceAll(/^['"]|['"]$/g, "")
-          next.underline = true
-        }
-      }
-
-      state = next
-    } else if (m[5] !== undefined) {
-      if (m[5]) nodes.push({ text: m[5], ...state, newline: false })
-    } else if (m[6] !== undefined) {
-      nodes.push({ text: "\n", ...state, newline: true })
-    }
-  }
-
-  return nodes
 }
 
 function truncateLineClean(line: string, maxChars: number): string {
-  const re =
-    /(?:&|§)([0-9a-fA-Fklmnor])|(?:&|§)(#[0-9a-fA-F]{6})|<\/([a-zA-Z_]+)>|<([^>]+)>|([^&§<>\n]+|[<>])|(\n)/gi
-  const tokens: Array<{ raw: string; isText: boolean; text: string }> = []
-  let m: RegExpExecArray | null
-  let totalCleanLength = 0
-
-  while ((m = re.exec(line)) !== null) {
-    const rawToken = m[0]
-    let isText = false
-    let textContent = ""
-
-    if (m[5] !== undefined) {
-      isText = true
-      textContent = m[5]
-    } else if (m[4] !== undefined) {
-      const raw_tag = m[4]
-      const tagName = raw_tag.toLowerCase().split(":")[0]
-      if (!KNOWN_TAGS.has(tagName) && resolveColor(raw_tag) === null) {
-        isText = true
-        textContent = `<${raw_tag}>`
-      }
-    }
-
-    tokens.push({ raw: rawToken, isText, text: textContent })
-    if (isText) totalCleanLength += textContent.length
-  }
-
-  if (totalCleanLength <= maxChars) return line
+  const trailingTag = /<([^<>]*)$/.exec(line)
+  const unfinished = trailingTag?.[1].toLowerCase()
+  const openSprite =
+    unfinished !== undefined &&
+    ("sprite".startsWith(unfinished) || unfinished.startsWith("sprite:"))
+      ? trailingTag
+      : null
+  const complete = openSprite ? line.slice(0, openSprite.index) : line
 
   let allowedTextChars = maxChars
   let result = ""
 
-  for (const token of tokens) {
-    if (token.isText) {
-      if (allowedTextChars <= 0) continue
-      if (token.text.length <= allowedTextChars) {
-        result += token.raw
-        allowedTextChars -= token.text.length
-      } else {
-        if (token.raw.startsWith("<") && token.raw.endsWith(">")) {
-          result += token.text.slice(0, allowedTextChars)
-        } else {
-          result += token.raw.slice(0, allowedTextChars)
-        }
-        allowedTextChars = 0
+  for (const [raw, , , , tag, text] of complete.matchAll(TEXT_TOKENS)) {
+    let length = text?.length ?? 0
+    if (tag) {
+      const name = tag.split(":")[0].toLowerCase()
+      if (name === "sprite") {
+        length = parsePreview(raw).type === "object" ? 1 : raw.length
+      } else if (
+        !previewMiniMessage.tags().has(name) &&
+        !NEWLINE_TAGS.test(tag)
+      ) {
+        length = raw.length
       }
-    } else {
-      result += token.raw
+    }
+
+    if (length <= allowedTextChars) {
+      result += raw
+      allowedTextChars -= length
+    } else if (allowedTextChars > 0) {
+      result += raw.slice(0, allowedTextChars)
+      allowedTextChars = 0
     }
   }
-  return result
+  return result + (openSprite?.[0] ?? "")
 }
 
-function hexToRgb(hex: string): [number, number, number] {
-  const n = Number.parseInt(hex.replace("#", ""), 16)
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
-}
+function limitInput(value: string, mode: PreviewMode): string {
+  const limits = PREVIEW_LIMITS[mode]
+  if (!limits) return value
 
-function rgbToHex(r: number, g: number, b: number): string {
-  return "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")
-}
-
-function lerpColor(a: string, b: string, t: number): string {
-  const [ar, ag, ab] = hexToRgb(a)
-  const [br, bg, bb] = hexToRgb(b)
-  return rgbToHex(
-    Math.round(ar + (br - ar) * t),
-    Math.round(ag + (bg - ag) * t),
-    Math.round(ab + (bb - ab) * t)
-  )
-}
-
-function gradientColor(colors: string[], t: number): string {
-  if (colors.length === 1) return colors[0]
-  const scaled = t * (colors.length - 1)
-  const i = Math.min(Math.floor(scaled), colors.length - 2)
-  return lerpColor(colors[i], colors[i + 1], scaled - i)
-}
-
-function hslToHex(h: number): string {
-  const s = 1,
-    l = 0.5
-  const q = l * (1 + s)
-  const p = 2 * l - q
-  const hue2rgb = (t: number) => {
-    if (t < 0) t += 1
-    if (t > 1) t -= 1
-    if (t < 1 / 6) return p + (q - p) * 6 * t
-    if (t < 1 / 2) return q
-    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
-    return p
-  }
-  return rgbToHex(
-    Math.round(hue2rgb(h + 1 / 3) * 255),
-    Math.round(hue2rgb(h) * 255),
-    Math.round(hue2rgb(h - 1 / 3) * 255)
-  )
-}
-
-function rainbowAt(t: number, phase = 0): string {
-  return hslToHex((((t + phase) % 1) + 1) % 1)
-}
-
-function ObfuscatedSpan({
-  text,
-  style,
-}: Readonly<{ text: string; style?: React.CSSProperties }>) {
-  const random = () =>
-    text
-      .split("")
-      .map(
-        () =>
-          OBFUSCATED_CHARS[Math.floor(Math.random() * OBFUSCATED_CHARS.length)]
-      )
-  const [chars, setChars] = useState(random)
-
-  useEffect(() => {
-    const id = setInterval(() => setChars(random()), 50)
-    return () => clearInterval(id)
-  }, [random, text])
-
-  return (
-    <span
-      style={{
-        ...style,
-        fontVariantNumeric: "tabular-nums",
-        display: "inline-block",
-      }}
-    >
-      {chars.join("")}
-    </span>
-  )
-}
-
-function GradientSpan({
-  text,
-  colors,
-  phase,
-  style,
-}: Readonly<{
-  text: string
-  colors: string[]
-  phase: number
-  style?: React.CSSProperties
-}>) {
-  return (
-    <span style={style}>
-      {text.split("").map((ch, i) => (
-        <span
-          key={i}
-          style={{
-            color: gradientColor(
-              colors,
-              text.length <= 1 ? 0 : (i / (text.length - 1) + phase) % 1
-            ),
-          }}
-        >
-          {ch}
-        </span>
-      ))}
-    </span>
-  )
-}
-
-function RainbowSpan({
-  text,
-  phase,
-  style,
-}: Readonly<{ text: string; phase: number; style?: React.CSSProperties }>) {
-  return (
-    <span style={style}>
-      {text.split("").map((ch, i) => (
-        <span
-          key={i}
-          style={{
-            color: rainbowAt(
-              text.length <= 1 ? 0 : i / (text.length - 1),
-              phase
-            ),
-          }}
-        >
-          {ch}
-        </span>
-      ))}
-    </span>
-  )
-}
-
-function HoverTooltip({
-  children,
-  text,
-}: Readonly<{ children: React.ReactNode; text: string }>) {
-  const [show, setShow] = useState(false)
-  return (
-    <span
-      className="relative cursor-default"
-      onMouseEnter={() => setShow(true)}
-      onMouseLeave={() => setShow(false)}
-    >
-      {children}
-      {show && (
-        <span className="pointer-events-none absolute bottom-full left-0 z-50 mb-1 whitespace-nowrap">
-          <span
-            className="block px-2 py-1 text-xs"
-            style={{
-              background: "#100010",
-              border: "1px solid #2d0a63",
-              boxShadow: "2px 2px 0 #2d0a63",
-              fontFamily: "Minecraft, monospace",
-              color: "#fff",
-            }}
-          >
-            <RenderedText raw={text} />
-          </span>
-        </span>
-      )}
-    </span>
-  )
+  return value
+    .split("\n")
+    .slice(0, limits.lines)
+    .map((line) => truncateLineClean(line, limits.columns))
+    .join("\n")
 }
 
 function RenderedText({
   raw,
+  spriteVersion,
   style,
-  isSignMode = false,
 }: Readonly<{
   raw: string
+  spriteVersion: SpriteVersion
   style?: React.CSSProperties
-  isSignMode?: boolean
 }>) {
   const t = useTranslations("FlectoneTools.ColorTextGenerator")
+  const targetRef = useRef<HTMLSpanElement>(null)
+  const filterId = useId()
+  const component = useMemo(() => parsePreview(toMiniMessage(raw)), [raw])
 
-  const nodes = parseNodes(raw)
-  if (!nodes.length || !raw.trim())
+  useEffect(() => {
+    const target = targetRef.current
+    if (!target) return
+
+    return renderMiniMessagePreview(component, target, filterId, spriteVersion)
+  }, [component, filterId, spriteVersion])
+
+  if (
+    !raw.trim() ||
+    (component.type === "text" &&
+      !component.content() &&
+      !component.children().length)
+  ) {
     return <span style={{ ...style, opacity: 0.3 }}>{t("preview")}</span>
+  }
+
   return (
-    <span style={style}>
-      {nodes.map((node, i) => {
-        if (node.newline) return <br key={i} />
-
-        const fmt: React.CSSProperties = {
-          fontWeight: node.bold ? "bold" : undefined,
-          fontStyle: node.italic ? "italic" : undefined,
-          textDecoration:
-            [
-              node.underline && "underline",
-              node.strikethrough && "line-through",
-            ]
-              .filter(Boolean)
-              .join(" ") || undefined,
-        }
-
-        let inner: React.ReactNode
-        if (node.obfuscated)
-          inner = (
-            <ObfuscatedSpan
-              text={node.text}
-              style={{ ...fmt, color: node.color ?? undefined }}
-            />
-          )
-        else if (node.gradient)
-          inner = (
-            <GradientSpan
-              text={node.text}
-              colors={node.gradient}
-              phase={node.gradientPhase}
-              style={fmt}
-            />
-          )
-        else if (node.rainbow)
-          inner = (
-            <RainbowSpan
-              text={node.text}
-              phase={node.rainbowPhase}
-              style={fmt}
-            />
-          )
-        else if (node.transition)
-          inner = (
-            <span
-              style={{
-                ...fmt,
-                color: gradientColor(
-                  node.transition.colors,
-                  node.transition.phase
-                ),
-              }}
-            >
-              {node.text}
-            </span>
-          )
-        else
-          inner = (
-            <span style={{ ...fmt, color: node.color ?? undefined }}>
-              {node.text}
-            </span>
-          )
-        if (node.hoverText)
-          inner = (
-            <HoverTooltip key={i} text={node.hoverText}>
-              {inner}
-            </HoverTooltip>
-          )
-        return <span key={i}>{inner}</span>
-      })}
-    </span>
+    <span
+      ref={targetRef}
+      className="whitespace-pre-wrap [&_[data-mm-sprite]]:mr-[0.4em] [&_[data-mm-sprite]]:h-auto! [&_[data-mm-sprite]]:w-[0.8em]! [&_[data-mm-sprite]]:align-top! [&_[data-mm-sprite]_canvas]:h-auto!"
+      style={style}
+    />
   )
 }
 
@@ -737,6 +306,67 @@ function toLegacy(raw: string): string {
 function convertText(raw: string, isMini: boolean, doConvert: boolean): string {
   if (!doConvert) return raw
   return isMini ? toMiniMessage(raw) : toLegacy(raw).replace(/\n/g, "\\n")
+}
+
+function alignMotd(
+  raw: string,
+  alignment: MotdAlignment,
+  measure: CanvasRenderingContext2D | null
+): string {
+  if (alignment === "left" || !measure) return raw
+
+  const widths = [0]
+  const boldStack: boolean[] = []
+  motdFlattener.flatten(parsePreview(toMiniMessage(raw)), {
+    pushStyle(style) {
+      const bold = style.decoration(TextDecoration.BOLD)
+      boldStack.push(
+        bold === TextDecoration.State.NOT_SET
+          ? (boldStack.at(-1) ?? false)
+          : bold === TextDecoration.State.TRUE
+      )
+    },
+    popStyle() {
+      boldStack.pop()
+    },
+    component(text) {
+      if (text === MOTD_OBJECT) {
+        widths[widths.length - 1] += SPRITE_SIZE + MOTD_SPACE_WIDTH
+        return
+      }
+
+      measure.font = boldStack.at(-1) ? MOTD_BOLD_FONT : MOTD_FONT
+      text.split("\n").forEach((line, index) => {
+        if (index > 0) widths.push(0)
+        widths[widths.length - 1] += measure.measureText(line).width
+      })
+    },
+  })
+
+  const starts = [0]
+  for (const token of raw.matchAll(TEXT_TOKENS)) {
+    if (token[6] || (token[4] && NEWLINE_TAGS.test(token[4]))) {
+      starts.push(token.index + token[0].length)
+    }
+  }
+
+  return starts
+    .map((start, line) => {
+      const content = raw.slice(start, starts[line + 1])
+      const freeWidth = Math.max(0, MOTD_WIDTH - Math.ceil(widths[line] ?? 0))
+      const offset = alignment === "center" ? freeWidth / 2 : freeWidth
+      const spaces = Math.floor(offset / MOTD_SPACE_WIDTH)
+      return spaces && widths[line] ? `<padding:${spaces}>${content}` : content
+    })
+    .join("")
+}
+
+function convertMotd(raw: string, isMini: boolean, doConvert: boolean): string {
+  if (!doConvert) return raw
+  if (isMini) return toMiniMessage(raw)
+
+  const legacy = /<\/[a-z_]+>/i.test(raw) ? raw : toLegacy(raw)
+  return legacy.replaceAll("\n", "<newline>")
 }
 
 function ColorButton({
@@ -862,7 +492,11 @@ function RainbowButton({
       {text.split("").map((ch, i) => (
         <span
           key={i}
-          style={disabled ? {} : { color: rainbowAt(i / (text.length - 1)) }}
+          style={
+            disabled
+              ? undefined
+              : { color: `hsl(${(i / (text.length - 1)) * 360} 100% 50%)` }
+          }
         >
           {ch}
         </span>
@@ -876,89 +510,173 @@ export default function ColorTextGenerator() {
   const tPreviews = useTranslations("FlectoneTools.ColorTextGenerator.Previews")
 
   const [raw, setRaw] = useState("")
-  const [tabHeader, setTabHeader] = useState("")
-  const [tabFooter, setTabFooter] = useState("")
   const [format, setFormat] = useState<"legacy" | "minimessage">("legacy")
   const [convertOutput, setConvertOutput] = useState(true)
   const [previewMode, setPreviewMode] = useState<PreviewMode>("Chat")
+  const [spriteVersion, setSpriteVersion] = useState<SpriteVersion>(
+    DEFAULT_SPRITE_VERSION
+  )
   const [pickerColor, setPickerColor] = useState("#ff0000")
   const [showPicker, setShowPicker] = useState(false)
-  const [maxLines, setMaxLines] = useState<number>()
-  const [maxCharsPerLine, setMaxCharsPerLine] = useState<number>()
+  const [motdAlignment, setMotdAlignment] = useState<MotdAlignment>("left")
+  const [motdMeasure, setMotdMeasure] =
+    useState<CanvasRenderingContext2D | null>(null)
   const pickerRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const tabHeaderRef = useRef<HTMLTextAreaElement>(null)
-  const tabFooterRef = useRef<HTMLTextAreaElement>(null)
+  const motdHistory = useRef<{ undo: MotdEdit[]; redo: MotdEdit[] }>({
+    undo: [],
+    redo: [],
+  })
+  const beforeMotdInput = useRef<MotdEdit | null>(null)
+  const isMotd = previewMode === "Motd"
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+  const applyMotdEdit = useCallback((edit: MotdEdit) => {
+    const input = textareaRef.current
+    if (!input) return
+
+    flushSync(() => setRaw(edit.text))
+    input.focus()
+    input.setSelectionRange(edit.start, edit.end)
+  }, [])
+
+  const restoreMotdEdit = useCallback(
+    (redo: boolean) => {
+      const input = textareaRef.current
+      if (!input) return
+
+      const history = motdHistory.current
+      const edit = (redo ? history.redo : history.undo).pop()
+      if (!edit) return
+
+      const target = redo ? history.undo : history.redo
+      target.push(readMotdEdit(input))
+      beforeMotdInput.current = null
+      applyMotdEdit(edit)
+    },
+    [applyMotdEdit]
+  )
+
+  useEffect(() => {
+    const input = textareaRef.current
+    if (!isMotd || !input) return
+
+    const beforeInput = (event: InputEvent) => {
+      if (
+        event.inputType === "historyUndo" ||
+        event.inputType === "historyRedo"
+      ) {
+        event.preventDefault()
+        restoreMotdEdit(event.inputType === "historyRedo")
+      } else if (!event.isComposing || !beforeMotdInput.current) {
+        beforeMotdInput.current = readMotdEdit(input)
+      }
+    }
+
+    input.addEventListener("beforeinput", beforeInput)
+    return () => input.removeEventListener("beforeinput", beforeInput)
+  }, [isMotd, restoreMotdEdit])
+
+  const recordMotdEdit = (edit: MotdEdit, text: string) => {
+    if (edit.text === text) return
+    const history = motdHistory.current
+    history.undo.push(edit)
+    if (history.undo.length > 100) history.undo.shift()
+    history.redo.length = 0
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    if (isMotd && !(e.nativeEvent as InputEvent).isComposing) {
+      const edit = beforeMotdInput.current ?? {
+        text: raw,
+        start: e.target.selectionStart,
+        end: e.target.selectionEnd,
+      }
+      recordMotdEdit(edit, e.target.value)
+      beforeMotdInput.current = null
+    }
+    setRaw(limitInput(e.target.value, previewMode))
+  }
+
+  const handleMotdShortcut = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.nativeEvent.isComposing) {
+      return
+    }
+
+    const key = e.key.toLowerCase()
+    if (key !== "z" && key !== "y") return
+
+    e.preventDefault()
+    restoreMotdEdit(e.shiftKey || key === "y")
+  }
+
+  const finishMotdComposition = (
+    e: React.CompositionEvent<HTMLTextAreaElement>
   ) => {
-    const value = e.target.value
-    let processedLines = value.split("\n")
-
-    if (maxCharsPerLine) {
-      processedLines = processedLines.map((line) =>
-        truncateLineClean(line, maxCharsPerLine)
-      )
-    }
-
-    if (maxLines && processedLines.length > maxLines) {
-      processedLines = processedLines.slice(0, maxLines)
-    }
-
-    setRaw(processedLines.join("\n"))
+    const edit = beforeMotdInput.current
+    if (edit) recordMotdEdit(edit, e.currentTarget.value)
+    beforeMotdInput.current = null
   }
 
   useEffect(() => {
-    let processedLines = raw.split("\n")
-    let modified = false
+    if (!isMotd) return
 
-    if (maxCharsPerLine) {
-      processedLines = processedLines.map((line) => {
-        const truncated = truncateLineClean(line, maxCharsPerLine)
-        if (truncated !== line) modified = true
-        return truncated
-      })
+    let active = true
+    Promise.allSettled([
+      document.fonts.load(MOTD_FONT),
+      document.fonts.load(MOTD_BOLD_FONT),
+    ]).then(() => {
+      if (active) {
+        setMotdMeasure(document.createElement("canvas").getContext("2d"))
+      }
+    })
+    return () => {
+      active = false
     }
-
-    if (maxLines && processedLines.length > maxLines) {
-      processedLines = processedLines.slice(0, maxLines)
-      modified = true
-    }
-
-    if (modified) {
-      setRaw(processedLines.join("\n"))
-    }
-  }, [maxLines, maxCharsPerLine])
+  }, [isMotd])
 
   const isMini = format === "minimessage"
+  const motd = isMotd ? alignMotd(raw, motdAlignment, motdMeasure) : raw
+  const output = isMotd
+    ? convertMotd(motd, isMini, convertOutput)
+    : convertText(raw, isMini, convertOutput)
+
+  const editMotd = (
+    text: string,
+    start: number,
+    end: number,
+    cursorOffset = 0
+  ) => {
+    const input = textareaRef.current
+    if (!input) return
+
+    const edit = readMotdEdit(input)
+    const next = edit.text.slice(0, start) + text + edit.text.slice(end)
+    recordMotdEdit(edit, next)
+    beforeMotdInput.current = null
+    const cursor = start + text.length + cursorOffset
+    applyMotdEdit({ text: next, start: cursor, end: cursor })
+  }
 
   const insertAtCursor = (text: string, cursorOffset = 0) => {
     const el = textareaRef.current
     if (!el) return
     const start = el.selectionStart
     const end = el.selectionEnd
-    const val =
-      el === tabHeaderRef.current
-        ? tabHeader
-        : el === tabFooterRef.current
-          ? tabFooter
-          : raw
-    const setter =
-      el === tabHeaderRef.current
-        ? setTabHeader
-        : el === tabFooterRef.current
-          ? setTabFooter
-          : setRaw
-    setter(val.slice(0, start) + text + val.slice(end))
+    if (isMotd) {
+      editMotd(text, start, end, cursorOffset)
+      return
+    }
+
+    const next = el.value.slice(0, start) + text + el.value.slice(end)
+    setRaw(limitInput(next, previewMode))
     requestAnimationFrame(() => {
       el.selectionStart = el.selectionEnd = start + text.length + cursorOffset
       el.focus()
     })
   }
 
-  const insert = (legacy: string, mini: string, cursorOffset = 0) =>
-    insertAtCursor(isMini ? mini : legacy, cursorOffset)
+  const insert = (legacy: string, mini: string) =>
+    insertAtCursor(isMini ? mini : legacy)
 
   const mc: React.CSSProperties = {
     fontFamily: "Minecraft, monospace",
@@ -975,6 +693,7 @@ export default function ColorTextGenerator() {
                 <div className="flex items-start gap-1">
                   <div className="flex items-center gap-1">
                     <RenderedText
+                      spriteVersion={spriteVersion}
                       raw={raw}
                       style={{
                         ...mc,
@@ -1000,6 +719,7 @@ export default function ColorTextGenerator() {
                     <p className="text-[#ABD5E3]! [text-shadow:1.2px_1.2px_0px_#212F38]">
                       MISQZY:&#160;
                       <RenderedText
+                        spriteVersion={spriteVersion}
                         raw={raw}
                         style={{
                           ...mc,
@@ -1029,7 +749,7 @@ export default function ColorTextGenerator() {
                 className="absolute -z-1"
               />
               <RenderedText
-                isSignMode
+                spriteVersion={spriteVersion}
                 raw={raw}
                 style={{
                   ...mc,
@@ -1056,6 +776,7 @@ export default function ColorTextGenerator() {
                 className="absolute -z-1 w-48"
               />
               <RenderedText
+                spriteVersion={spriteVersion}
                 raw={raw}
                 style={{
                   ...mc,
@@ -1070,30 +791,57 @@ export default function ColorTextGenerator() {
         )
       case "Motd":
         return (
-          <div className="as relative flex h-70 w-full items-center justify-center overflow-hidden rounded-lg bg-black p-6 font-[Minecraft]">
+          <div className="@container relative flex min-h-70 w-full items-center justify-center overflow-hidden rounded-lg bg-black p-2 font-[Minecraft]">
             <img
               src="/assets/backgrounds/minecraft_dirt.webp"
               className="absolute inset-0 h-full w-full object-cover"
+              alt=""
             />
-            <div className="z-10 flex w-full items-center bg-black/60 p-1">
-              <div className="flex h-full w-10 shrink-0 items-center">
-                <img
-                  src="/assets/minecraft_server_icon.webp"
-                  className="w-full"
-                  alt=""
-                />
-              </div>
-              <div className="flex h-full w-full flex-col justify-center gap-1 px-1 text-[1em]">
-                <div className="flex w-full items-center justify-between">
-                  <p className="leading-3 text-white!">
+            <div
+              className="z-10 flex shrink-0 items-start gap-[3px] bg-black/60 p-[2px]"
+              style={{
+                width: MOTD_ROW_WIDTH,
+                zoom: `min(3, calc(100cqw / ${MOTD_ROW_WIDTH}px))`,
+              }}
+            >
+              <img
+                src="/assets/minecraft_server_icon.webp"
+                className="size-[32px] shrink-0"
+                alt=""
+              />
+              <div className="min-w-0 flex-1 text-[10px] leading-[9px]">
+                <div className="flex h-[12px] items-start justify-between pr-[5px]">
+                  <p className="pt-px text-white!">
                     {tPreviews("Motd.Content.serverName")}
                   </p>
-                  <p className="leading-3 text-white/50!">0/6</p>
+                  <div className="flex shrink-0 items-start gap-[5px]">
+                    <p className="pt-px">
+                      <RenderedText
+                        spriteVersion={spriteVersion}
+                        raw="&70&8/&76"
+                      />
+                    </p>
+                    <img
+                      src={getSpriteUrl(
+                        spriteVersion,
+                        "gui",
+                        "server_list/ping_5"
+                      )}
+                      alt=""
+                      width={10}
+                      height={8}
+                      className="h-[8px] w-[10px] [image-rendering:pixelated]"
+                    />
+                  </div>
                 </div>
-                <div className="justify start flex h-6 flex-col leading-3">
+                <div
+                  className="line-clamp-2 min-h-[18px] wrap-anywhere whitespace-pre-wrap"
+                  style={{ width: MOTD_WIDTH }}
+                >
                   <RenderedText
-                    raw={raw}
-                    style={{ ...mc, color: "#606060", lineHeight: "12px" }}
+                    spriteVersion={spriteVersion}
+                    raw={motd}
+                    style={{ color: "#808080" }}
                   />
                 </div>
               </div>
@@ -1109,6 +857,7 @@ export default function ColorTextGenerator() {
             />
             <div className="relative z-10 flex items-center justify-center bg-black/50 px-1 text-[2em]">
               <RenderedText
+                spriteVersion={spriteVersion}
                 raw={raw}
                 style={{ ...mc, color: "#Fff", lineHeight: "1" }}
               />
@@ -1136,6 +885,7 @@ export default function ColorTextGenerator() {
                 </span>
                 <div className="my-1 h-px w-full bg-[#2d0a63]" />
                 <RenderedText
+                  spriteVersion={spriteVersion}
                   raw={raw}
                   style={{ ...mc, color: "#BE00BE", fontSize: "12px" }}
                 />
@@ -1161,6 +911,7 @@ export default function ColorTextGenerator() {
                 {tPreviews("Kick.Content.connection")}
               </span>
               <RenderedText
+                spriteVersion={spriteVersion}
                 raw={raw}
                 style={{
                   ...mc,
@@ -1197,6 +948,7 @@ export default function ColorTextGenerator() {
 
   return (
     <div className="flex w-full flex-col gap-4">
+      {isMotd && renderPreview()}
       <div className="flex flex-col gap-4">
         <div className="flex gap-6 max-lg:flex-col-reverse">
           <Card className="w-2/3 shrink-0 max-lg:w-full">
@@ -1326,6 +1078,85 @@ export default function ColorTextGenerator() {
                       {t("newline")}
                     </Button>
 
+                    <ButtonGroup className="w-full">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="min-w-0 flex-1 px-1.5 text-xs"
+                        onClick={() => insertAtCursor("<sprite:block/oak_log>")}
+                      >
+                        {t("sprite")}
+                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="shrink-0 gap-1 px-1.5 text-xs tabular-nums"
+                              aria-label={`${t("spriteVersion")} ${spriteVersion}`}
+                            >
+                              {spriteVersion}
+                              <ChevronDown className="size-3" />
+                            </Button>
+                          }
+                        />
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-24 min-w-0"
+                        >
+                          <DropdownMenuRadioGroup
+                            value={spriteVersion}
+                            onValueChange={setSpriteVersion}
+                          >
+                            {SPRITE_VERSIONS.map((version) => (
+                              <DropdownMenuRadioItem
+                                key={version}
+                                value={version}
+                                className="py-1 pr-6 text-xs whitespace-nowrap tabular-nums"
+                                closeOnClick
+                              >
+                                {version}
+                              </DropdownMenuRadioItem>
+                            ))}
+                          </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </ButtonGroup>
+
+                    {isMotd && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="px-1.5"
+                            >
+                              {t("motd.alignment")}
+                              <ChevronDown className="size-3" />
+                            </Button>
+                          }
+                        />
+                        <DropdownMenuContent>
+                          <DropdownMenuRadioGroup
+                            value={motdAlignment}
+                            onValueChange={setMotdAlignment}
+                          >
+                            {MOTD_ALIGNMENTS.map((alignment) => (
+                              <DropdownMenuRadioItem
+                                key={alignment}
+                                value={alignment}
+                                closeOnClick
+                              >
+                                {t(`motd.${alignment}`)}
+                              </DropdownMenuRadioItem>
+                            ))}
+                          </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+
                     <GradientButton
                       disabled={!isMini}
                       onClick={() =>
@@ -1342,18 +1173,14 @@ export default function ColorTextGenerator() {
                       }
                     />
 
-                    {MINI_TAGS.filter(
-                      (tag) =>
-                        !["gradient", "rainbow", "newline"].includes(tag.label)
-                    ).map((tag) => (
+                    {MINI_TAGS.map((tag) => (
                       <Button
                         variant={"outline"}
                         size={"sm"}
                         key={tag.label}
                         disabled={!isMini}
                         onClick={() =>
-                          isMini &&
-                          insertAtCursor(tag.insert, tag.cursorOffset ?? 220)
+                          isMini && insertAtCursor(tag.insert, tag.cursorOffset)
                         }
                       >
                         {tag.label}
@@ -1400,9 +1227,16 @@ export default function ColorTextGenerator() {
                   <FieldTitle>{t("input")}</FieldTitle>
                   <InputGroup>
                     <InputGroupTextarea
-                      className="flex min-h-20 resize-none"
+                      className={cn(
+                        "flex min-h-20 resize-none",
+                        isMotd && "pr-8"
+                      )}
                       value={raw}
                       onChange={handleInputChange}
+                      onKeyDown={isMotd ? handleMotdShortcut : undefined}
+                      onCompositionEnd={
+                        isMotd ? finishMotdComposition : undefined
+                      }
                       placeholder={t("placeholder")}
                       ref={textareaRef}
                     />
@@ -1412,7 +1246,11 @@ export default function ColorTextGenerator() {
                     >
                       <InputGroupButton
                         onClick={() => {
-                          setRaw("")
+                          if (isMotd) {
+                            editMotd("", 0, raw.length)
+                          } else {
+                            setRaw("")
+                          }
                         }}
                         size="icon-xs"
                       >
@@ -1425,10 +1263,10 @@ export default function ColorTextGenerator() {
                   <FieldTitle>{t("output")}</FieldTitle>
                   <InputGroup>
                     <InputGroupTextarea
-                      className="min-h-15 resize-none"
-                      value={convertText(raw, isMini, convertOutput)}
-                      onChange={handleInputChange}
-                      ref={textareaRef}
+                      className={cn("min-h-15 resize-none", isMotd && "pr-8")}
+                      value={output}
+                      readOnly={isMotd}
+                      onChange={isMotd ? undefined : handleInputChange}
                     />
                     <InputGroupAddon
                       align="inline-end"
@@ -1437,9 +1275,7 @@ export default function ColorTextGenerator() {
                       <InputGroupButton
                         onClick={async () => {
                           try {
-                            await navigator.clipboard.writeText(
-                              convertText(raw, isMini, convertOutput)
-                            )
+                            await navigator.clipboard.writeText(output)
                             toast.add({
                               type: "success",
                               description: t("copied"),
@@ -1460,7 +1296,7 @@ export default function ColorTextGenerator() {
             </CardContent>
           </Card>
           <div className="flex w-1/3 flex-col gap-6 max-lg:w-full">
-            <div className="shrink-0">{renderPreview()}</div>
+            {!isMotd && <div className="shrink-0">{renderPreview()}</div>}
 
             <Card className="h-fit">
               <CardHeader>
@@ -1474,28 +1310,13 @@ export default function ColorTextGenerator() {
                       variant={previewMode === m ? "default" : "secondary"}
                       onClick={() => {
                         setPreviewMode(m)
-                        setMaxLines(
-                          m === "Sign"
-                            ? 4
-                            : m === "Book"
-                              ? 11
-                              : m === "Motd"
-                                ? 2
-                                : m === "Nickname"
-                                  ? 1
-                                  : undefined
-                        )
-                        setMaxCharsPerLine(
-                          m === "Sign"
-                            ? 16
-                            : m === "Book"
-                              ? 16
-                              : m === "Motd"
-                                ? 29
-                                : m === "Nickname"
-                                  ? 16
-                                  : undefined
-                        )
+                        if (isMotd && m !== "Motd") {
+                          motdHistory.current = { undo: [], redo: [] }
+                          beforeMotdInput.current = null
+                        }
+                        if (m !== previewMode && PREVIEW_LIMITS[m]) {
+                          setRaw(limitInput(raw, m))
+                        }
                       }}
                     >
                       {t(`Previews.${m}.label`)}

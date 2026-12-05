@@ -655,6 +655,14 @@
         }
       },
       "convertOutput": "Конвертировать вывод",
+      "sprite": "Спрайт",
+      "spriteVersion": "Версия Minecraft для спрайтов",
+      "motd": {
+        "alignment": "Выравнивание",
+        "left": "Слева",
+        "center": "По центру",
+        "right": "Справа"
+      },
       "miniTags": "MiniMessage теги",
       "miniTagGroups": {
         "decoration": "Декорации",

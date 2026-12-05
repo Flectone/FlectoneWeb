@@ -655,6 +655,14 @@
         }
       },
       "convertOutput": "Convert output",
+      "sprite": "Sprite",
+      "spriteVersion": "Minecraft sprite version",
+      "motd": {
+        "alignment": "Alignment",
+        "left": "Left",
+        "center": "Center",
+        "right": "Right"
+      },
       "miniTags": "MiniMessage tags",
       "miniTagGroups": {
         "decoration": "Decorations",
