@@ -27,11 +27,9 @@ function ChatPreview({ children }: PreviewProps) {
       <MinecraftChat
         addString={
           <div className="flex items-end gap-1">
-            <div className="flex h-3.5 items-center gap-1">
-              <p className="text-[#ABD5E3]! [text-shadow:1.2px_1.2px_0px_#212F38]">
-                MISQZY:
-              </p>
-              <p className="text-white! [text-shadow:1.2px_1.2px_0px_#252525]">
+            <div className="flex min-h-3.5 items-center gap-1">
+              <p className="leading-3.5 text-[#ABD5E3]! [text-shadow:1.2px_1.2px_0px_#212F38]">
+                <b className="mr-1 font-medium text-[#ABD5E3]!">MISQZY:</b>
                 {children}
               </p>
             </div>
