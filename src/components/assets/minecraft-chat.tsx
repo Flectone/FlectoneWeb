@@ -17,7 +17,7 @@ export default function MinecraftChat({
   const t = useTranslations()
   return (
     <div className="relative flex h-full w-full items-end justify-start pt-8 font-[Minecraft] transition-transform">
-      <div className="mb-5 flex h-fit w-3/4 flex-col items-start justify-end gap-2 bg-black/60 pr-6 pl-1">
+      <div className="mb-5 flex h-fit w-3/4 flex-col items-start justify-end gap-2 bg-black/60 pr-6 pb-1 pl-1">
         <div className="flex items-end gap-1">
           {prefix}
           <div className="flex h-3.5 items-center gap-1">
@@ -64,7 +64,7 @@ export default function MinecraftChat({
           </div>
           {message}
         </div>
-        {addString && addString}
+        <div className="flex items-start gap-1">{addString && addString}</div>
       </div>
       <div className="absolute bottom-0 flex h-4 w-full bg-black/60 pb-2"></div>
     </div>

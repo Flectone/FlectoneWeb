@@ -13,12 +13,10 @@ import {
   FieldGroup,
   FieldTitle,
 } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import {
   InputGroup,
   InputGroupAddon,
@@ -27,6 +25,16 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group"
 import { toast } from "@/components/ui/toast"
+import {
+  BookPreview,
+  ChatPreview,
+  KickPreview,
+  LorePreview,
+  MotdPreview,
+  NicknamePreview,
+  SignPreview,
+  TabPreview,
+} from "./previews"
 
 const LEGACY_COLORS = [
   { code: "0", hex: "#000000" },
@@ -969,213 +977,106 @@ export default function ColorTextGenerator() {
     switch (previewMode) {
       case "Tab":
         return (
-          <div className="flex h-70 items-center justify-center overflow-hidden rounded-lg bg-[url('/assets/backgrounds/minecraft_taiga.webp')] bg-cover bg-center">
-            <MinecraftTab
-              tabText={
-                <div className="flex items-start gap-1">
-                  <div className="flex items-center gap-1">
-                    <RenderedText
-                      raw={raw}
-                      style={{
-                        ...mc,
-                        color: "#FFFFFF",
-                        fontSize: "1.2em",
-                        marginBottom: "6px",
-                        textAlign: "center",
-                      }}
-                    />
-                  </div>
-                </div>
-              }
+          <TabPreview>
+            <RenderedText
+              raw={raw}
+              style={{
+                ...mc,
+                color: "#FFFFFF",
+                fontSize: "1.2em",
+                marginBottom: "6px",
+                textAlign: "center",
+              }}
             />
-          </div>
+          </TabPreview>
         )
       case "Chat":
         return (
-          <div className="h-70 overflow-hidden rounded-lg bg-[url('/assets/backgrounds/minecraft_taiga.webp')] bg-cover bg-center">
-            <MinecraftChat
-              addString={
-                <div className="flex items-start gap-1">
-                  <div className="flex items-start gap-1">
-                    <p className="text-[#ABD5E3]! [text-shadow:1.2px_1.2px_0px_#212F38]">
-                      MISQZY:&#160;
-                      <RenderedText
-                        raw={raw}
-                        style={{
-                          ...mc,
-                          color: "#FFFFFF",
-                          textWrap: "wrap",
-                          wordBreak: "break-word",
-                          overflowWrap: "break-word",
-                        }}
-                      />
-                    </p>
-                  </div>
-                </div>
-              }
+          <ChatPreview>
+            <RenderedText
+              raw={raw}
+              style={{
+                ...mc,
+                color: "#FFFFFF",
+                textWrap: "wrap",
+                wordBreak: "break-word",
+                overflowWrap: "break-word",
+              }}
             />
-          </div>
+          </ChatPreview>
         )
       case "Sign":
         return (
-          <div className="relative flex h-70 w-full items-center justify-center overflow-hidden rounded-lg bg-black">
-            <img
-              src="/assets/backgrounds/minecraft_taiga.webp"
-              className="absolute inset-0 h-full w-full object-cover opacity-40"
+          <SignPreview>
+            <RenderedText
+              isSignMode
+              raw={raw}
+              style={{
+                ...mc,
+                color: "#000000",
+                fontSize: "1.2em",
+                lineHeight: "1",
+                textAlign: "center",
+                marginTop: "4px",
+              }}
             />
-            <div className="relative z-10 flex h-24 w-48 items-start justify-center">
-              <img
-                src="/assets/containers/sign.webp"
-                className="absolute -z-1"
-              />
-              <RenderedText
-                isSignMode
-                raw={raw}
-                style={{
-                  ...mc,
-                  color: "#000000",
-                  fontSize: "1.2em",
-                  lineHeight: "1",
-                  textAlign: "center",
-                  marginTop: "4px",
-                }}
-              />
-            </div>
-          </div>
+          </SignPreview>
         )
       case "Book":
         return (
-          <div className="-fd- relative flex h-70 w-full items-center justify-center overflow-hidden rounded-lg bg-black">
-            <img
-              src="/assets/backgrounds/minecraft_taiga.webp"
-              className="absolute inset-0 h-full w-full object-cover opacity-40"
+          <BookPreview>
+            <RenderedText
+              raw={raw}
+              style={{
+                ...mc,
+                color: "#2c1810",
+                lineHeight: "1",
+                marginLeft: "18px",
+                marginTop: "32px",
+              }}
             />
-            <div className="relative z-10 flex h-59 w-48 items-start justify-start">
-              <img
-                src="/assets/containers/book.webp"
-                className="absolute -z-1 w-48"
-              />
-              <RenderedText
-                raw={raw}
-                style={{
-                  ...mc,
-                  color: "#2c1810",
-                  lineHeight: "1",
-                  marginLeft: "18px",
-                  marginTop: "32px",
-                }}
-              />
-            </div>
-          </div>
+          </BookPreview>
         )
       case "Motd":
         return (
-          <div className="as relative flex h-70 w-full items-center justify-center overflow-hidden rounded-lg bg-black p-6 font-[Minecraft]">
-            <img
-              src="/assets/backgrounds/minecraft_dirt.webp"
-              className="absolute inset-0 h-full w-full object-cover"
+          <MotdPreview>
+            <RenderedText
+              raw={raw}
+              style={{ ...mc, color: "#606060", lineHeight: "12px" }}
             />
-            <div className="z-10 flex w-full items-center bg-black/60 p-1">
-              <div className="flex h-full w-10 shrink-0 items-center">
-                <img
-                  src="/assets/minecraft_server_icon.webp"
-                  className="w-full"
-                  alt=""
-                />
-              </div>
-              <div className="flex h-full w-full flex-col justify-center gap-1 px-1 text-[1em]">
-                <div className="flex w-full items-center justify-between">
-                  <p className="leading-3 text-white!">
-                    {tPreviews("Motd.Content.serverName")}
-                  </p>
-                  <p className="leading-3 text-white/50!">0/6</p>
-                </div>
-                <div className="justify start flex h-6 flex-col leading-3">
-                  <RenderedText
-                    raw={raw}
-                    style={{ ...mc, color: "#606060", lineHeight: "12px" }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          </MotdPreview>
         )
       case "Nickname":
         return (
-          <div className="relative flex h-70 w-full items-center justify-center overflow-hidden rounded-lg bg-black">
-            <img
-              src="/assets/backgrounds/minecraft_taiga.webp"
-              className="absolute inset-0 h-full w-full object-cover"
+          <NicknamePreview>
+            <RenderedText
+              raw={raw}
+              style={{ ...mc, color: "#Fff", lineHeight: "1" }}
             />
-            <div className="relative z-10 flex items-center justify-center bg-black/50 px-1 text-[2em]">
-              <RenderedText
-                raw={raw}
-                style={{ ...mc, color: "#Fff", lineHeight: "1" }}
-              />
-              <img
-                className="absolute top-10 max-w-45"
-                src="/assets/minecraft_player.webp"
-              />
-            </div>
-          </div>
+          </NicknamePreview>
         )
       case "Lore":
         return (
-          <div className="relative h-70 w-full overflow-hidden rounded-lg bg-black">
-            <img
-              src="/assets/backgrounds/minecraft_taiga.webp"
-              className="absolute inset-0 h-full w-full object-cover opacity-50"
+          <LorePreview>
+            <RenderedText
+              raw={raw}
+              style={{ ...mc, color: "#BE00BE", fontSize: "12px" }}
             />
-            <div className="relative z-10 flex h-full w-full items-center justify-center">
-              <div
-                className="flex flex-col gap-0.5 rounded border border-[#2d0a63] bg-[#100010]/95 px-3 py-2"
-                style={{ boxShadow: "0 0 8px #2d0a6380" }}
-              >
-                <span style={{ ...mc, color: "#FFFFFF" }}>
-                  {tPreviews("Lore.Content.sword")}
-                </span>
-                <div className="my-1 h-px w-full bg-[#2d0a63]" />
-                <RenderedText
-                  raw={raw}
-                  style={{ ...mc, color: "#BE00BE", fontSize: "12px" }}
-                />
-                <span style={{ ...mc, color: "#AAAAAA", fontSize: "11px" }}>
-                  {tPreviews("Lore.Content.mainHand")}:
-                </span>
-                <span style={{ ...mc, color: "#AAAAAA", fontSize: "11px" }}>
-                  7 {tPreviews("Lore.Content.damage")}
-                </span>
-              </div>
-            </div>
-          </div>
+          </LorePreview>
         )
       case "Kick":
         return (
-          <div className="relative h-70 w-full overflow-hidden rounded-lg font-[Minecraft]">
-            <img
-              src="/assets/backgrounds/minecraft_dirt.webp"
-              className="absolute inset-0 h-full w-full object-cover"
+          <KickPreview>
+            <RenderedText
+              raw={raw}
+              style={{
+                ...mc,
+                color: "#ffffff",
+                lineHeight: "1em",
+                textAlign: "center",
+              }}
             />
-            <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-4 px-8 text-center">
-              <span className="leading-[1em] text-white/50 [text-shadow:2px_2px_0px_#212121]">
-                {tPreviews("Kick.Content.connection")}
-              </span>
-              <RenderedText
-                raw={raw}
-                style={{
-                  ...mc,
-                  color: "#ffffff",
-                  lineHeight: "1em",
-                  textAlign: "center",
-                }}
-              />
-              <div className="border border-black">
-                <div className="border bg-[#858585] px-6 py-0.5 text-white shadow-[inset_-2px_-4px_0px_1px_rgba(0,0,0,0.1)] [text-shadow:2px_2px_0px_#505050]">
-                  {tPreviews("Kick.Content.back")}
-                </div>
-              </div>
-            </div>
-          </div>
+          </KickPreview>
         )
     }
   }
