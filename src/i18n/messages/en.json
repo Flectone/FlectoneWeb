@@ -593,6 +593,11 @@
       "outputFormat": "Output format",
       "input": "Input",
       "placeholder": "Enter text with color codes...",
+      "contextMenuKey": "RMB",
+      "contextMenuHint": "on the input field for formatting and inserting tags",
+      "mobileMenuHint": "— formatting and inserting tags",
+      "back": "Back",
+      "close": "Close",
       "output": "Output",
       "outputEmpty": "Output will appear here",
       "preview": "Preview",
@@ -609,6 +614,9 @@
       "display": "Display",
       "copied": "Copied to clipboard",
       "Previews": {
+        "Common": {
+          "done": "Done"
+        },
         "Chat": {
           "label": "Chat",
           "Content": {
@@ -618,10 +626,17 @@
           }
         },
         "Sign": {
-          "label": "Sign"
+          "label": "Sign",
+          "Content": {
+            "title": "Edit Sign Message"
+          }
         },
         "Book": {
-          "label": "Book"
+          "label": "Book",
+          "Content": {
+            "page": "Page 1 of 1",
+            "sign": "Sign"
+          }
         },
         "Tab": {
           "label": "Tab",
@@ -632,7 +647,13 @@
         "Motd": {
           "label": "MOTD",
           "Content": {
-            "serverName": "Server name"
+            "header": "Play Multiplayer",
+            "serverName": "Minecraft Server"
+          },
+          "Align": {
+            "left": "Align left",
+            "center": "Align center",
+            "right": "Align right"
           }
         },
         "Nickname": {
@@ -641,9 +662,10 @@
         "Lore": {
           "label": "Lore",
           "Content": {
-            "sword": "Diamond sword",
-            "mainHand": "When in hand",
-            "damage": "Attack damage"
+            "sword": "Diamond Sword",
+            "mainHand": "When in Main Hand",
+            "damage": "Attack Damage",
+            "attackSpeed": "Attack Speed"
           }
         },
         "Kick": {
@@ -663,6 +685,99 @@
         "insertion": "Insertion",
         "keybind": "Other",
         "newline": "New line"
+      },
+      "ContextMenu": {
+        "cut": "Cut",
+        "copy": "Copy",
+        "paste": "Paste",
+        "formatting": "Formatting",
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "strikethrough": "Strikethrough",
+        "magic": "Magic",
+        "insert": "Insert",
+        "Insert": {
+          "color": "Color",
+          "shadow": "Shadow",
+          "shadowColor": "Shadow color",
+          "shadowNone": "No shadow",
+          "gradient": "Gradient",
+          "rainbow": "Rainbow",
+          "transition": "Transition",
+          "pride": "Pride",
+          "click": "Click",
+          "clickRunCommand": "Run command",
+          "clickSuggestCommand": "Suggest command",
+          "clickOpenUrl": "Open URL",
+          "clickOpenFile": "Open file",
+          "clickCopyToClipboard": "Copy to clipboard",
+          "clickChangePage": "Change page",
+          "clickCustom": "Custom",
+          "hover": "Hover",
+          "hoverShowText": "Show text",
+          "hoverShowItem": "Show item",
+          "hoverShowEntity": "Show entity",
+          "chatInsert": "Chat insertion",
+          "key": "Keybind",
+          "lang": "Translation",
+          "langOr": "Translation with fallback",
+          "selector": "Selector",
+          "score": "Score",
+          "nbt": "NBT",
+          "nbtBlock": "Block",
+          "nbtEntity": "Entity",
+          "nbtStorage": "Storage",
+          "sprite": "Sprite",
+          "head": "Player head",
+          "font": "Font",
+          "fontDefault": "Default",
+          "fontUniform": "Uniform (Unicode)",
+          "fontAlt": "Enchanting Table",
+          "fontIllagerAlt": "Illager Runes",
+          "newline": "Newline",
+          "reset": "Reset",
+          "legacyColors": "Colors",
+          "legacyHex": "Hex color",
+          "colorBlack": "Black",
+          "colorDarkBlue": "Dark blue",
+          "colorDarkGreen": "Dark green",
+          "colorDarkAqua": "Dark aqua",
+          "colorDarkRed": "Dark red",
+          "colorDarkPurple": "Dark purple",
+          "colorGold": "Gold",
+          "colorGray": "Gray",
+          "colorDarkGray": "Dark gray",
+          "colorBlue": "Blue",
+          "colorGreen": "Green",
+          "colorAqua": "Aqua",
+          "colorRed": "Red",
+          "colorLightPurple": "Light purple",
+          "colorYellow": "Yellow",
+          "colorWhite": "White"
+        }
+      },
+      "Format": {
+        "label": "Format",
+        "minimessage": "MiniMessage",
+        "legacy": "Legacy (& / §)",
+        "spriteVersion": "Sprite version"
+      },
+      "Limits": {
+        "lines": "lines",
+        "chars": "chars",
+        "truncated": "Minecraft limit"
+      },
+      "Interactive": {
+        "copiedValue": "Copied: {value}",
+        "openUrl": "Opening URL: {value}",
+        "openFile": "Opening file: {value}",
+        "runCommand": "Run command: {value}",
+        "suggestCommand": "Suggested in chat: {value}",
+        "changePage": "Go to page {value}",
+        "custom": "Custom event: {value}",
+        "inserted": "Inserted (Shift+Click): {value}",
+        "insertHint": "Hold Shift + click to insert: \"{value}\""
       }
     },
     "ServerFlagsGenerator": {

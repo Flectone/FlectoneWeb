@@ -593,6 +593,11 @@
       "outputFormat": "Формат вывода",
       "input": "Ввод",
       "placeholder": "Введите текст с цветовыми кодами...",
+      "contextMenuKey": "ПКМ",
+      "contextMenuHint": "по полю ввода для форматирования и вставки тегов",
+      "mobileMenuHint": "— форматирование и вставка тегов",
+      "back": "Назад",
+      "close": "Закрыть",
       "output": "Вывод",
       "outputEmpty": "Вывод появится здесь",
       "preview": "Предпросмотр",
@@ -609,6 +614,9 @@
       "display": "Отображение",
       "copied": "Скопировано в буфер обмена",
       "Previews": {
+        "Common": {
+          "done": "Готово"
+        },
         "Chat": {
           "label": "Чат",
           "Content": {
@@ -618,10 +626,17 @@
           }
         },
         "Sign": {
-          "label": "Табличка"
+          "label": "Табличка",
+          "Content": {
+            "title": "Редактирование таблички"
+          }
         },
         "Book": {
-          "label": "Книга"
+          "label": "Книга",
+          "Content": {
+            "page": "Страница 1 из 1",
+            "sign": "Подписать"
+          }
         },
         "Tab": {
           "label": "Таб",
@@ -632,7 +647,13 @@
         "Motd": {
           "label": "MOTD",
           "Content": {
-            "serverName": "Название сервера"
+            "header": "Сетевая игра",
+            "serverName": "Сервер Minecraft"
+          },
+          "Align": {
+            "left": "По левому краю",
+            "center": "По центру",
+            "right": "По правому краю"
           }
         },
         "Nickname": {
@@ -642,8 +663,9 @@
           "label": "Лор",
           "Content": {
             "sword": "Алмазный меч",
-            "mainHand": "Когда в руке",
-            "damage": "Урона от атаки"
+            "mainHand": "Когда в ведущей руке",
+            "damage": "Урон при атаке",
+            "attackSpeed": "Скорость атаки"
           }
         },
         "Kick": {
@@ -663,6 +685,99 @@
         "insertion": "Вставка",
         "keybind": "Прочее",
         "newline": "Перенос строки"
+      },
+      "ContextMenu": {
+        "cut": "Вырезать",
+        "copy": "Копировать",
+        "paste": "Вставить",
+        "formatting": "Форматирование",
+        "bold": "Жирный",
+        "italic": "Курсив",
+        "underline": "Подчеркивание",
+        "strikethrough": "Зачеркивание",
+        "magic": "Магия",
+        "insert": "Вставка",
+        "Insert": {
+          "color": "Цвет",
+          "shadow": "Тень",
+          "shadowColor": "Цвет тени",
+          "shadowNone": "Без тени",
+          "gradient": "Градиент",
+          "rainbow": "Радуга",
+          "transition": "Переход",
+          "pride": "Прайд",
+          "click": "Клик",
+          "clickRunCommand": "Выполнить команду",
+          "clickSuggestCommand": "Подставить команду",
+          "clickOpenUrl": "Открыть ссылку",
+          "clickOpenFile": "Открыть файл",
+          "clickCopyToClipboard": "Копировать в буфер",
+          "clickChangePage": "Сменить страницу",
+          "clickCustom": "Пользовательское",
+          "hover": "Наведение",
+          "hoverShowText": "Показать текст",
+          "hoverShowItem": "Показать предмет",
+          "hoverShowEntity": "Показать сущность",
+          "chatInsert": "Вставка в чат",
+          "key": "Клавиша",
+          "lang": "Перевод",
+          "langOr": "Перевод с заменой",
+          "selector": "Селектор",
+          "score": "Счёт",
+          "nbt": "NBT",
+          "nbtBlock": "Блок",
+          "nbtEntity": "Сущность",
+          "nbtStorage": "Хранилище",
+          "sprite": "Спрайт",
+          "head": "Голова игрока",
+          "font": "Шрифт",
+          "fontDefault": "По умолчанию",
+          "fontUniform": "Uniform (Unicode)",
+          "fontAlt": "Стол зачарований",
+          "fontIllagerAlt": "Руны разбойников",
+          "newline": "Перенос строки",
+          "reset": "Сброс",
+          "legacyColors": "Цвета",
+          "legacyHex": "Hex-цвет",
+          "colorBlack": "Чёрный",
+          "colorDarkBlue": "Тёмно-синий",
+          "colorDarkGreen": "Тёмно-зелёный",
+          "colorDarkAqua": "Тёмно-бирюзовый",
+          "colorDarkRed": "Тёмно-красный",
+          "colorDarkPurple": "Тёмно-фиолетовый",
+          "colorGold": "Золотой",
+          "colorGray": "Серый",
+          "colorDarkGray": "Тёмно-серый",
+          "colorBlue": "Синий",
+          "colorGreen": "Зелёный",
+          "colorAqua": "Бирюзовый",
+          "colorRed": "Красный",
+          "colorLightPurple": "Светло-фиолетовый",
+          "colorYellow": "Жёлтый",
+          "colorWhite": "Белый"
+        }
+      },
+      "Format": {
+        "label": "Формат",
+        "minimessage": "MiniMessage",
+        "legacy": "Legacy (& / §)",
+        "spriteVersion": "Версия спрайтов"
+      },
+      "Limits": {
+        "lines": "стр.",
+        "chars": "симв.",
+        "truncated": "лимит Minecraft"
+      },
+      "Interactive": {
+        "copiedValue": "Скопировано: {value}",
+        "openUrl": "Открытие ссылки: {value}",
+        "openFile": "Открытие файла: {value}",
+        "runCommand": "Команда: {value}",
+        "suggestCommand": "Подставлено в чат: {value}",
+        "changePage": "Переход на страницу {value}",
+        "custom": "Пользовательское событие: {value}",
+        "inserted": "Вставлено (Shift+Клик): {value}",
+        "insertHint": "Зажмите Shift + клик для вставки: «{value}»"
       }
     },
     "ServerFlagsGenerator": {
