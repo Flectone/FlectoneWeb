@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 import Pagination from "@/components/shared/pagination"
 import SearchInput from "@/components/shared/search-input"
 import { toast } from "@/components/ui/toast"
+import { cn } from "@/lib/utils"
 import { AddonCard, AddonCardLoading } from "./addon-card"
 import AddonConsentDialog, { CONSENT_STORAGE_KEY } from "./addon-consent-dialog"
 
@@ -162,6 +163,7 @@ export default function PulseAddons() {
   }
 
   const hasSearch = debouncedSearch.trim().length > 0
+  const showSkeleton = Boolean(error) || (loading && addons.length === 0)
 
   return (
     <div className="flex flex-col gap-6">
@@ -181,16 +183,21 @@ export default function PulseAddons() {
         </div>
       </div>
 
-      {(loading || error) && (
-        <div className="grid w-full grid-cols-2 gap-6 max-md:grid-cols-1">
+      {showSkeleton && (
+        <div className="grid w-full grid-cols-2 content-start gap-6 max-md:grid-cols-1 md:min-h-140">
           {Array.from({ length: ITEMS_PER_PAGE }).map((_, index) => (
             <AddonCardLoading key={index} />
           ))}
         </div>
       )}
 
-      {!loading && !error && addons.length > 0 && (
-        <div className="grid w-full grid-cols-2 gap-6 max-md:grid-cols-1">
+      {!showSkeleton && addons.length > 0 && (
+        <div
+          className={cn(
+            "grid w-full grid-cols-2 content-start gap-6 transition-opacity max-md:grid-cols-1 md:min-h-140",
+            loading && "pointer-events-none opacity-50"
+          )}
+        >
           {addons.map((addon, index) => (
             <AddonCard
               key={`${addon.name}-${page}-${index}`}
@@ -204,7 +211,7 @@ export default function PulseAddons() {
         </div>
       )}
 
-      {!loading && !error && pageCount > 1 && (
+      {!showSkeleton && pageCount > 1 && (
         <div className="flex w-full justify-end 2xl:hidden">
           <Pagination
             pageCount={pageCount}
@@ -215,7 +222,7 @@ export default function PulseAddons() {
       )}
 
       {!loading && !error && addons.length === 0 && (
-        <div className="py-8 text-center text-muted-foreground">
+        <div className="flex items-center justify-center py-8 text-center text-muted-foreground md:min-h-140">
           {hasSearch ? t("notFound") : t("empty")}
         </div>
       )}
