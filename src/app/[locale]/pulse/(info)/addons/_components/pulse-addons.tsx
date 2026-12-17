@@ -1,0 +1,229 @@
+"use client"
+
+import { type MouseEvent, useEffect, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
+import Pagination from "@/components/shared/pagination"
+import SearchInput from "@/components/shared/search-input"
+import { toast } from "@/components/ui/toast"
+import { AddonCard, AddonCardLoading } from "./addon-card"
+import AddonConsentDialog, { CONSENT_STORAGE_KEY } from "./addon-consent-dialog"
+
+export interface PulseAddon {
+  name: string
+  author?: string | null
+  avatar?: string | null
+  description: {
+    ru: string
+    en: string
+  }
+  projectUrl?: string | null
+}
+
+export const ADDONS_API_URL =
+  process.env.NEXT_PUBLIC_PULSE_ADDONS_API ?? "/pulse-addons.json"
+
+const ITEMS_PER_PAGE = 8
+const SEARCH_DEBOUNCE_MS = 300
+
+export default function PulseAddons() {
+  const [addons, setAddons] = useState<PulseAddon[]>([])
+  const [page, setPage] = useState(0)
+  const [pageCount, setPageCount] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [search, setSearch] = useState("")
+  const [debouncedSearch, setDebouncedSearch] = useState("")
+  const [reloadKey, setReloadKey] = useState(0)
+  const [pendingLink, setPendingLink] = useState("")
+
+  const locale = useLocale()
+  const t = useTranslations("FlectonePulse.Addons")
+
+  useEffect(() => {
+    if (search === debouncedSearch) return
+
+    const timer = setTimeout(() => {
+      setLoading(true)
+      setError(null)
+      setPage(0)
+      setDebouncedSearch(search)
+    }, SEARCH_DEBOUNCE_MS)
+
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [search, debouncedSearch])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadAddons() {
+      try {
+        const params = new URLSearchParams({
+          page: String(page),
+          size: String(ITEMS_PER_PAGE),
+        })
+        const trimmedSearch = debouncedSearch.trim()
+        if (trimmedSearch) {
+          params.set("search", trimmedSearch)
+        }
+
+        const response = await fetch(`${ADDONS_API_URL}?${params.toString()}`, {
+          signal: controller.signal,
+        })
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`)
+        }
+
+        const data = await response.json()
+        if (controller.signal.aborted) return
+
+        if (typeof data.totalPages === "number") {
+          setAddons(Array.isArray(data.addons) ? data.addons : [])
+          setPageCount(data.totalPages)
+        } else {
+          const all: PulseAddon[] = Array.isArray(data)
+            ? data
+            : (data.addons ?? [])
+          const query = trimmedSearch.toLowerCase()
+          const filtered = !query
+            ? all
+            : all.filter((addon) => {
+                const description =
+                  locale === "ru" ? addon.description.ru : addon.description.en
+                return (
+                  addon.name.toLowerCase().includes(query) ||
+                  (addon.author?.toLowerCase().includes(query) ?? false) ||
+                  description.toLowerCase().includes(query)
+                )
+              })
+          const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
+          const safePage = Math.min(page, Math.max(0, totalPages - 1))
+          setAddons(
+            filtered.slice(
+              safePage * ITEMS_PER_PAGE,
+              safePage * ITEMS_PER_PAGE + ITEMS_PER_PAGE
+            )
+          )
+          setPageCount(totalPages)
+        }
+
+        setError(null)
+        setLoading(false)
+      } catch (err: unknown) {
+        if (controller.signal.aborted) return
+        const message = err instanceof Error ? err.message : "Error"
+        setError(message)
+        setLoading(false)
+        const toastId = toast.add({
+          type: "error",
+          description: t("error"),
+          actionProps: {
+            children: t("retry"),
+            className: "border-0 shadow-none",
+            onClick: () => {
+              toast.close(toastId)
+              setLoading(true)
+              setError(null)
+              setReloadKey((prev) => prev + 1)
+            },
+          },
+        })
+      }
+    }
+
+    loadAddons()
+
+    return () => {
+      controller.abort()
+    }
+  }, [page, debouncedSearch, reloadKey, locale, t])
+
+  function handlePageChange(nextPage: number) {
+    if (nextPage === page) return
+    setLoading(true)
+    setError(null)
+    setPage(nextPage)
+  }
+
+  function handleSearchChange(value: string) {
+    setSearch(value)
+  }
+
+  function handleLinkClick(event: MouseEvent<HTMLAnchorElement>, link: string) {
+    try {
+      if (localStorage.getItem(CONSENT_STORAGE_KEY) === "true") {
+        return
+      }
+    } catch {}
+
+    event.preventDefault()
+    setPendingLink(link)
+  }
+
+  const hasSearch = debouncedSearch.trim().length > 0
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:items-stretch">
+          <SearchInput value={search} onChange={handleSearchChange} />
+
+          {pageCount > 1 && (
+            <div className="flex justify-end">
+              <Pagination
+                pageCount={pageCount}
+                page={page}
+                setPage={handlePageChange}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {(loading || error) && (
+        <div className="grid w-full grid-cols-2 gap-6 max-md:grid-cols-1">
+          {Array.from({ length: ITEMS_PER_PAGE }).map((_, index) => (
+            <AddonCardLoading key={index} />
+          ))}
+        </div>
+      )}
+
+      {!loading && !error && addons.length > 0 && (
+        <div className="grid w-full grid-cols-2 gap-6 max-md:grid-cols-1">
+          {addons.map((addon, index) => (
+            <AddonCard
+              key={`${addon.name}-${page}-${index}`}
+              addon={addon}
+              description={
+                locale === "ru" ? addon.description.ru : addon.description.en
+              }
+              onLinkClick={handleLinkClick}
+            />
+          ))}
+        </div>
+      )}
+
+      {!loading && !error && pageCount > 1 && (
+        <div className="flex w-full justify-end 2xl:hidden">
+          <Pagination
+            pageCount={pageCount}
+            page={page}
+            setPage={handlePageChange}
+          />
+        </div>
+      )}
+
+      {!loading && !error && addons.length === 0 && (
+        <div className="py-8 text-center text-muted-foreground">
+          {hasSearch ? t("notFound") : t("empty")}
+        </div>
+      )}
+
+      <AddonConsentDialog
+        pendingLink={pendingLink}
+        onClose={() => setPendingLink("")}
+      />
+    </div>
+  )
+}

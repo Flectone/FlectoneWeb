@@ -54,6 +54,13 @@
         "description": "All changes for each version of FlectonePulse",
         "applicationName": "Flectone",
         "image": "/assets/flectone_logo.png"
+      },
+      "Addons": {
+        "title": "Addons | FlectonePulse",
+        "description": "Addons and extensions for the FlectonePulse plugin",
+        "applicationName": "FlectonePulse",
+        "keywords": "flectonepulse addons, flectonepulse extensions, minecraft plugin addons",
+        "image": "/assets/flectone_logo.png"
       }
     },
     "Tools": {
@@ -236,6 +243,7 @@
       "documentation": "Documentation",
       "analytics": "Analytics",
       "changelog": "Changelog",
+      "addons": "Addons",
       "download": "Download"
     },
     "Main": {
@@ -245,6 +253,7 @@
         "description": "Configure chat, commands, TAB, and integrations without a dozen third-party plugins",
         "support": "Support",
         "documentation": "Documentation",
+        "addons": "Addons",
         "download": "Download"
       },
       "Stats": {
@@ -332,6 +341,11 @@
         "devbuilds": "Snapshot versions",
         "download": "Download"
       },
+      "Addons": {
+        "title": "Community <b>addons</b>",
+        "description": "Extensions that expand the capabilities of FlectonePulse",
+        "button": "All addons"
+      },
       "Metrics": {
         "title": "Analytics <b>right now</b>",
         "description": "How many servers and players are using FlectonePulse",
@@ -388,6 +402,23 @@
       "refactors": "Refactors",
       "bugFixes": "Bug Fixes",
       "dependencies": "Dependencies"
+    },
+    "Addons": {
+      "title": "FlectonePulse <b>Addons</b>",
+      "description": "Extend FlectonePulse with additional modules and integrations",
+      "byAuthor": "by {author}",
+      "notFound": "Nothing was found for your query",
+      "empty": "No addons available yet",
+      "errorTitle": "Loading error",
+      "error": "Failed to load addons list",
+      "retry": "Retry",
+      "Consent": {
+        "title": "Leaving Flectone",
+        "description": "The Flectone team is not responsible for the content, security, or functionality of third-party addons.",
+        "dontShowAgain": "Don't show this warning again",
+        "cancel": "Cancel",
+        "confirm": "Agree and continue"
+      }
     }
   },
   "FlectoneTools": {
@@ -855,6 +886,9 @@
     "note": "Note",
     "callout": "You can also view it in the form of a <a>table</a>",
     "error": "Table is empty or data not found"
+  },
+  "Shared": {
+    "search": "Search"
   },
   "NotFound": {
     "title": "404",

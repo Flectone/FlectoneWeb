@@ -54,6 +54,13 @@
         "description": "Все изменения для каждой версии FlectonePulse",
         "applicationName": "Flectone",
         "image": "/assets/flectone_logo.png"
+      },
+      "Addons": {
+        "title": "Аддоны | FlectonePulse",
+        "description": "Дополнения и расширения для плагина FlectonePulse",
+        "applicationName": "FlectonePulse",
+        "keywords": "аддоны flectonepulse, дополнения flectonepulse, flectonepulse addons, плагин флектонпульс",
+        "image": "/assets/flectone_logo.png"
       }
     },
     "Tools": {
@@ -236,6 +243,7 @@
       "documentation": "Документация",
       "analytics": "Аналитика",
       "changelog": "Изменения",
+      "addons": "Аддоны",
       "download": "Скачать"
     },
     "Main": {
@@ -245,6 +253,7 @@
         "description": "Настраивай чат, команды, ТАБ и интеграции без десятка сторонних плагинов",
         "support": "Поддержка",
         "documentation": "Документация",
+        "addons": "Аддоны",
         "download": "Скачать"
       },
       "Stats": {
@@ -332,6 +341,11 @@
         "devbuilds": "Снапшот версии",
         "download": "Скачать"
       },
+      "Addons": {
+        "title": "Аддоны от <b>сообщества</b>",
+        "description": "Дополнения, которые расширяют возможности FlectonePulse",
+        "button": "Все аддоны"
+      },
       "Metrics": {
         "title": "Аналитика в <b>реальном времени</b>",
         "description": "Сколько серверов и игроков используют FlectonePulse",
@@ -388,6 +402,23 @@
       "refactors": "Улучшения",
       "bugFixes": "Исправления ошибок",
       "dependencies": "Зависимости"
+    },
+    "Addons": {
+      "title": "Аддоны <b>FlectonePulse</b>",
+      "description": "Расширь возможности FlectonePulse с помощью дополнительных модулей и интеграций",
+      "byAuthor": "от {author}",
+      "notFound": "Ничего не найдено по вашему запросу",
+      "empty": "Список аддонов пока пуст",
+      "errorTitle": "Ошибка загрузки",
+      "error": "Не удалось загрузить список аддонов",
+      "retry": "Повторить",
+      "Consent": {
+        "title": "Переход на внешний ресурс",
+        "description": "Команда Flectone не несёт ответственности за содержимое, безопасность и работу сторонних аддонов.",
+        "dontShowAgain": "Больше не показывать это предупреждение",
+        "cancel": "Отмена",
+        "confirm": "Согласен, перейти"
+      }
     }
   },
   "FlectoneTools": {
@@ -855,6 +886,9 @@
     "note": "Примечание",
     "callout": "Так же можно посмотреть в виде <a>таблицы</a>",
     "error": "Таблица пуста или данные не найдены"
+  },
+  "Shared": {
+    "search": "Поиск"
   },
   "NotFound": {
     "title": "404",
