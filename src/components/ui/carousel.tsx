@@ -19,6 +19,11 @@ type CarouselProps = {
   plugins?: CarouselPlugin
   orientation?: "horizontal" | "vertical"
   setApi?: (api: CarouselApi) => void
+  autoplay?: boolean | number
+  infiniteScroll?: boolean | number
+  fadeEdges?: boolean
+  showControls?: boolean
+  showBreadcrumbs?: boolean
 }
 
 type CarouselContextProps = {
@@ -28,6 +33,9 @@ type CarouselContextProps = {
   scrollNext: () => void
   canScrollPrev: boolean
   canScrollNext: boolean
+  fadeEdges: boolean
+  showControls: boolean
+  showBreadcrumbs: boolean
 } & CarouselProps
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null)
@@ -47,19 +55,44 @@ function Carousel({
   opts,
   setApi,
   plugins,
+  autoplay = false,
+  infiniteScroll = false,
+  fadeEdges = false,
+  showControls = true,
+  showBreadcrumbs = true,
   className,
   children,
+  onMouseEnter,
+  onMouseLeave,
   ...props
 }: React.ComponentProps<"div"> & CarouselProps) {
+  const infiniteScrollSpeed =
+    typeof infiniteScroll === "number"
+      ? infiniteScroll
+      : infiniteScroll
+        ? 45
+        : 0
   const [carouselRef, api] = useEmblaCarousel(
     {
       ...opts,
+      loop: opts?.loop ?? infiniteScrollSpeed > 0,
+      dragFree: opts?.dragFree ?? infiniteScrollSpeed > 0,
       axis: orientation === "horizontal" ? "x" : "y",
     },
     plugins
   )
   const [canScrollPrev, setCanScrollPrev] = React.useState(false)
   const [canScrollNext, setCanScrollNext] = React.useState(false)
+  const [isPaused, setIsPaused] = React.useState(false)
+  const isPausedRef = React.useRef(false)
+  const autoplayDelay =
+    infiniteScrollSpeed > 0
+      ? 0
+      : typeof autoplay === "number"
+        ? autoplay
+        : autoplay
+          ? 5000
+          : 0
 
   const onSelect = React.useCallback((api: CarouselApi) => {
     if (!api) return
@@ -104,6 +137,67 @@ function Carousel({
     }
   }, [api, onSelect])
 
+  React.useEffect(() => {
+    isPausedRef.current = isPaused
+  }, [isPaused])
+
+  React.useEffect(() => {
+    if (!api || infiniteScrollSpeed <= 0) return
+
+    let frameId = 0
+    let lastTime = 0
+
+    const step = (time: number) => {
+      const engine = api.internalEngine()
+      if (
+        !isPausedRef.current &&
+        !engine.dragHandler.pointerDown() &&
+        engine.scrollBody.settled() &&
+        engine.slideLooper.canLoop()
+      ) {
+        if (lastTime > 0) {
+          const deltaSeconds = Math.min((time - lastTime) / 1000, 0.05)
+          const move = infiniteScrollSpeed * deltaSeconds
+
+          engine.location.subtract(move)
+          engine.target.set(engine.location)
+          engine.offsetLocation.set(engine.location)
+          engine.previousLocation.set(engine.location)
+          engine.scrollLooper.loop(-1)
+          engine.slideLooper.loop()
+          engine.translate.to(engine.location.get())
+        }
+        lastTime = time
+      } else {
+        lastTime = 0
+      }
+
+      frameId = requestAnimationFrame(step)
+    }
+
+    frameId = requestAnimationFrame(step)
+
+    return () => {
+      cancelAnimationFrame(frameId)
+    }
+  }, [api, infiniteScrollSpeed])
+
+  React.useEffect(() => {
+    if (!api || autoplayDelay <= 0 || isPaused) return
+
+    const interval = setInterval(() => {
+      if (api.canScrollNext()) {
+        api.scrollNext()
+      } else {
+        api.scrollTo(0)
+      }
+    }, autoplayDelay)
+
+    return () => {
+      clearInterval(interval)
+    }
+  }, [api, autoplayDelay, isPaused])
+
   return (
     <CarouselContext.Provider
       value={{
@@ -116,10 +210,21 @@ function Carousel({
         scrollNext,
         canScrollPrev,
         canScrollNext,
+        fadeEdges,
+        showControls,
+        showBreadcrumbs,
       }}
     >
       <div
         onKeyDownCapture={handleKeyDown}
+        onMouseEnter={(event) => {
+          setIsPaused(true)
+          onMouseEnter?.(event)
+        }}
+        onMouseLeave={(event) => {
+          setIsPaused(false)
+          onMouseLeave?.(event)
+        }}
         className={cn("relative", className)}
         role="region"
         aria-roledescription="carousel"
@@ -133,12 +238,18 @@ function Carousel({
 }
 
 function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
-  const { carouselRef, orientation } = useCarousel()
+  const { carouselRef, orientation, fadeEdges } = useCarousel()
 
   return (
     <div
       ref={carouselRef}
-      className="overflow-hidden"
+      className={cn(
+        "overflow-hidden",
+        fadeEdges &&
+          (orientation === "horizontal"
+            ? "mask-[linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+            : "mask-[linear-gradient(to_bottom,transparent,black_6%,black_94%,transparent)]")
+      )}
       data-slot="carousel-content"
     >
       <div
@@ -177,7 +288,9 @@ function CarouselPrevious({
   size = "icon-xs",
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { orientation, scrollPrev, canScrollPrev } = useCarousel()
+  const { orientation, scrollPrev, canScrollPrev, showControls } = useCarousel()
+
+  if (!showControls) return null
 
   return (
     <Button
@@ -207,7 +320,9 @@ function CarouselNext({
   size = "icon-xs",
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { orientation, scrollNext, canScrollNext } = useCarousel()
+  const { orientation, scrollNext, canScrollNext, showControls } = useCarousel()
+
+  if (!showControls) return null
 
   return (
     <Button
@@ -232,7 +347,7 @@ function CarouselNext({
 }
 
 function CarouselBreadcrumbs({ className }: React.ComponentProps<"div">) {
-  const { api } = useCarousel()
+  const { api, showBreadcrumbs } = useCarousel()
   const [selectedIndex, setSelectedIndex] = React.useState(0)
   const [scrollSnaps, setScrollSnaps] = React.useState<number[]>([])
 
@@ -262,7 +377,7 @@ function CarouselBreadcrumbs({ className }: React.ComponentProps<"div">) {
     }
   }, [api])
 
-  if (scrollSnaps.length <= 1) return null
+  if (!showBreadcrumbs || scrollSnaps.length <= 1) return null
 
   return (
     <div
@@ -289,10 +404,34 @@ function CarouselBreadcrumbs({ className }: React.ComponentProps<"div">) {
   )
 }
 
+function CarouselControls({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const { showControls, showBreadcrumbs } = useCarousel()
+
+  if (!showControls && !showBreadcrumbs) return null
+
+  return (
+    <div
+      data-slot="carousel-controls"
+      className={cn(
+        "mt-2 flex w-full items-center justify-center gap-2",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  )
+}
+
 export {
   type CarouselApi,
   Carousel,
   CarouselContent,
+  CarouselControls,
   CarouselItem,
   CarouselPrevious,
   CarouselNext,
