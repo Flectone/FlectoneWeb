@@ -19,6 +19,7 @@ const FEATURES = [
     width: 580,
     height: 130,
     link: "/pulse/docs/message/format/",
+    unoptimized: true,
   },
   {
     key: "Command",
@@ -82,6 +83,7 @@ export default function Features() {
                   height={feature.height}
                   src={feature.image}
                   alt={feature.image}
+                  unoptimized={feature.unoptimized}
                   className="w-full"
                 />
               </div>
