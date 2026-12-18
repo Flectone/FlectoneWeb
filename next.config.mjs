@@ -27,6 +27,11 @@ const config = {
       },
     ]
   },
+  turbopack: {
+    resolveAlias: {
+      "minimessage-js": "./node_modules/minimessage-js/dist/minimessage.esm.js",
+    },
+  },
   serverExternalPackages: ["@takumi-rs/core"],
   reactStrictMode: true,
   output: "standalone",

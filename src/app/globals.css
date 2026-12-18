@@ -24,6 +24,96 @@
   font-display: block;
 }
 
+@font-face {
+  font-family: "MinecraftDefault";
+  src: url("/fonts/minecraft/MinecraftDefault-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftDefault";
+  src: url("/fonts/minecraft/MinecraftDefault-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftUniform";
+  src: url("/fonts/minecraft/MinecraftUniform.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftAlt";
+  src: url("/fonts/minecraft/MinecraftAlt-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftAlt";
+  src: url("/fonts/minecraft/MinecraftAlt-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftAlt";
+  src: url("/fonts/minecraft/MinecraftAlt-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftAlt";
+  src: url("/fonts/minecraft/MinecraftAlt-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftIllagerAlt";
+  src: url("/fonts/minecraft/MinecraftIllagerAlt-Regular.ttf")
+    format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftIllagerAlt";
+  src: url("/fonts/minecraft/MinecraftIllagerAlt-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftIllagerAlt";
+  src: url("/fonts/minecraft/MinecraftIllagerAlt-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftIllagerAlt";
+  src: url("/fonts/minecraft/MinecraftIllagerAlt-BoldItalic.ttf")
+    format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
@@ -190,6 +280,101 @@
     background: var(--color-primary);
     color: var(--color-primary-foreground);
   }
+  .minimessage [style*="line-through"] {
+    text-decoration: none !important;
+  }
+
+  .minimessage [style*="line-through"]:not(:has(*)),
+  .minimessage [style*="line-through"] > *:not(:has(*)) {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 65% /
+      100% 0.125em;
+  }
+  .minimessage {
+    isolation: isolate;
+    text-decoration-thickness: 2px;
+  }
+  .minimessage [data-mm-sprite],
+  .minimessage [data-mc-player-head],
+  .minimessage [data-mm-player-head] {
+    position: relative;
+    z-index: -1;
+    display: inline-block !important;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.16em !important;
+    line-height: 1;
+  }
+  .minimessage [data-mm-player-head] > img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    vertical-align: top !important;
+  }
+  .minimessage [style*="line-through"] {
+    text-decoration-thickness: 2px !important;
+  }
+  .minimessage [style*="Obfuscated"] {
+    font-family:
+      "Minecraft", "MinecraftDefault", "MinecraftUniform", monospace !important;
+  }
+  .minimessage [style*="bold"],
+  .minimessage [style*="700"] {
+    font-weight: normal !important;
+    font-family:
+      "MinecraftBold", "MinecraftDefault", "MinecraftUniform", monospace !important;
+  }
+  .minimessage [style*="bold"] [style*="Obfuscated"],
+  .minimessage [style*="700"] [style*="Obfuscated"] {
+    font-weight: normal !important;
+    font-family:
+      "MinecraftBold", "MinecraftDefault", "MinecraftUniform", monospace !important;
+  }
+}
+
+.minimessage {
+  font-family: "Minecraft", "MinecraftDefault", "MinecraftUniform", monospace;
+}
+.minimessage [data-mc-font="minecraft:default"],
+.minimessage [data-mc-font="minecraft:default"] * {
+  font-family:
+    "Minecraft", "MinecraftDefault", "MinecraftUniform", monospace !important;
+}
+.minimessage [data-mc-font="minecraft:default"][style*="bold"],
+.minimessage [data-mc-font="minecraft:default"][style*="700"],
+.minimessage [data-mc-font="minecraft:default"] [style*="bold"],
+.minimessage [data-mc-font="minecraft:default"] [style*="700"] {
+  font-family:
+    "MinecraftBold", "MinecraftDefault", "MinecraftUniform", monospace !important;
+}
+.minimessage [data-mc-font="minecraft:uniform"],
+.minimessage [data-mc-font="minecraft:uniform"] * {
+  font-family: "MinecraftUniform", monospace !important;
+}
+.minimessage [data-mc-font="minecraft:uniform"][style*="bold"],
+.minimessage [data-mc-font="minecraft:uniform"][style*="700"],
+.minimessage [data-mc-font="minecraft:uniform"] [style*="bold"],
+.minimessage [data-mc-font="minecraft:uniform"] [style*="700"] {
+  font-weight: 700 !important;
+}
+.minimessage [data-mc-font="minecraft:alt"],
+.minimessage [data-mc-font="minecraft:alt"] * {
+  font-family: "MinecraftAlt", "MinecraftUniform", monospace !important;
+}
+.minimessage [data-mc-font="minecraft:alt"][style*="bold"],
+.minimessage [data-mc-font="minecraft:alt"][style*="700"],
+.minimessage [data-mc-font="minecraft:alt"] [style*="bold"],
+.minimessage [data-mc-font="minecraft:alt"] [style*="700"] {
+  font-weight: 700 !important;
+}
+.minimessage [data-mc-font="minecraft:illageralt"],
+.minimessage [data-mc-font="minecraft:illageralt"] * {
+  font-family: "MinecraftIllagerAlt", "MinecraftUniform", monospace !important;
+}
+.minimessage [data-mc-font="minecraft:illageralt"][style*="bold"],
+.minimessage [data-mc-font="minecraft:illageralt"][style*="700"],
+.minimessage [data-mc-font="minecraft:illageralt"] [style*="bold"],
+.minimessage [data-mc-font="minecraft:illageralt"] [style*="700"] {
+  font-weight: 700 !important;
 }
 
 .recharts-wrapper path:focus,

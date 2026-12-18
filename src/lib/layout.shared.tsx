@@ -12,7 +12,6 @@ export const translations = i18n
       displayName: "Русский",
       "Search(search trigger)": "Поиск",
       "Choose a language(language switcher)": "Выбрать язык",
-      "Choose a language(language switcher)(aria-label)": "Выбрать язык",
       "On this page(table of contents)": "На этой странице",
       "Last updated on(page footer)": "Последнее обновление",
       "Edit on GitHub(edit page)": "Редактировать на GitHub",

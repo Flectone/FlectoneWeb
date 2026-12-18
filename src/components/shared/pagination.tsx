@@ -1,5 +1,7 @@
+"use client"
+
 import { Button } from "@/components/ui/button"
-import { ChevronRight, ChevronLeft } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
 interface PaginationProps {
   pageCount: number
@@ -17,7 +19,7 @@ export default function Pagination({
   const maxVisiblePages = 3
 
   let start = Math.max(0, page - 1)
-  let end = Math.min(pageCount - 1, start + maxVisiblePages)
+  const end = Math.min(pageCount - 1, start + maxVisiblePages)
 
   if (end - start < maxVisiblePages && pageCount > maxVisiblePages) {
     start = Math.max(0, end - maxVisiblePages)

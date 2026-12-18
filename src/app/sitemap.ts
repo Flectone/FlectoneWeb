@@ -11,6 +11,7 @@ const STATIC_PATHS = [
   "/chat",
   "/vault",
   "/pulse",
+  "/pulse/addons",
   "/pulse/changelog",
   "/pulse/metrics",
   "/tools",

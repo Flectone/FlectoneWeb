@@ -70,11 +70,14 @@ export function Header({
     <header className="sticky top-0 z-50 flex w-full justify-center bg-background">
       <div
         className={cn(
-          "container flex h-14 items-center justify-between border-b"
+          "container flex h-14 items-center justify-between gap-4 border-b"
         )}
       >
         <div className="flex flex-1 justify-start">
-          <Link href={title[1]} className={cn("flex items-center gap-1")}>
+          <Link
+            href={title[1]}
+            className={cn("flex shrink-0 items-center gap-1")}
+          >
             <Image
               alt="FlectoneLogo"
               src={"/assets/flectone_logo.png"}
@@ -85,7 +88,7 @@ export function Header({
           </Link>
         </div>
 
-        <div className="flex justify-center max-md:hidden">
+        <div className="flex justify-center max-lg:hidden">
           <NavigationMenu>
             <NavigationMenuList className={"gap-2"}>
               {links.map((item, key) => (
@@ -104,13 +107,13 @@ export function Header({
 
         <Sheet>
           <SheetTrigger
-            className={"md:hidden"}
+            className={"lg:hidden"}
             render={(props, state) => (
               <Button
                 {...props}
                 variant="ghost"
                 size="icon-lg"
-                className={cn("md:hidden", props.className)}
+                className={cn("lg:hidden", props.className)}
               >
                 <PanelTopOpen />
               </Button>
@@ -167,7 +170,7 @@ export function Header({
           </SheetContent>
         </Sheet>
 
-        <div className="flex flex-1 items-center justify-end gap-1 max-md:hidden">
+        <div className="flex flex-1 items-center justify-end gap-1 max-lg:hidden">
           <div>
             <LanguageToggle />
           </div>

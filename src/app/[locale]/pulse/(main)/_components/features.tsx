@@ -3,6 +3,7 @@ import {
   Carousel,
   CarouselBreadcrumbs,
   CarouselContent,
+  CarouselControls,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
@@ -52,7 +53,12 @@ const FEATURES = [
 export default function Features() {
   const t = useTranslations("FlectonePulse.Main.Features")
   return (
-    <Carousel>
+    <Carousel
+      opts={{ loop: true }}
+      autoplay
+      showControls={false}
+      showBreadcrumbs={false}
+    >
       <CarouselContent>
         {FEATURES.map((feature, key) => (
           <CarouselItem key={key}>
@@ -83,11 +89,11 @@ export default function Features() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <div className="mt-2 flex w-full items-center justify-center gap-2">
+      <CarouselControls>
         <CarouselPrevious />
-        <CarouselBreadcrumbs className="" />
+        <CarouselBreadcrumbs />
         <CarouselNext />
-      </div>
+      </CarouselControls>
     </Carousel>
   )
 }

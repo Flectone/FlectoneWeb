@@ -56,7 +56,6 @@ export default function HeroCard() {
             b: (chunks) => <b>{chunks}</b>,
           })}
         </h1>
-        <p>{t("description")}</p>
         <div className="flex gap-2 max-md:flex-col">
           <Link href={"https://boosty.to/thefaser"}>
             <Button>
