@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { Puzzle } from "lucide-react"
-import type { PulseAddon } from "./pulse-addons"
+import type { PulseAddon } from "./addons-config"
 import { useTranslations } from "next-intl"
 
 interface AddonCardProps {

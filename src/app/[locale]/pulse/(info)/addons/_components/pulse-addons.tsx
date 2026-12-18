@@ -7,20 +7,12 @@ import SearchInput from "@/components/shared/search-input"
 import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 import { AddonCard, AddonCardLoading } from "./addon-card"
-import AddonConsentDialog, { CONSENT_STORAGE_KEY } from "./addon-consent-dialog"
-
-export interface PulseAddon {
-  name: string
-  author?: string | null
-  avatar?: string | null
-  description: {
-    ru: string
-    en: string
-  }
-  projectUrl?: string | null
-}
-
-export const ADDONS_API_URL = "/api/pulse/addons/json"
+import AddonConsentDialog from "./addon-consent-dialog"
+import {
+  ADDONS_API_URL,
+  CONSENT_STORAGE_KEY,
+  type PulseAddon,
+} from "./addons-config"
 
 const ITEMS_PER_PAGE = 8
 const SEARCH_DEBOUNCE_MS = 300

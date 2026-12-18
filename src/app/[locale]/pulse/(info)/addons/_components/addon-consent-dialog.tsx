@@ -15,8 +15,7 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
-
-export const CONSENT_STORAGE_KEY = "flectonepulse_addons_external_consent"
+import { CONSENT_STORAGE_KEY } from "./addons-config"
 
 interface AddonConsentDialogProps {
   pendingLink: string

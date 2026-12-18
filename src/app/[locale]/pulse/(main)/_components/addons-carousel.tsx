@@ -15,13 +15,12 @@ import {
   AddonCard,
   AddonCardLoading,
 } from "../../(info)/addons/_components/addon-card"
-import AddonConsentDialog, {
-  CONSENT_STORAGE_KEY,
-} from "../../(info)/addons/_components/addon-consent-dialog"
+import AddonConsentDialog from "../../(info)/addons/_components/addon-consent-dialog"
 import {
   ADDONS_API_URL,
+  CONSENT_STORAGE_KEY,
   type PulseAddon,
-} from "../../(info)/addons/_components/pulse-addons"
+} from "../../(info)/addons/_components/addons-config"
 
 const CAROUSEL_SIZE = 6
 
