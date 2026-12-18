@@ -20,8 +20,7 @@ export interface PulseAddon {
   projectUrl?: string | null
 }
 
-export const ADDONS_API_URL =
-  process.env.NEXT_PUBLIC_PULSE_ADDONS_API ?? "/pulse-addons.json"
+export const ADDONS_API_URL = "/api/pulse/addons/json"
 
 const ITEMS_PER_PAGE = 8
 const SEARCH_DEBOUNCE_MS = 300
@@ -222,7 +221,7 @@ export default function PulseAddons() {
       )}
 
       {!loading && !error && addons.length === 0 && (
-        <div className="flex items-center justify-center py-8 text-center text-muted-foreground md:min-h-140">
+        <div className="py-8 text-center text-muted-foreground md:min-h-140">
           {hasSearch ? t("notFound") : t("empty")}
         </div>
       )}
