@@ -26,6 +26,7 @@ export default async function HomePage() {
             t("FlectonePulse.Badges.integrations"),
           ]}
           src="/assets/flectonepulse/flectonepulse_features.webp"
+          loading="eager"
         />
         <div className="flex gap-6 max-md:flex-col">
           <ProjectCard

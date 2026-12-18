@@ -17,6 +17,7 @@ interface ProjectCardProps {
   src: string
   moreButton?: boolean
   archive?: boolean
+  loading?: "eager" | "lazy"
   className?: string
 }
 
@@ -29,6 +30,7 @@ export default function ProjectCard({
   align = "horizontal",
   moreButton = true,
   archive = false,
+  loading,
   className,
 }: ProjectCardProps) {
   const t = useTranslations("Main")
@@ -89,6 +91,7 @@ export default function ProjectCard({
               src={src}
               alt={src.split("/")[src.split("/").length - 1].split(".")[0]}
               fill
+              loading={loading}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-cover"
             />
@@ -99,6 +102,7 @@ export default function ProjectCard({
               src={src}
               alt={src.split("/")[src.split("/").length - 1].split(".")[0]}
               fill
+              loading={loading}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="w-full object-cover"
             />
