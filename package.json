@@ -23,7 +23,7 @@
     "echarts": "^6.1.0",
     "echarts-for-react": "^3.0.6",
     "embla-carousel-react": "^8.6.0",
-    "fumadocs-core": "^16.20.5",
+    "fumadocs-core": "^17.0.0",
     "fumadocs-mdx": "^16.1.2",
     "fumadocs-ui": "^16.20.5",
     "html-react-parser": "^6.1.7",
