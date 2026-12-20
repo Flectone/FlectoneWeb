@@ -7,7 +7,7 @@ import Modules from "./_components/modules"
 import Download from "./_components/download"
 import AddonsCarousel from "./_components/addons-carousel"
 import { createMetadata } from "@/lib/create-metadata"
-import { TwoAreaChartComponent } from "../(info)/metrics/_components/charts"
+import { TwoAreaChartComponent } from "../(info)/metrics/_components/two-area-chart"
 import { getTranslations } from "next-intl/server"
 
 export const generateMetadata = createMetadata({

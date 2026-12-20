@@ -370,9 +370,7 @@
       "labels": {
         "servers": "Серверы",
         "players": "Игроки",
-        "count": "Количество",
-        "hideEssentials": "Показать несущественные",
-        "showEssentials": "Скрыть несущественные"
+        "count": "Количество"
       },
       "items": {
         "activity": "Активность",

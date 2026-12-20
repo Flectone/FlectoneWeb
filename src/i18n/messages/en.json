@@ -370,9 +370,7 @@
       "labels": {
         "servers": "Servers",
         "players": "Players",
-        "count": "Count",
-        "hideEssentials": "Show nonessentials",
-        "showEssentials": "Hide nonessentials"
+        "count": "Count"
       },
       "items": {
         "activity": "Activity",
