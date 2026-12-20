@@ -1,151 +1,259 @@
 "use client"
 
-import { type ReactNode, useEffect, useState } from "react"
+import { memo, type ReactNode } from "react"
 import Image from "next/image"
-import { Wrench, Package, Zap, Bug, Download, ChevronUp } from "lucide-react"
-import { useTranslations, useLocale } from "next-intl"
-import { motion, AnimatePresence } from "motion/react"
-import { useIsStuck } from "@/hooks/use-is-stuck"
-import { Link } from "@/i18n/navigation"
+import {
+  Bug,
+  Calendar,
+  ChevronDown,
+  Download,
+  ExternalLink,
+  Package,
+  Send,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from "lucide-react"
+import { BsHexagonFill } from "react-icons/bs"
+import {
+  SiBuiltbybit,
+  SiCurseforge,
+  SiGithub,
+  SiModrinth,
+  SiSpigotmc,
+} from "react-icons/si"
+import { useLocale, useTranslations } from "next-intl"
+import Callout from "@/components/shared/callout"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
 
-interface VersionProps {
-  v: string
-  className?: string
-  id?: string
-  date?: string
-  authors?: string[]
-  anchors?: string[]
-  children: ReactNode
+export interface ChangelogItem {
+  version: string
+  date: string
+  authors: string[]
+  warning?: string | null
+  features?: string[]
+  refactors?: string[]
+  fixes?: string[]
+  dependencies?: string[]
 }
 
-interface GroupProps {
-  children: ReactNode
+type SectionKey = "features" | "refactors" | "fixes" | "dependencies"
+
+interface SectionMeta {
+  key: SectionKey
+  translationKey: "features" | "refactors" | "bugFixes" | "dependencies"
+  icon: LucideIcon
+  iconContainerClass: string
+  dotClass: string
 }
 
-export function Title({
-  date,
-  children,
-}: Readonly<{ date?: string; children: ReactNode }>) {
-  const locale = useLocale()
-
-  return (
-    <>
-      {children}
-      {date && (
-        <time className="changelog-date">{formatDate(date, locale)}</time>
-      )}
-    </>
-  )
+interface DownloadPlatform {
+  name: string
+  href: string
+  icon: ReactNode
+  colorClass?: string
 }
 
-export function Features({ children }: Readonly<GroupProps>) {
-  const t = useTranslations("FlectonePulse.Changelog")
+const SECTIONS: SectionMeta[] = [
+  {
+    key: "features",
+    translationKey: "features",
+    icon: Zap,
+    iconContainerClass: "bg-success/15 text-success",
+    dotClass: "bg-success",
+  },
+  {
+    key: "refactors",
+    translationKey: "refactors",
+    icon: Wrench,
+    iconContainerClass: "bg-warning/15 text-warning",
+    dotClass: "bg-warning",
+  },
+  {
+    key: "fixes",
+    translationKey: "bugFixes",
+    icon: Bug,
+    iconContainerClass: "bg-error/15 text-error",
+    dotClass: "bg-error",
+  },
+  {
+    key: "dependencies",
+    translationKey: "dependencies",
+    icon: Package,
+    iconContainerClass: "bg-primary/15 text-primary",
+    dotClass: "bg-primary",
+  },
+]
 
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-1 text-lg font-bold">
-        <Zap
-          className="text-success"
-          size={20}
-          fill="var(--color-success)"
-          strokeWidth={1}
-        />
-        <span>{t("features")}</span>
-      </div>
-      <ul className="flex flex-col gap-2">{children}</ul>
-    </div>
-  )
+function compareVersions(a: string, b: string): number {
+  const partsA = a.split(".").map((n) => Number.parseInt(n, 10) || 0)
+  const partsB = b.split(".").map((n) => Number.parseInt(n, 10) || 0)
+  const length = Math.max(partsA.length, partsB.length)
+
+  for (let i = 0; i < length; i++) {
+    const numA = partsA[i] ?? 0
+    const numB = partsB[i] ?? 0
+    if (numA !== numB) return numA - numB
+  }
+
+  return 0
 }
 
-export function Fixes({ children }: Readonly<GroupProps>) {
-  const t = useTranslations("FlectonePulse.Changelog")
+function getDownloadPlatforms(version: string): {
+  minecraft: DownloadPlatform[]
+  hytale: DownloadPlatform[]
+} {
+  const hasPublicMirrors = compareVersions(version, "0.1.0") >= 0
+  const hasHytale = compareVersions(version, "1.8.0") >= 0
 
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-1 text-lg font-bold">
-        <Bug className="text-error" size={20} fill="var(--color-error)" />
-        <span>{t("bugFixes")}</span>
-      </div>
-      <ul className="flex flex-col gap-2">{children}</ul>
-    </div>
-  )
+  const minecraft: DownloadPlatform[] = [
+    {
+      name: "GitHub",
+      href: `https://github.com/Flectone/FlectonePulse/releases/tag/v${version}`,
+      icon: <SiGithub className="size-4" />,
+      colorClass: "text-foreground",
+    },
+  ]
+
+  if (hasPublicMirrors) {
+    minecraft.push(
+      {
+        name: "Modrinth",
+        href: `https://modrinth.com/plugin/flectonepulse/version/${version}`,
+        icon: <SiModrinth className="size-4" />,
+        colorClass: "text-green-400",
+      },
+      {
+        name: "Hangar",
+        href: `https://hangar.papermc.io/TheFaser/FlectonePulse/versions/${version}`,
+        icon: <Send className="size-4" />,
+        colorClass: "text-primary",
+      },
+      {
+        name: "CurseForge",
+        href: "https://www.curseforge.com/minecraft/bukkit-plugins/flectonepulse/files",
+        icon: <SiCurseforge className="size-4" />,
+        colorClass: "text-muted-foreground",
+      },
+      {
+        name: "Spigot",
+        href: "https://www.spigotmc.org/resources/flectonepulse.121618/history",
+        icon: <SiSpigotmc className="size-4" />,
+        colorClass: "text-orange-400",
+      },
+      {
+        name: "SpigotRU",
+        href: "https://spigotmc.ru/resources/flectonepulse.2912/history",
+        icon: <SiSpigotmc className="size-4" />,
+        colorClass: "text-orange-400",
+      },
+      {
+        name: "BuiltByBit",
+        href: "https://builtbybit.com/resources/flectonepulse.59937/history",
+        icon: <SiBuiltbybit className="size-4" />,
+        colorClass: "text-indigo-500",
+      },
+      {
+        name: "Voxel (Polymart)",
+        href: "https://polymart.org/resource/flectonepulse.7203/updates",
+        icon: <BsHexagonFill className="size-4" />,
+        colorClass: "text-purple-400",
+      }
+    )
+  }
+
+  const hytale: DownloadPlatform[] = hasHytale
+    ? [
+        {
+          name: "CurseForge",
+          href: "https://www.curseforge.com/hytale/mods/flectonepulse/files",
+          icon: <SiCurseforge className="size-4" />,
+          colorClass: "text-muted-foreground",
+        },
+        {
+          name: "ModTale",
+          href: "https://modtale.net/mod/flectonepulse-hytale-edition-83535d1b-4837-4b01-9fd5-8307f3c007b5",
+          icon: <BsHexagonFill className="size-4" />,
+          colorClass: "text-sky-600",
+        },
+        {
+          name: "SpigotRU",
+          href: "https://spigotmc.ru/resources/flectonepulse-hytale-edition.4938/history",
+          icon: <SiSpigotmc className="size-4" />,
+          colorClass: "text-orange-400",
+        },
+      ]
+    : []
+
+  return { minecraft, hytale }
 }
 
-export function Refactors({ children }: Readonly<GroupProps>) {
-  const t = useTranslations("FlectonePulse.Changelog")
+const INLINE_TOKEN_REGEX = /`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g
 
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-1 text-lg font-bold">
-        <Wrench
-          className="text-warning"
-          size={20}
-          strokeWidth={1}
-          fill="var(--color-warning)"
-        />
-        <span>{t("refactors")}</span>
-      </div>
-      <ul className="flex flex-col gap-2">{children}</ul>
-    </div>
-  )
-}
+export function renderInlineFormatting(text: string): ReactNode[] {
+  const nodes: ReactNode[] = []
+  let lastIndex = 0
+  let match: RegExpExecArray | null
 
-export function Dependencies({ children }: Readonly<GroupProps>) {
-  const t = useTranslations("FlectonePulse.Changelog")
+  INLINE_TOKEN_REGEX.lastIndex = 0
 
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-1 text-lg font-bold">
-        <Package className="text-primary" size={20} />
-        <span>{t("dependencies")}</span>
-      </div>
-      <ul className="flex flex-col gap-2">{children}</ul>
-    </div>
-  )
-}
+  while ((match = INLINE_TOKEN_REGEX.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index))
+    }
 
-export function Feature({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <li className="text-md flex items-start gap-1 text-muted-foreground">
-      <span className="flex h-6 w-5 shrink-0 items-center justify-center">
-        <span className="rounded-full border-3 border-success" />
-      </span>
-      <span className="w-full min-w-0 wrap-break-word">{children}</span>
-    </li>
-  )
-}
+    if (match[1] !== undefined) {
+      nodes.push(
+        <code
+          key={`code-${match.index}`}
+          className="rounded-sm bg-muted px-1.5 py-0.5 text-[0.92em] text-foreground"
+        >
+          {match[1]}
+        </code>
+      )
+    } else if (match[2] !== undefined && match[3] !== undefined) {
+      nodes.push(
+        <a
+          key={`link-${match.index}`}
+          href={match[3]}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-foreground underline decoration-primary/70 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+        >
+          {match[2]}
+        </a>
+      )
+    }
 
-export function Fix({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <li className="text-md flex items-start gap-1 text-muted-foreground">
-      <span className="flex h-6 w-5 shrink-0 items-center justify-center">
-        <span className="rounded-full border-3 border-error" />
-      </span>
-      <span className="w-full min-w-0 wrap-break-word">{children}</span>
-    </li>
-  )
-}
+    lastIndex = match.index + match[0].length
+  }
 
-export function Refactor({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <li className="text-md flex items-start gap-1 text-muted-foreground">
-      <span className="flex h-6 w-5 shrink-0 items-center justify-center">
-        <span className="rounded-full border-3 border-warning" />
-      </span>
-      <span className="w-full min-w-0 wrap-break-word">{children}</span>
-    </li>
-  )
-}
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex))
+  }
 
-export function Dependency({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <li className="text-md flex items-start gap-1 text-muted-foreground">
-      <span className="flex h-6 w-5 shrink-0 items-center justify-center">
-        <span className="rounded-full border-3 border-primary" />
-      </span>
-      <span className="w-full min-w-0 wrap-break-word">{children}</span>
-    </li>
-  )
+  return nodes
 }
 
 function formatDate(dateStr: string, localeValue: string) {
@@ -158,124 +266,228 @@ function formatDate(dateStr: string, localeValue: string) {
   })
 }
 
-export function Version({
-  v,
-  date,
-  authors = [],
-  anchors = [],
-  children,
-  id,
-  className,
-}: VersionProps) {
+function PlatformMenuItem({ platform }: { platform: DownloadPlatform }) {
+  return (
+    <DropdownMenuItem
+      className="cursor-pointer justify-between"
+      render={
+        <a href={platform.href} target="_blank" rel="noopener noreferrer" />
+      }
+    >
+      <span className="flex items-center gap-2">
+        <span className={cn("flex shrink-0 items-center", platform.colorClass)}>
+          {platform.icon}
+        </span>
+        <span>{platform.name}</span>
+      </span>
+      <ExternalLink className="size-3.5 text-muted-foreground/70" />
+    </DropdownMenuItem>
+  )
+}
+
+interface VersionCardProps {
+  item: ChangelogItem
+  isLatest?: boolean
+}
+
+export const VersionCard = memo(function VersionCard({
+  item,
+  isLatest = false,
+}: VersionCardProps) {
   const t = useTranslations("FlectonePulse.Changelog")
   const locale = useLocale()
 
-  const [headerRef, isStuck] = useIsStuck<HTMLDivElement>(58)
-  const [isOpen, setIsOpen] = useState<boolean>(false)
-
-  function scrollToSection(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
-    e.preventDefault()
-    const element = document.getElementById(id)
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" })
-      window.history.pushState(null, "", `#${id}`)
-    }
-  }
+  const legacyAnchorId = `${t("version").toLowerCase()}-${item.version.replaceAll(".", "")}`
+  const hasSections = SECTIONS.some(({ key }) => (item[key]?.length ?? 0) > 0)
+  const { minecraft, hytale } = getDownloadPlatforms(item.version)
 
   return (
-    <section
-      className={`${className} group rounded-tl-md border-l-2 pb-8 transition hover:border-l-primary`}
-      id={id}
-      onMouseOver={() => {
-        setIsOpen(true)
-      }}
-      onMouseOut={() => {
-        setIsOpen(false)
-      }}
+    <Card
+      id={item.version}
+      data-version-card={item.version}
+      className="relative scroll-mt-20 gap-0 border py-0 shadow-none ring-0"
     >
       <span
-        id={`${t("version").toLowerCase()}-${v.replaceAll(".", "")}`}
-        aria-hidden
-        className="block scroll-mt-20"
+        id={legacyAnchorId}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 size-0 scroll-mt-20"
       />
-      <div className="relative flex shrink-0 flex-col gap-4">
-        <div
-          ref={headerRef}
-          className={`sticky top-14 z-2 flex items-center justify-between gap-2 bg-card transition-shadow ${
-            isStuck ? "py-4" : ""
-          }`}
-        >
-          <Link
-            href={`https://github.com/Flectone/FlectonePulse/releases/tag/v${v}`}
-            target="_blank"
-            className="absolute top-1/2 -left-3.25 -translate-y-1/2 bg-card py-6"
-          >
-            <div className="h-full w-fit rounded-full border-2 border-primary bg-card backdrop-blur-3xl">
-              <div className="m-1.25 rounded-full border-5 border-primary"></div>
-            </div>
-          </Link>
 
-          <div className="absolute top-13 -left-3.25 flex -translate-y-1/2 flex-col items-center">
-            {!isStuck && (
-              <ChevronUp className="text-border transition group-hover:text-primary" />
-            )}
-          </div>
-          <div className="ml-8 flex items-center gap-4">
-            <h2 className="text-lg font-bold">
-              {t("version")} {v}
-            </h2>
-            {date && (
-              <time className="text-[16px] text-muted-foreground">
-                {formatDate(date, locale)}
-              </time>
-            )}
-            <AnimatePresence>
-              <Link
-                href="/pulse/download"
-                className="hover:text-muted-primary flex cursor-pointer items-center justify-center gap-1 rounded-md text-primary transition"
-              >
-                <Download className="" size="22px" strokeWidth={"2px"} />
-                {isOpen && (
-                  <motion.span
-                    className="text-sm max-sm:hidden"
-                    initial={{ opacity: 0, x: -5 }}
-                    animate={{ opacity: 1, x: -0 }}
-                    exit={{ opacity: 0, x: -5 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    {t("download")}
-                  </motion.span>
-                )}
-              </Link>
-            </AnimatePresence>
-          </div>
-        </div>
+      <CardHeader className="gap-1.5 border-b py-5 [.border-b]:pb-5">
+        <CardTitle className="flex flex-wrap items-center gap-2 text-lg leading-tight font-bold sm:text-xl">
+          <span>
+            {t("version")} {item.version}
+          </span>
+          {isLatest && <Badge>{t("latest")}</Badge>}
+        </CardTitle>
 
-        <div className="ml-8 flex flex-col gap-4">{children}</div>
-
-        {authors.length > 0 && (
-          <div className="ml-8 flex gap-2">
-            {authors.map((username) => (
-              <a
-                key={username}
-                href={`https://github.com/${username}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground"
-              >
-                <Image
-                  width={20}
-                  height={20}
-                  src={`https://github.com/${username}.png?size=40`}
-                  alt={username}
-                  className="rounded-full"
-                />
-                <span>{username}</span>
-              </a>
-            ))}
-          </div>
+        {item.date && (
+          <CardDescription className="flex items-center gap-1.5 text-sm">
+            <Calendar className="size-3.5 shrink-0" />
+            <time dateTime={item.date}>{formatDate(item.date, locale)}</time>
+          </CardDescription>
         )}
-      </div>
-    </section>
+
+        <CardAction className="flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant={"secondary"}
+                  size="sm"
+                  aria-label={`${t("download")} v${item.version}`}
+                  className="gap-1.5"
+                >
+                  <Download className="size-3.5" />
+                  <span className="max-sm:hidden">{t("download")}</span>
+                  <ChevronDown className="size-3.5 opacity-70" />
+                </Button>
+              }
+            />
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Minecraft</DropdownMenuLabel>
+                {minecraft.map((platform) => (
+                  <PlatformMenuItem
+                    key={`mc-${platform.name}`}
+                    platform={platform}
+                  />
+                ))}
+              </DropdownMenuGroup>
+
+              {hytale.length > 0 && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>Hytale</DropdownMenuLabel>
+                    {hytale.map((platform) => (
+                      <PlatformMenuItem
+                        key={`ht-${platform.name}`}
+                        platform={platform}
+                      />
+                    ))}
+                  </DropdownMenuGroup>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </CardAction>
+      </CardHeader>
+
+      {(item.warning || hasSections) && (
+        <CardContent className="gap-5 py-5">
+          {item.warning && (
+            <Callout type="warn" margin="none" title={t("warning")}>
+              {renderInlineFormatting(item.warning)}
+            </Callout>
+          )}
+
+          {SECTIONS.map(
+            ({
+              key,
+              translationKey,
+              icon: Icon,
+              iconContainerClass,
+              dotClass,
+            }) => {
+              const list = item[key]
+              if (!list || list.length === 0) return null
+
+              return (
+                <div key={key} className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        "flex size-7 shrink-0 items-center justify-center rounded-lg",
+                        iconContainerClass
+                      )}
+                    >
+                      <Icon className="size-4" />
+                    </span>
+                    <h3 className="text-sm font-semibold text-foreground sm:text-base">
+                      {t(translationKey)}
+                    </h3>
+                  </div>
+
+                  <ul className="flex flex-col gap-2 pl-1">
+                    {list.map((text, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "mt-2 size-1.5 shrink-0 rounded-full",
+                            dotClass
+                          )}
+                        />
+                        <span className="min-w-0 flex-1 wrap-break-word">
+                          {renderInlineFormatting(text)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+          )}
+        </CardContent>
+      )}
+
+      {item.authors.length > 0 && (
+        <CardFooter className="flex flex-wrap items-center gap-2 border-t py-4 [.border-t]:pt-4">
+          {item.authors.map((username) => (
+            <a
+              key={username}
+              href={`https://github.com/${username}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 py-1 pr-2.5 pl-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <Image
+                width={20}
+                height={20}
+                src={`https://github.com/${username}.png?size=40`}
+                alt={username}
+                className="size-5 rounded-full"
+              />
+              <span>{username}</span>
+            </a>
+          ))}
+        </CardFooter>
+      )}
+    </Card>
+  )
+})
+
+export function VersionCardSkeleton() {
+  return (
+    <Card className="gap-0 border py-0 shadow-none ring-0">
+      <CardHeader className="gap-2 border-b py-5 [.border-b]:pb-5">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-6 w-36" />
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </div>
+        <Skeleton className="h-4 w-28" />
+        <CardAction className="flex items-center gap-2">
+          <Skeleton className="h-8 w-28 rounded-md" />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="gap-4 py-5">
+        <div className="flex items-center gap-2">
+          <Skeleton className="size-7 rounded-lg" />
+          <Skeleton className="h-5 w-36" />
+        </div>
+        <div className="flex flex-col gap-2.5 pl-1">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6" />
+          <Skeleton className="h-4 w-4/5" />
+        </div>
+      </CardContent>
+      <CardFooter className="border-t py-4 [.border-t]:pt-4">
+        <Skeleton className="h-7 w-24 rounded-full" />
+      </CardFooter>
+    </Card>
   )
 }
