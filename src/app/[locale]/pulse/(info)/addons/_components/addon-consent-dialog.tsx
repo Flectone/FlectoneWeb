@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { TriangleAlert } from "lucide-react"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
@@ -14,7 +14,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
-import { cn } from "@/lib/utils"
 import { CONSENT_STORAGE_KEY } from "./addons-config"
 
 interface AddonConsentDialogProps {
@@ -30,6 +29,8 @@ export default function AddonConsentDialog({
   const [dontShowAgain, setDontShowAgain] = useState(false)
 
   function handleConfirm() {
+    const targetUrl = pendingLink
+
     if (dontShowAgain) {
       try {
         localStorage.setItem(CONSENT_STORAGE_KEY, "true")
@@ -38,6 +39,10 @@ export default function AddonConsentDialog({
 
     setDontShowAgain(false)
     onClose()
+
+    if (targetUrl) {
+      window.open(targetUrl, "_blank", "noopener,noreferrer")
+    }
   }
 
   function handleClose() {
@@ -77,15 +82,9 @@ export default function AddonConsentDialog({
           <Button variant="secondary" className="w-full" onClick={handleClose}>
             {t("cancel")}
           </Button>
-          <a
-            href={pendingLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleConfirm}
-            className={cn(buttonVariants(), "w-full")}
-          >
+          <Button className="w-full" onClick={handleConfirm}>
             {t("confirm")}
-          </a>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
