@@ -20,6 +20,14 @@ export interface LayerBase {
   opacity: number
 }
 
+export interface TextCharStyle {
+  fontId?: string
+  fontSize?: number
+  color?: string
+  bold?: boolean
+  italic?: boolean
+}
+
 export interface TextLayer extends LayerBase {
   type: "text"
   text: string
@@ -34,6 +42,7 @@ export interface TextLayer extends LayerBase {
   align: TextAlign
   colors: string[]
   gradientAngle: number
+  charStyles?: (TextCharStyle | null)[]
   shadowEnabled: boolean
   shadowColor: string
   shadowOffsetX: number

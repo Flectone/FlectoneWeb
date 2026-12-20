@@ -10,6 +10,7 @@ import type {
   TemplatePreset,
   TextLayer,
 } from "./editor-types"
+import { cloneCharStyles } from "./text-styles"
 
 export const MIN_CANVAS_SIZE = 8
 export const MAX_CANVAS_WIDTH = 256
@@ -497,6 +498,7 @@ export function cloneLayer(layer: EditorLayer): EditorLayer {
       ...layer,
       id: createLayerId("text"),
       colors: [...layer.colors],
+      charStyles: cloneCharStyles(layer.charStyles),
     }
   }
   if (layer.type === "rect") {

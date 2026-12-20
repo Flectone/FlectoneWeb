@@ -8,6 +8,7 @@ import type {
   RectLayer,
   TextLayer,
 } from "./editor-types"
+import { hasAnyCharStyles } from "./text-styles"
 
 const imageCache = new Map<string, HTMLImageElement>()
 const pendingCallbacks = new Map<string, Set<() => void>>()
@@ -162,6 +163,257 @@ export interface RasterizedLayer {
   bounds: LayerBounds
 }
 
+interface RichCharRun {
+  display: string
+  fontCss: string
+  fontSize: number
+  extraBold: number
+  italic: boolean
+  width: number
+  colorIndex: number
+}
+
+interface RichTextMaskResult {
+  glyphMask: Uint8Array
+  colorMap: Uint16Array
+  palette: [number, number, number][]
+  inkW: number
+  inkH: number
+  fallbackWidth: number
+  fallbackHeight: number
+}
+
+function buildRichTextMask(layer: TextLayer): RichTextMaskResult {
+  const defaultFontMeta =
+    AVAILABLE_FONTS.find((f) => f.id === layer.fontId) ?? AVAILABLE_FONTS[0]
+  const defaultFontSize = Math.max(6, Math.min(48, Math.round(layer.fontSize)))
+  const measureCtx = getPixelContext(createOffscreen(16, 16))
+
+  const palette: [number, number, number][] = []
+  const paletteIndexMap = new Map<string, number>()
+  const getColorIndex = (hex?: string): number => {
+    if (!hex) return 0
+    const normalized = completeHexColor(hex)
+    const existing = paletteIndexMap.get(normalized)
+    if (existing !== undefined) return existing
+    palette.push(hexToRgb(normalized))
+    const nextIdx = palette.length
+    paletteIndexMap.set(normalized, nextIdx)
+    return nextIdx
+  }
+
+  const lines: RichCharRun[][] = [[]]
+  const text = layer.text
+  let pos = 0
+
+  while (pos < text.length) {
+    const codePoint = text.codePointAt(pos)!
+    const rawChar = String.fromCodePoint(codePoint)
+    const step = rawChar.length
+
+    if (rawChar === "\n") {
+      lines.push([])
+      pos += step
+      continue
+    }
+
+    const style = layer.charStyles?.[pos] ?? null
+    const fontMeta =
+      AVAILABLE_FONTS.find((f) => f.id === (style?.fontId ?? layer.fontId)) ??
+      defaultFontMeta
+    const fontSize = Math.max(
+      6,
+      Math.min(48, Math.round(style?.fontSize ?? defaultFontSize))
+    )
+    const isBold = style?.bold ?? layer.bold
+    const isItalic = style?.italic ?? layer.italic
+    const extraBold = isBold && !fontMeta.isBoldNative ? 1 : 0
+    const display = layer.uppercase ? rawChar.toUpperCase() : rawChar
+    const fontCss = `${fontSize}px "${fontMeta.family}"`
+    measureCtx.font = fontCss
+    const width = Math.ceil(measureCtx.measureText(display).width)
+
+    lines[lines.length - 1].push({
+      display,
+      fontCss,
+      fontSize,
+      extraBold,
+      italic: isItalic,
+      width,
+      colorIndex: getColorIndex(style?.color),
+    })
+
+    pos += step
+  }
+
+  const lineWidths = lines.map((line) => {
+    if (line.length === 0) return 0
+    let sum = 0
+    line.forEach((run, idx) => {
+      sum += run.width + run.extraBold
+      if (idx < line.length - 1) {
+        sum += layer.letterSpacing
+      }
+    })
+    return Math.max(1, sum)
+  })
+
+  const lineHeights = lines.map((line) => {
+    const maxFont =
+      line.length > 0
+        ? Math.max(...line.map((run) => run.fontSize))
+        : defaultFontSize
+    return Math.max(maxFont + 1, Math.round(maxFont * 1.15))
+  })
+
+  const maxLineWidth = Math.max(1, ...lineWidths)
+  const totalLinesHeight = lineHeights.reduce((a, b) => a + b, 0)
+  const maxFontOverall = Math.max(defaultFontSize, ...lineHeights)
+  const pad = Math.max(8, Math.ceil(maxFontOverall * 0.6))
+  const italicExtra = Math.ceil(maxFontOverall * 0.3) + 2
+  const workW = maxLineWidth + italicExtra + pad * 2
+  const workH = totalLinesHeight + pad * 2
+
+  const workMask = new Uint8Array(workW * workH)
+  const workColor = new Uint16Array(workW * workH)
+
+  let minX = workW
+  let minY = workH
+  let maxX = -1
+  let maxY = -1
+
+  let lineTopY = pad
+
+  lines.forEach((line, lineIdx) => {
+    const lw = lineWidths[lineIdx]
+    const lh = lineHeights[lineIdx]
+    const baselineY = lineTopY + lh - 1
+
+    let cursorX = pad
+    if (layer.align === "center") {
+      cursorX = pad + Math.floor((maxLineWidth - lw) / 2)
+    } else if (layer.align === "right") {
+      cursorX = pad + (maxLineWidth - lw)
+    }
+
+    for (let i = 0; i < line.length; i++) {
+      const run = line[i]
+      const charPad = Math.max(4, Math.ceil(run.fontSize * 0.4))
+      const scratchW = Math.max(4, run.width + charPad * 2 + 2)
+      const scratchH = Math.max(4, run.fontSize + charPad * 2 + 2)
+      const scratchCanvas = createOffscreen(scratchW, scratchH)
+      const scratchCtx = getPixelContext(scratchCanvas)
+      scratchCtx.font = run.fontCss
+      scratchCtx.textBaseline = "bottom"
+      scratchCtx.fillStyle = "#ffffff"
+      scratchCtx.fillText(run.display, charPad, scratchH - charPad)
+
+      const sData = scratchCtx.getImageData(0, 0, scratchW, scratchH).data
+      let cMinY = scratchH
+      let cMaxY = -1
+
+      for (let sy = 0; sy < scratchH; sy++) {
+        for (let sx = 0; sx < scratchW; sx++) {
+          if (sData[(sy * scratchW + sx) * 4 + 3] > 110) {
+            if (sy < cMinY) cMinY = sy
+            if (sy > cMaxY) cMaxY = sy
+          }
+        }
+      }
+
+      if (cMaxY >= cMinY) {
+        const cH = cMaxY - cMinY + 1
+        const shearMax = run.italic ? Math.max(1, Math.floor((cH - 1) / 3)) : 0
+        for (let sy = cMinY; sy <= cMaxY; sy++) {
+          const shearX = run.italic
+            ? Math.floor(((cMaxY - sy) / Math.max(1, cH - 1)) * shearMax)
+            : 0
+          const dy = baselineY - (scratchH - charPad - sy)
+          if (dy < 0 || dy >= workH) continue
+
+          for (let sx = 0; sx < scratchW; sx++) {
+            if (sData[(sy * scratchW + sx) * 4 + 3] <= 110) continue
+            const baseDx = cursorX + (sx - charPad) + shearX
+            for (let b = 0; b <= run.extraBold; b++) {
+              const dx = baseDx + b
+              if (dx < 0 || dx >= workW) continue
+              const idx = dy * workW + dx
+              workMask[idx] = 1
+              workColor[idx] = run.colorIndex
+              if (dx < minX) minX = dx
+              if (dx > maxX) maxX = dx
+              if (dy < minY) minY = dy
+              if (dy > maxY) maxY = dy
+            }
+          }
+        }
+      }
+
+      cursorX += run.width + run.extraBold
+      if (i < line.length - 1) {
+        cursorX += layer.letterSpacing
+      }
+    }
+
+    lineTopY += lh
+  })
+
+  if (maxX < minX || maxY < minY) {
+    return {
+      glyphMask: new Uint8Array(0),
+      colorMap: new Uint16Array(0),
+      palette,
+      inkW: 0,
+      inkH: 0,
+      fallbackWidth: Math.max(1, maxLineWidth),
+      fallbackHeight: defaultFontSize,
+    }
+  }
+
+  const rawInkW = maxX - minX + 1
+  const rawInkH = maxY - minY + 1
+  const decoExtraBottom = layer.underline ? 2 : 0
+  const inkW = rawInkW
+  const inkH = rawInkH + decoExtraBottom
+  const glyphMask = new Uint8Array(inkW * inkH)
+  const colorMap = new Uint16Array(inkW * inkH)
+
+  for (let y = 0; y < rawInkH; y++) {
+    for (let x = 0; x < rawInkW; x++) {
+      const srcIdx = (minY + y) * workW + (minX + x)
+      if (workMask[srcIdx]) {
+        const dstIdx = y * inkW + x
+        glyphMask[dstIdx] = 1
+        colorMap[dstIdx] = workColor[srcIdx]
+      }
+    }
+  }
+
+  if (layer.strikethrough) {
+    const strikeY = Math.floor(rawInkH / 2)
+    for (let x = 0; x < inkW; x++) {
+      glyphMask[strikeY * inkW + x] = 1
+    }
+  }
+
+  if (layer.underline) {
+    const underY = rawInkH + 1
+    for (let x = 0; x < inkW; x++) {
+      glyphMask[underY * inkW + x] = 1
+    }
+  }
+
+  return {
+    glyphMask,
+    colorMap,
+    palette,
+    inkW,
+    inkH,
+    fallbackWidth: maxLineWidth,
+    fallbackHeight: defaultFontSize,
+  }
+}
+
 function rasterizeTextLayer(layer: TextLayer): RasterizedLayer | null {
   const rawText = layer.uppercase ? layer.text.toUpperCase() : layer.text
   if (!rawText) {
@@ -171,149 +423,182 @@ function rasterizeTextLayer(layer: TextLayer): RasterizedLayer | null {
   const fontMeta =
     AVAILABLE_FONTS.find((f) => f.id === layer.fontId) ?? AVAILABLE_FONTS[0]
   const fontSize = Math.max(6, Math.min(48, Math.round(layer.fontSize)))
-  const fontCss = `${fontSize}px "${fontMeta.family}"`
-  const lines = rawText.split("\n")
-  const lineHeight = Math.max(fontSize + 1, Math.round(fontSize * 1.15))
 
-  const measureCanvas = createOffscreen(16, 16)
-  const measureCtx = getPixelContext(measureCanvas)
-  measureCtx.font = fontCss
+  let glyphMask: Uint8Array
+  let colorMap: Uint16Array | null = null
+  let colorPalette: [number, number, number][] = []
+  let inkW: number
+  let inkH: number
 
-  const extraBold = layer.bold && !fontMeta.isBoldNative ? 1 : 0
-  const italicPad = layer.italic ? Math.ceil(fontSize * 0.25) + 1 : 0
-
-  const measureLineWidth = (line: string) => {
-    if (!line) return 0
-    if (layer.letterSpacing === 0) {
-      return Math.ceil(measureCtx.measureText(line).width) + extraBold
+  if (hasAnyCharStyles(layer.charStyles)) {
+    const rich = buildRichTextMask(layer)
+    if (rich.inkW === 0 || rich.inkH === 0) {
+      const emptyCanvas = createOffscreen(
+        rich.fallbackWidth,
+        rich.fallbackHeight
+      )
+      return {
+        canvas: emptyCanvas,
+        offsetX: layer.x,
+        offsetY: layer.y,
+        bounds: {
+          x: layer.x,
+          y: layer.y,
+          width: rich.fallbackWidth,
+          height: rich.fallbackHeight,
+        },
+      }
     }
-    let total = 0
-    const chars = Array.from(line)
-    chars.forEach((ch, idx) => {
-      total += Math.ceil(measureCtx.measureText(ch).width)
-      if (idx < chars.length - 1) {
-        total += layer.letterSpacing
+    glyphMask = rich.glyphMask
+    colorMap = rich.colorMap
+    colorPalette = rich.palette
+    inkW = rich.inkW
+    inkH = rich.inkH
+  } else {
+    const fontCss = `${fontSize}px "${fontMeta.family}"`
+    const lines = rawText.split("\n")
+    const lineHeight = Math.max(fontSize + 1, Math.round(fontSize * 1.15))
+
+    const measureCanvas = createOffscreen(16, 16)
+    const measureCtx = getPixelContext(measureCanvas)
+    measureCtx.font = fontCss
+
+    const extraBold = layer.bold && !fontMeta.isBoldNative ? 1 : 0
+    const italicPad = layer.italic ? Math.ceil(fontSize * 0.25) + 1 : 0
+
+    const measureLineWidth = (line: string) => {
+      if (!line) return 0
+      if (layer.letterSpacing === 0) {
+        return Math.ceil(measureCtx.measureText(line).width) + extraBold
+      }
+      let total = 0
+      const chars = Array.from(line)
+      chars.forEach((ch, idx) => {
+        total += Math.ceil(measureCtx.measureText(ch).width)
+        if (idx < chars.length - 1) {
+          total += layer.letterSpacing
+        }
+      })
+      return Math.max(1, total + extraBold)
+    }
+
+    const lineWidths = lines.map(measureLineWidth)
+    const maxLineWidth = Math.max(1, ...lineWidths)
+    const pad = Math.max(8, Math.ceil(fontSize * 0.6))
+    const workWidth = maxLineWidth + italicPad + pad * 2
+    const workHeight = lines.length * lineHeight + pad * 2
+
+    const maskCanvas = createOffscreen(workWidth, workHeight)
+    const maskCtx = getPixelContext(maskCanvas)
+    maskCtx.font = fontCss
+    maskCtx.textBaseline = "top"
+    maskCtx.fillStyle = "#ffffff"
+
+    lines.forEach((line, lineIdx) => {
+      const lw = lineWidths[lineIdx]
+      let lineX = pad
+      if (layer.align === "center") {
+        lineX = pad + Math.floor((maxLineWidth - lw) / 2)
+      } else if (layer.align === "right") {
+        lineX = pad + (maxLineWidth - lw)
+      }
+      const lineY = pad + lineIdx * lineHeight
+
+      if (layer.letterSpacing === 0) {
+        maskCtx.fillText(line, lineX, lineY)
+      } else {
+        let cursorX = lineX
+        for (const ch of Array.from(line)) {
+          maskCtx.fillText(ch, cursorX, lineY)
+          cursorX +=
+            Math.ceil(maskCtx.measureText(ch).width) + layer.letterSpacing
+        }
       }
     })
-    return Math.max(1, total + extraBold)
-  }
 
-  const lineWidths = lines.map(measureLineWidth)
-  const maxLineWidth = Math.max(1, ...lineWidths)
-  const pad = Math.max(8, Math.ceil(fontSize * 0.6))
-  const workWidth = maxLineWidth + italicPad + pad * 2
-  const workHeight = lines.length * lineHeight + pad * 2
+    const rawData = maskCtx.getImageData(0, 0, workWidth, workHeight)
+    const rd = rawData.data
+    const binary = new Uint8Array(workWidth * workHeight)
 
-  const maskCanvas = createOffscreen(workWidth, workHeight)
-  const maskCtx = getPixelContext(maskCanvas)
-  maskCtx.font = fontCss
-  maskCtx.textBaseline = "top"
-  maskCtx.fillStyle = "#ffffff"
+    let minX = workWidth
+    let minY = workHeight
+    let maxX = -1
+    let maxY = -1
 
-  lines.forEach((line, lineIdx) => {
-    const lw = lineWidths[lineIdx]
-    let lineX = pad
-    if (layer.align === "center") {
-      lineX = pad + Math.floor((maxLineWidth - lw) / 2)
-    } else if (layer.align === "right") {
-      lineX = pad + (maxLineWidth - lw)
-    }
-    const lineY = pad + lineIdx * lineHeight
-
-    if (layer.letterSpacing === 0) {
-      maskCtx.fillText(line, lineX, lineY)
-    } else {
-      let cursorX = lineX
-      for (const ch of Array.from(line)) {
-        maskCtx.fillText(ch, cursorX, lineY)
-        cursorX +=
-          Math.ceil(maskCtx.measureText(ch).width) + layer.letterSpacing
+    for (let py = 0; py < workHeight; py++) {
+      for (let px = 0; px < workWidth; px++) {
+        const alpha = rd[(py * workWidth + px) * 4 + 3]
+        if (alpha > 110) {
+          binary[py * workWidth + px] = 1
+          if (px < minX) minX = px
+          if (px > maxX) maxX = px
+          if (py < minY) minY = py
+          if (py > maxY) maxY = py
+        }
       }
     }
-  })
 
-  const rawData = maskCtx.getImageData(0, 0, workWidth, workHeight)
-  const rd = rawData.data
-  const binary = new Uint8Array(workWidth * workHeight)
-
-  let minX = workWidth
-  let minY = workHeight
-  let maxX = -1
-  let maxY = -1
-
-  for (let py = 0; py < workHeight; py++) {
-    for (let px = 0; px < workWidth; px++) {
-      const alpha = rd[(py * workWidth + px) * 4 + 3]
-      if (alpha > 110) {
-        binary[py * workWidth + px] = 1
-        if (px < minX) minX = px
-        if (px > maxX) maxX = px
-        if (py < minY) minY = py
-        if (py > maxY) maxY = py
+    if (maxX < minX || maxY < minY) {
+      const emptyCanvas = createOffscreen(Math.max(1, maxLineWidth), fontSize)
+      return {
+        canvas: emptyCanvas,
+        offsetX: layer.x,
+        offsetY: layer.y,
+        bounds: {
+          x: layer.x,
+          y: layer.y,
+          width: Math.max(1, maxLineWidth),
+          height: fontSize,
+        },
       }
     }
-  }
 
-  if (maxX < minX || maxY < minY) {
-    const emptyCanvas = createOffscreen(Math.max(1, maxLineWidth), fontSize)
-    return {
-      canvas: emptyCanvas,
-      offsetX: layer.x,
-      offsetY: layer.y,
-      bounds: {
-        x: layer.x,
-        y: layer.y,
-        width: Math.max(1, maxLineWidth),
-        height: fontSize,
-      },
-    }
-  }
+    inkW = maxX - minX + 1
+    inkH = maxY - minY + 1
 
-  let inkW = maxX - minX + 1
-  let inkH = maxY - minY + 1
-
-  const shearShiftMax = layer.italic
-    ? Math.max(1, Math.floor((inkH - 1) / 3))
-    : 0
-  const decoExtraBottom = layer.underline ? 2 : 0
-  const glyphW = inkW + extraBold + shearShiftMax
-  const glyphH = inkH + decoExtraBottom
-
-  const glyphMask = new Uint8Array(glyphW * glyphH)
-
-  for (let y = 0; y < inkH; y++) {
-    const shearX = layer.italic
-      ? Math.floor(((inkH - 1 - y) / Math.max(1, inkH - 1)) * shearShiftMax)
+    const shearShiftMax = layer.italic
+      ? Math.max(1, Math.floor((inkH - 1) / 3))
       : 0
-    for (let x = 0; x < inkW; x++) {
-      if (binary[(minY + y) * workWidth + (minX + x)]) {
-        const gx = x + shearX
-        if (gx >= 0 && gx < glyphW) {
-          glyphMask[y * glyphW + gx] = 1
-        }
-        if (extraBold && gx + 1 < glyphW) {
-          glyphMask[y * glyphW + gx + 1] = 1
+    const decoExtraBottom = layer.underline ? 2 : 0
+    const glyphW = inkW + extraBold + shearShiftMax
+    const glyphH = inkH + decoExtraBottom
+
+    glyphMask = new Uint8Array(glyphW * glyphH)
+
+    for (let y = 0; y < inkH; y++) {
+      const shearX = layer.italic
+        ? Math.floor(((inkH - 1 - y) / Math.max(1, inkH - 1)) * shearShiftMax)
+        : 0
+      for (let x = 0; x < inkW; x++) {
+        if (binary[(minY + y) * workWidth + (minX + x)]) {
+          const gx = x + shearX
+          if (gx >= 0 && gx < glyphW) {
+            glyphMask[y * glyphW + gx] = 1
+          }
+          if (extraBold && gx + 1 < glyphW) {
+            glyphMask[y * glyphW + gx + 1] = 1
+          }
         }
       }
     }
-  }
 
-  if (layer.strikethrough) {
-    const strikeY = Math.floor(inkH / 2)
-    for (let x = 0; x < glyphW; x++) {
-      glyphMask[strikeY * glyphW + x] = 1
+    if (layer.strikethrough) {
+      const strikeY = Math.floor(inkH / 2)
+      for (let x = 0; x < glyphW; x++) {
+        glyphMask[strikeY * glyphW + x] = 1
+      }
     }
-  }
 
-  if (layer.underline) {
-    const underY = inkH + 1
-    for (let x = 0; x < glyphW; x++) {
-      glyphMask[underY * glyphW + x] = 1
+    if (layer.underline) {
+      const underY = inkH + 1
+      for (let x = 0; x < glyphW; x++) {
+        glyphMask[underY * glyphW + x] = 1
+      }
     }
-  }
 
-  inkW = glyphW
-  inkH = glyphH
+    inkW = glyphW
+    inkH = glyphH
+  }
 
   const outlinePad = layer.outlineEnabled ? 1 : 0
   const shadowLeft = layer.shadowEnabled ? Math.max(0, -layer.shadowOffsetX) : 0
@@ -346,7 +631,17 @@ function rasterizeTextLayer(layer: TextLayer): RasterizedLayer | null {
   const fillData = fillCtx.getImageData(0, 0, inkW, inkH)
   const fd = fillData.data
   for (let i = 0; i < inkW * inkH; i++) {
-    fd[i * 4 + 3] = glyphMask[i] ? 255 : 0
+    if (glyphMask[i]) {
+      if (colorMap && colorMap[i] > 0) {
+        const rgb = colorPalette[colorMap[i] - 1]
+        fd[i * 4] = rgb[0]
+        fd[i * 4 + 1] = rgb[1]
+        fd[i * 4 + 2] = rgb[2]
+      }
+      fd[i * 4 + 3] = 255
+    } else {
+      fd[i * 4 + 3] = 0
+    }
   }
   fillCtx.putImageData(fillData, 0, 0)
 
