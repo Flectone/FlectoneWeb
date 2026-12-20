@@ -384,6 +384,11 @@
   outline: none;
 }
 
+[data-ramka-zoom-in],
+[data-ramka-zoom-out] {
+  height: 100%;
+}
+
 .container {
   width: 94%;
   @media (width >= 40rem) {
