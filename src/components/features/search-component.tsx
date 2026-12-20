@@ -1,6 +1,6 @@
 "use client"
 import { usePathname } from "next/navigation"
-import { useDocsSearch } from "fumadocs-core/search/client"
+import { useFetchSearch } from "fumadocs-core/search/client"
 import {
   SearchDialog,
   SearchDialogClose,
@@ -15,7 +15,7 @@ import {
 } from "fumadocs-ui/components/dialog/search"
 import TagList from "./tag-list"
 import TagListItem from "./tag-list-item"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 
 export default function SearchComponent(props: SharedProps) {
@@ -29,25 +29,24 @@ export default function SearchComponent(props: SharedProps) {
     return foundTag || "minecraft"
   }, [pathname])
 
-  const [tag, setTag] = useState<string | undefined>(currentTag)
+  const [tagOverride, setTagOverride] = useState<{
+    baseTag: string
+    tag: string
+  } | null>(null)
+  const tag =
+    tagOverride && tagOverride.baseTag === currentTag
+      ? tagOverride.tag
+      : currentTag
+  const setTag = (nextTag: string) =>
+    setTagOverride({ baseTag: currentTag, tag: nextTag })
 
-  useEffect(() => {
-    setTag(currentTag)
-  }, [currentTag])
-
-  const { search, setSearch, query } = useDocsSearch({
-    type: "fetch",
+  const search = useFetchSearch({
     tag,
     locale,
     api: "/api/search",
   })
   return (
-    <SearchDialog
-      search={search}
-      onSearchChange={setSearch}
-      isLoading={query.isLoading}
-      {...props}
-    >
+    <SearchDialog {...search} {...props}>
       <SearchDialogOverlay />
       <SearchDialogContent className="overflow-visible">
         <SearchDialogHeader>
@@ -55,7 +54,7 @@ export default function SearchComponent(props: SharedProps) {
           <SearchDialogInput />
           <SearchDialogClose />
         </SearchDialogHeader>
-        <SearchDialogList items={query.data !== "empty" ? query.data : null} />
+        <SearchDialogList />
         <SearchDialogFooter className="flex flex-row rounded-2xl px-1 py-1">
           <TagList currentTag={tag || "minecraft"}>
             <TagListItem

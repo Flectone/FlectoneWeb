@@ -16,18 +16,16 @@ export default async function Layout({
       <DocsLayout
         tree={source.getPageTree(locale)}
         {...baseOptions(locale)}
-        sidebar={{
-          tabs: {
-            transform: (option, node) => ({
-              ...option,
-              title: <span className="text-fd-foreground">{node.name}</span>,
-              icon: (
-                <div className="text-fd-primary [&_svg]:size-full">
-                  {node.icon}
-                </div>
-              ),
-            }),
-          },
+        tabs={{
+          transform: (option, node) => ({
+            ...option,
+            title: <span className="text-fd-foreground">{node.name}</span>,
+            icon: (
+              <div className="text-fd-primary [&_svg]:size-full">
+                {node.icon}
+              </div>
+            ),
+          }),
         }}
       >
         {children}
