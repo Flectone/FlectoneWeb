@@ -42,9 +42,19 @@
 
 @font-face {
   font-family: "MinecraftUniform";
-  src: url("/fonts/minecraft/MinecraftUniform.otf") format("opentype");
+  src: url("/fonts/minecraft/MinecraftUniform.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
+  unicode-range: U+0000-FFFF;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MinecraftUniform";
+  src: url("/fonts/minecraft/MinecraftUniformUpper.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  unicode-range: U+10000-1FFFF;
   font-display: swap;
 }
 
