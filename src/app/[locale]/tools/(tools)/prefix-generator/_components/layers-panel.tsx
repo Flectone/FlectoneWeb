@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/context-menu"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import type { EditorLayer } from "./editor-types"
+import type { EditorLayer } from "../_lib/editor-types"
 import { EditorTooltip } from "./editor-tooltip"
 
 interface LayersPanelProps {

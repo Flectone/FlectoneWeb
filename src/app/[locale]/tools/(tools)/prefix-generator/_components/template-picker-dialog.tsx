@@ -9,9 +9,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { renderDocumentToCanvas } from "./canvas-renderer"
-import { TEMPLATE_PRESETS } from "./editor-presets"
-import type { EditorDocument, TemplatePreset } from "./editor-types"
+import { renderDocumentToCanvas } from "../_lib/canvas-renderer"
+import { TEMPLATE_PRESETS } from "../_lib/editor-presets"
+import type { EditorDocument, TemplatePreset } from "../_lib/editor-types"
 
 function TemplatePreviewCanvas({ doc }: { doc: EditorDocument }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)

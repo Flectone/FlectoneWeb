@@ -14,7 +14,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { BUILTIN_SPRITES } from "./editor-presets"
+import { BUILTIN_SPRITES } from "../_lib/editor-presets"
 
 interface ImagePickerDialogProps {
   open: boolean
