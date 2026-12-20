@@ -512,7 +512,7 @@
     },
     "PrefixGenerator": {
       "title": "Prefix Generator",
-      "description": "Visual editor for creating colored prefixes with gradients, symbols, and separators.",
+      "description": "Pixel editor for small Minecraft images with layers, rich pixel text, sprites, and direct pixel drawing.",
       "Settings": {
         "text": "Text",
         "font": "Font",
@@ -540,6 +540,181 @@
         "bottom": "Bottom",
         "right": "Right",
         "left": "Left"
+      },
+      "Tools": {
+        "select": "Select & Move",
+        "pencil": "Pencil (square)",
+        "brush": "Brush (round)",
+        "eraser": "Eraser",
+        "fill": "Fill Bucket",
+        "eyedropper": "Eyedropper",
+        "pan": "Pan Canvas"
+      },
+      "ContextMenu": {
+        "addLayer": "Add layer",
+        "rename": "Rename",
+        "centerOnCanvas": "Center on canvas",
+        "hideLayer": "Hide layer",
+        "showLayer": "Show layer",
+        "lockLayer": "Lock layer",
+        "unlockLayer": "Unlock layer"
+      },
+      "Toolbar": {
+        "undo": "Undo",
+        "redo": "Redo",
+        "canvasSettings": "Canvas settings",
+        "templates": "Templates",
+        "project": "Project",
+        "exportJson": "Save project (.json)",
+        "importJson": "Load project (.json)",
+        "expandView": "Expand editor",
+        "collapseView": "Collapse editor",
+        "copyPng": "Copy PNG"
+      },
+      "TemplatePicker": {
+        "title": "Choose a template",
+        "description": "Click any template to load its layers into the editor."
+      },
+      "ShortcutsDialog": {
+        "toolsGroup": "Tools",
+        "editorGroup": "Canvas & layers",
+        "space": "Space",
+        "pasteImage": "Paste image"
+      },
+      "Templates": {
+        "admin": "ADMIN (orange)",
+        "vip": "VIP (emerald + star)",
+        "owner": "OWNER (crown + gold)",
+        "mod": "MOD (shield + outline)",
+        "blank": "Blank canvas"
+      },
+      "Canvas": {
+        "width": "Width",
+        "height": "Height",
+        "presets": "Presets",
+        "presetNames": {
+          "standardPrefix": "Prefix",
+          "compactPrefix": "Compact",
+          "wideBadge": "Wide badge",
+          "shortTag": "Short tag",
+          "icon16": "Icon",
+          "icon8": "Sprite"
+        },
+        "snap8px": "Snap to 8px grid",
+        "trimTransparent": "Trim transparent edges",
+        "zoomOut": "Zoom out",
+        "zoomIn": "Zoom in",
+        "fitView": "Fit to view",
+        "pixelGrid": "1px pixel grid",
+        "tileGrid": "8px tile grid",
+        "backdrop": {
+          "checker": "Transparency",
+          "dark": "Dark backdrop",
+          "light": "Light backdrop",
+          "chat": "Chat backdrop"
+        },
+        "dropImage": "Drop an image to add as a layer",
+        "hint": "Alt + Scroll or +/- to zoom · Space to pan"
+      },
+      "Preview": {
+        "actualSize": "Actual size",
+        "minecraftChat": "Minecraft chat preview",
+        "sampleMessage": "Hello everyone!"
+      },
+      "Layers": {
+        "title": "Layers",
+        "addText": "Add text layer",
+        "addRect": "Add badge / shape",
+        "addImage": "Insert image or icon",
+        "addPixel": "Add pixel drawing layer",
+        "textShort": "Text",
+        "rectShort": "Shape",
+        "imageShort": "Image",
+        "pixelShort": "Pixel",
+        "empty": "No layers yet. Add text, a shape, an image, or a pixel layer.",
+        "types": {
+          "text": "Text",
+          "rect": "Shape",
+          "image": "Image",
+          "pixel": "Pixels"
+        },
+        "toggleVisibility": "Toggle visibility",
+        "toggleLock": "Lock / unlock layer",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "duplicate": "Duplicate layer",
+        "delete": "Delete layer"
+      },
+      "Inspector": {
+        "canvasTitle": "Canvas",
+        "shortcutsTitle": "Shortcuts",
+        "undoRedo": "Undo / Redo",
+        "nudge": "Nudge 1px (Shift: 4px)",
+        "name": "Name",
+        "align": "Align",
+        "alignLeft": "Align left",
+        "alignCenterH": "Center horizontally",
+        "alignRight": "Align right",
+        "alignTop": "Align top",
+        "alignCenterV": "Center vertically",
+        "alignBottom": "Align bottom",
+        "opacity": "Opacity",
+        "fontSize": "Size",
+        "letterSpacing": "Spacing",
+        "formatting": "Formatting",
+        "bold": "Pixel bold",
+        "italic": "Pixel italic",
+        "underline": "Underline",
+        "strikethrough": "Strikethrough",
+        "uppercase": "UPPERCASE",
+        "pixelOutline": "Pixel outline (1px)",
+        "outline4": "4-way",
+        "outline8": "8-way",
+        "fitCanvas": "Fit",
+        "cornerCut": "Corner bevel (pixel)",
+        "fill": "Fill",
+        "replaceImage": "Replace image",
+        "lockRatio": "Lock aspect ratio",
+        "nativeSize": "Native",
+        "flipH": "Flip X",
+        "flipV": "Flip Y",
+        "crispAlpha": "Crisp edges (no semi-transparency)",
+        "tint": "Color tint",
+        "tintColor": "Tint color",
+        "brushColor": "Brush color",
+        "brushSize": "Brush size",
+        "zoomShortcut": "Canvas zoom",
+        "ruLayoutHint": "Works on both English and Russian keyboard layouts",
+        "tabs": {
+          "canvas": "Canvas",
+          "shortcuts": "Keys",
+          "text": "Text",
+          "effects": "Effects",
+          "layer": "Layer",
+          "style": "Style",
+          "image": "Image",
+          "brush": "Brush"
+        },
+        "mcPalette": "Minecraft palette",
+        "pixelsCount": "Painted pixels",
+        "clearPixels": "Clear pixels"
+      },
+      "ImagePicker": {
+        "title": "Insert image or icon",
+        "description": "Choose a mini pixel icon or upload your own image (Ctrl+V also works).",
+        "pixelIcons": "Mini Icons",
+        "upload": "Upload File",
+        "dropHint": "Drop an image here or click to browse",
+        "formatsHint": "PNG, WebP, JPG, GIF, SVG — auto-fitted to canvas",
+        "chooseFile": "Choose file"
+      },
+      "Messages": {
+        "colorPicked": "Picked color",
+        "copiedPng": "PNG copied to clipboard",
+        "copyFailed": "Failed to copy PNG",
+        "projectLoaded": "Project loaded",
+        "invalidProject": "Invalid project file",
+        "pastedImage": "Image pasted from clipboard"
       },
       "reset": "Reset",
       "download": "Download PNG"

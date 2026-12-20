@@ -512,7 +512,7 @@
     },
     "PrefixGenerator": {
       "title": "Генератор префиксов",
-      "description": "Визуальный редактор для создания цветных префиксов с градиентами, символами и разделителями.",
+      "description": "Пиксельный редактор маленьких изображений со слоями, текстом, спрайтами и рисованием для Minecraft.",
       "Settings": {
         "text": "Текст",
         "font": "Шрифт",
@@ -540,6 +540,181 @@
         "bottom": "Низ",
         "right": "Право",
         "left": "Лево"
+      },
+      "Tools": {
+        "select": "Выбор и перемещение",
+        "pencil": "Карандаш (квадратный)",
+        "brush": "Кисть (круглая)",
+        "eraser": "Ластик",
+        "fill": "Заливка",
+        "eyedropper": "Пипетка",
+        "pan": "Перемещение холста"
+      },
+      "ContextMenu": {
+        "addLayer": "Добавить слой",
+        "rename": "Переименовать",
+        "centerOnCanvas": "По центру холста",
+        "hideLayer": "Скрыть слой",
+        "showLayer": "Показать слой",
+        "lockLayer": "Заблокировать",
+        "unlockLayer": "Разблокировать"
+      },
+      "Toolbar": {
+        "undo": "Отменить",
+        "redo": "Повторить",
+        "canvasSettings": "Настройка холста",
+        "templates": "Шаблоны",
+        "project": "Проект",
+        "exportJson": "Сохранить проект (.json)",
+        "importJson": "Загрузить проект (.json)",
+        "expandView": "Развернуть редактор",
+        "collapseView": "Свернуть редактор",
+        "copyPng": "Копировать PNG"
+      },
+      "TemplatePicker": {
+        "title": "Выбор шаблона",
+        "description": "Нажмите на шаблон, чтобы загрузить его в редактор с готовыми слоями."
+      },
+      "ShortcutsDialog": {
+        "toolsGroup": "Инструменты",
+        "editorGroup": "Холст и слои",
+        "space": "Пробел",
+        "pasteImage": "Вставить картинку"
+      },
+      "Templates": {
+        "admin": "ADMIN (оранжевый)",
+        "vip": "VIP (изумрудный + звезда)",
+        "owner": "OWNER (корона + золото)",
+        "mod": "MOD (щит + обводка)",
+        "blank": "Пустой холст"
+      },
+      "Canvas": {
+        "width": "Ширина",
+        "height": "Высота",
+        "presets": "Размеры",
+        "presetNames": {
+          "standardPrefix": "Префикс",
+          "compactPrefix": "Компактный",
+          "wideBadge": "Широкий",
+          "shortTag": "Тег",
+          "icon16": "Иконка",
+          "icon8": "Спрайт"
+        },
+        "snap8px": "Выровнять по сетке 8px",
+        "trimTransparent": "Обрезать пустые края",
+        "zoomOut": "Уменьшить",
+        "zoomIn": "Увеличить",
+        "fitView": "Вписать в окно",
+        "pixelGrid": "Пиксельная сетка 1px",
+        "tileGrid": "Тайловая сетка 8px",
+        "backdrop": {
+          "checker": "Прозрачность",
+          "dark": "Тёмный фон",
+          "light": "Светлый фон",
+          "chat": "Фон чата"
+        },
+        "dropImage": "Отпустите картинку, чтобы добавить слой",
+        "hint": "Alt + колёсико или +/- — зум · Пробел — двигать холст"
+      },
+      "Preview": {
+        "actualSize": "Реальный размер",
+        "minecraftChat": "Предпросмотр в чате Minecraft",
+        "sampleMessage": "Всем привет!"
+      },
+      "Layers": {
+        "title": "Слои",
+        "addText": "Добавить текст",
+        "addRect": "Добавить фон / плашку",
+        "addImage": "Вставить картинку или иконку",
+        "addPixel": "Добавить пиксельный слой",
+        "textShort": "Текст",
+        "rectShort": "Плашка",
+        "imageShort": "Фото",
+        "pixelShort": "Пиксель",
+        "empty": "Нет слоёв. Добавьте текст, плашку, картинку или пиксельный слой.",
+        "types": {
+          "text": "Текст",
+          "rect": "Плашка",
+          "image": "Картинка",
+          "pixel": "Пиксели"
+        },
+        "toggleVisibility": "Скрыть / показать слой",
+        "toggleLock": "Заблокировать / разблокировать",
+        "moveUp": "Выше",
+        "moveDown": "Ниже",
+        "duplicate": "Дублировать слой",
+        "delete": "Удалить слой"
+      },
+      "Inspector": {
+        "canvasTitle": "Холст",
+        "shortcutsTitle": "Горячие клавиши",
+        "undoRedo": "Отмена / Повтор",
+        "nudge": "Сдвиг на 1px (Shift — 4px)",
+        "name": "Название",
+        "align": "Выравнивание",
+        "alignLeft": "По левому краю",
+        "alignCenterH": "По центру горизонтально",
+        "alignRight": "По правому краю",
+        "alignTop": "По верхнему краю",
+        "alignCenterV": "По центру вертикально",
+        "alignBottom": "По нижнему краю",
+        "opacity": "Непрозрачность",
+        "fontSize": "Размер",
+        "letterSpacing": "Интервал",
+        "formatting": "Форматирование",
+        "bold": "Жирный (пиксельный)",
+        "italic": "Курсив (пиксельный)",
+        "underline": "Подчёркнутый",
+        "strikethrough": "Зачёркнутый",
+        "uppercase": "ЗАГЛАВНЫЕ",
+        "pixelOutline": "Пиксельная обводка (1px)",
+        "outline4": "4 стороны",
+        "outline8": "8 сторон",
+        "fitCanvas": "Растянуть",
+        "cornerCut": "Срез углов (пиксельный)",
+        "fill": "Заливка",
+        "replaceImage": "Заменить картинку",
+        "lockRatio": "Сохранять пропорции",
+        "nativeSize": "Исходный",
+        "flipH": "Отразить X",
+        "flipV": "Отразить Y",
+        "crispAlpha": "Чёткие края (без полупрозрачности)",
+        "tint": "Тонирование цветом",
+        "tintColor": "Цвет тона",
+        "brushColor": "Цвет кисти",
+        "brushSize": "Размер кисти",
+        "zoomShortcut": "Масштаб холста",
+        "ruLayoutHint": "Работают на английской и русской раскладке",
+        "tabs": {
+          "canvas": "Холст",
+          "shortcuts": "Клавиши",
+          "text": "Текст",
+          "effects": "Эффекты",
+          "layer": "Слой",
+          "style": "Стиль",
+          "image": "Картинка",
+          "brush": "Кисть"
+        },
+        "mcPalette": "Палитра Minecraft",
+        "pixelsCount": "Нарисовано пикселей",
+        "clearPixels": "Очистить пиксели"
+      },
+      "ImagePicker": {
+        "title": "Вставить картинку или иконку",
+        "description": "Выберите мини-иконку или загрузите своё изображение (также работает Ctrl+V).",
+        "pixelIcons": "Мини-иконки",
+        "upload": "Свой файл",
+        "dropHint": "Перетащите картинку сюда или нажмите",
+        "formatsHint": "PNG, WebP, JPG, GIF, SVG — автоматически подгонится под холст",
+        "chooseFile": "Выбрать файл"
+      },
+      "Messages": {
+        "colorPicked": "Выбран цвет",
+        "copiedPng": "PNG скопирован в буфер обмена",
+        "copyFailed": "Не удалось скопировать PNG",
+        "projectLoaded": "Проект загружен",
+        "invalidProject": "Неверный формат файла проекта",
+        "pastedImage": "Картинка вставлена из буфера обмена"
       },
       "reset": "Сбросить",
       "download": "Скачать PNG"

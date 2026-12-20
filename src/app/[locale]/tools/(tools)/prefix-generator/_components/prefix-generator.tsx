@@ -1,1130 +1,1489 @@
 "use client"
 
-import React, { useCallback, useEffect, useRef, useState } from "react"
-import { ColorList } from "@/components/features/color-list"
-import { RotateCcw } from "lucide-react"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
+import { HexColorPicker } from "react-colorful"
 import {
-  Field,
-  FieldContent,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Slider } from "@/components/ui/slider"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+  ChevronDown,
+  ClipboardCopy,
+  Download,
+  Eraser,
+  FileDown,
+  FileUp,
+  FolderOpen,
+  Frame,
+  Hand,
+  Keyboard,
+  LayoutTemplate,
+  MousePointer2,
+  Paintbrush,
+  PaintBucket,
+  Pencil,
+  Pipette,
+  Redo2,
+  RotateCcw,
+  Undo2,
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
-import { ButtonGroup } from "@/components/ui/button-group"
+import { Separator } from "@/components/ui/separator"
+import { Slider } from "@/components/ui/slider"
+import { toast } from "@/components/ui/toast"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { cn } from "@/lib/utils"
+import {
+  computeTrimBounds,
+  exportScaledCanvasDataUrl,
+  floodFillPixelLayer,
+  renderDocumentToCanvas,
+  type RasterizedLayer,
+} from "./canvas-renderer"
+import { CanvasStage } from "./canvas-stage"
+import {
+  AVAILABLE_FONTS,
+  MAX_CANVAS_HEIGHT,
+  MAX_CANVAS_WIDTH,
+  MIN_CANVAS_SIZE,
+  MINECRAFT_PALETTE,
+  TEMPLATE_PRESETS,
+  cloneLayer,
+  createAdminDocument,
+  createImageLayer,
+  createPixelLayer,
+  createRectLayer,
+  createTextLayer,
+  getBrushOffsets,
+} from "./editor-presets"
+import { EditorTooltip } from "./editor-tooltip"
+import type {
+  EditorDocument,
+  EditorLayer,
+  EditorTool,
+  LayerBounds,
+  PixelLayer,
+} from "./editor-types"
+import { ImagePickerDialog } from "./image-picker-dialog"
+import { LayerInspector } from "./layer-inspector"
+import { LayersPanel } from "./layers-panel"
+import { ShortcutsDialog } from "./shortcuts-dialog"
+import { TemplatePickerDialog } from "./template-picker-dialog"
 
-const GRID_SIZE = 8
+const STORAGE_KEY = "flectone:prefix-generator:v1"
+const MAX_HISTORY = 50
+const MIN_BRUSH_SIZE = 1
+const MAX_BRUSH_SIZE = 8
+const VALID_TOOLS: readonly EditorTool[] = [
+  "select",
+  "pencil",
+  "brush",
+  "eraser",
+  "fill",
+  "eyedropper",
+  "pan",
+]
+const VALID_LAYER_TYPES = new Set(["text", "rect", "image", "pixel"])
 
-function toSingleValue(value: number | readonly number[]) {
+interface SavedEditorState {
+  doc?: unknown
+  selectedLayerId?: unknown
+  activeTool?: unknown
+  brushColor?: unknown
+  brushSize?: unknown
+}
+
+function isEditorTool(value: unknown): value is EditorTool {
+  return (
+    typeof value === "string" &&
+    (VALID_TOOLS as readonly string[]).includes(value)
+  )
+}
+
+function isValidHexColor(value: unknown): value is string {
+  return typeof value === "string" && /^#[0-9A-Fa-f]{6}$/.test(value)
+}
+
+function isValidDocument(value: unknown): value is EditorDocument {
+  if (!value || typeof value !== "object") return false
+  const candidate = value as Partial<EditorDocument>
+  if (
+    typeof candidate.width !== "number" ||
+    !Number.isFinite(candidate.width) ||
+    typeof candidate.height !== "number" ||
+    !Number.isFinite(candidate.height) ||
+    !Array.isArray(candidate.layers)
+  ) {
+    return false
+  }
+  return candidate.layers.every((layer) => {
+    if (!layer || typeof layer !== "object") return false
+    const l = layer as Partial<EditorLayer>
+    return (
+      typeof l.id === "string" &&
+      typeof l.name === "string" &&
+      typeof l.type === "string" &&
+      VALID_LAYER_TYPES.has(l.type) &&
+      typeof l.x === "number" &&
+      typeof l.y === "number" &&
+      typeof l.visible === "boolean" &&
+      typeof l.locked === "boolean" &&
+      typeof l.opacity === "number"
+    )
+  })
+}
+
+function normalizeDocument(doc: EditorDocument): EditorDocument {
+  return {
+    width: Math.max(
+      MIN_CANVAS_SIZE,
+      Math.min(MAX_CANVAS_WIDTH, Math.round(doc.width))
+    ),
+    height: Math.max(
+      MIN_CANVAS_SIZE,
+      Math.min(MAX_CANVAS_HEIGHT, Math.round(doc.height))
+    ),
+    layers: cloneDocument(doc).layers,
+  }
+}
+
+function toSingleValue(value: number | readonly number[]): number {
   return Array.isArray(value) ? value[0] : (value as number)
 }
 
-const AVAILABLE_FONTS = [
-  {
-    value: "10px Minecraft",
-    label: "Minecraft Regular",
-    family: "Minecraft",
-    offsetY: 9,
-  },
-  {
-    value: "10px MinecraftBold",
-    label: "Minecraft Bold",
-    family: "MinecraftBold",
-    offsetY: 9,
-  },
-  {
-    value: "8px MinecraftSmallCaps",
-    label: "Minecraft Small Caps",
-    family: "MinecraftSmallCaps",
-    offsetY: 7,
-  },
-]
-
-function completeHexColor(hexInput: string) {
-  let cleanHex = hexInput.replace(/[^0-9A-Fa-f]/g, "")
-  if (cleanHex.length === 0) {
-    return "#000000"
+function cloneDocument(doc: EditorDocument): EditorDocument {
+  return {
+    width: doc.width,
+    height: doc.height,
+    layers: doc.layers.map((layer) => {
+      if (layer.type === "pixel") {
+        return { ...layer, pixels: { ...layer.pixels } }
+      }
+      if (layer.type === "text") {
+        return { ...layer, colors: [...layer.colors] }
+      }
+      if (layer.type === "rect") {
+        return {
+          ...layer,
+          colors: [...layer.colors],
+          borderColors: [...layer.borderColors],
+        }
+      }
+      return { ...layer }
+    }),
   }
-  if (cleanHex.length === 3) {
-    return (
-      "#" +
-      cleanHex
-        .split("")
-        .map((char) => char + char)
-        .join("")
-    )
-  }
-  while (cleanHex.length < 6) {
-    cleanHex += cleanHex
-  }
-  return "#" + cleanHex.substring(0, 6).toLowerCase()
 }
 
 export default function PrefixGenerator() {
   const t = useTranslations("FlectoneTools.PrefixGenerator")
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [text, setText] = useState("admin")
-  const [font, setFont] = useState(AVAILABLE_FONTS[2].value)
-  const [fontOffset, setFontOffset] = useState(AVAILABLE_FONTS[2].offsetY)
-  const [fontsLoaded, setFontsLoaded] = useState(false)
-  const [paddingX, setPaddingX] = useState(0)
-  const [paddingY, setPaddingY] = useState(0)
-  const [bgColor, setBgColor] = useState(["#C96439", "#FFB800"])
-  const [textColor, setTextColor] = useState(["#EBDFB0"])
-  const [useGrid, setUseGrid] = useState(true)
-  const [bgGradientAngle, setBgGradientAngle] = useState(0)
+  const masterCanvasRef = useRef<HTMLCanvasElement>(null)
+  const importJsonInputRef = useRef<HTMLInputElement>(null)
 
-  const [enableShadow, setEnableShadow] = useState(true)
-  const [shadowOffsetX, setShadowOffsetX] = useState(1)
-  const [shadowOffsetY, setShadowOffsetY] = useState(1)
-  const [shadowColor, setShadowColor] = useState(["#000000"])
-  const [shadowOpacity, setShadowOpacity] = useState(0.5)
-
-  const [enableBorder, setEnableBorder] = useState(false)
-  const [borderType, setBorderType] = useState<"foreground" | "background">(
-    "foreground"
+  const [doc, setDoc] = useState<EditorDocument>(() => createAdminDocument())
+  const [history, setHistory] = useState<EditorDocument[]>(() => [
+    createAdminDocument(),
+  ])
+  const [historyIndex, setHistoryIndex] = useState(0)
+  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(
+    "tpl-admin-text"
   )
-  const [borderTop, setBorderTop] = useState(1)
-  const [borderRight, setBorderRight] = useState(1)
-  const [borderBottom, setBorderBottom] = useState(1)
-  const [borderLeft, setBorderLeft] = useState(1)
-  const [borderColor, setBorderColor] = useState<string[]>(["#ffffff"])
-  const [useSameBorder, setUseSameBorder] = useState(true)
-  const [borderGradientAngle, setBorderGradientAngle] = useState(0)
+  const [activeTool, setActiveTool] = useState<EditorTool>("select")
+  const [brushColor, setBrushColor] = useState("#FFFFFF")
+  const [brushSize, setBrushSize] = useState(1)
+  const [fontsLoaded, setFontsLoaded] = useState(false)
+  const [imageLoadTick, setImageLoadTick] = useState(0)
+  const [renderSnapshot, setRenderSnapshot] = useState<{
+    boundsMap: Map<string, LayerBounds>
+    rasterMap: Map<string, RasterizedLayer>
+    version: number
+  }>(() => ({
+    boundsMap: new Map(),
+    rasterMap: new Map(),
+    version: 0,
+  }))
+  const [imagePickerOpen, setImagePickerOpen] = useState(false)
+  const [imagePickerMode, setImagePickerMode] = useState<"add" | "replace">(
+    "add"
+  )
+  const [templatePickerOpen, setTemplatePickerOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const storageReadyRef = useRef(false)
 
-  const [textOffsetX, setTextOffsetX] = useState(0)
-  const [textOffsetY, setTextOffsetY] = useState(1)
-
-  const [gradientAngle, setGradientAngle] = useState(0)
-  const userAgent = typeof navigator !== "undefined" ? navigator.userAgent : ""
-
-  function resetAll() {
-    setText("admin")
-    setFont(AVAILABLE_FONTS[2].value)
-    setFontOffset(AVAILABLE_FONTS[2].offsetY)
-    setPaddingX(0)
-    setPaddingY(0)
-    setBgColor(["#C96439", "#FFB800"])
-    setTextColor(["#EBDFB0"])
-    setUseGrid(true)
-
-    setBgGradientAngle(0)
-
-    setEnableShadow(true)
-    setShadowOffsetX(1)
-    setShadowOffsetY(1)
-    setShadowColor(["#000000"])
-    setShadowOpacity(0.5)
-
-    setEnableBorder(false)
-    setBorderType("foreground")
-    setBorderTop(1)
-    setBorderRight(1)
-    setBorderBottom(1)
-    setBorderLeft(1)
-    setBorderColor(["#ffffff"])
-    setUseSameBorder(true)
-    setBorderGradientAngle(0)
-
-    setTextOffsetX(0)
-    setTextOffsetY(1)
-
-    setGradientAngle(0)
-  }
-
+  const docRef = useRef(doc)
   useEffect(() => {
-    const loadFonts = async () => {
-      try {
-        const fontPromises = AVAILABLE_FONTS.map(async (fontConfig) => {
-          if (document.fonts.check(`10px ${fontConfig.family}`)) {
-            return true
-          }
-          try {
-            await document.fonts.load(`10px "${fontConfig.family}"`)
-          } catch (e) {
-            console.warn(`Failed to load font: ${fontConfig.family}`, e)
-            await document.fonts.ready
-          }
-        })
+    docRef.current = doc
+  }, [doc])
 
-        await Promise.all(fontPromises)
-        await document.fonts.ready
-        setFontsLoaded(true)
-      } catch (error) {
-        console.error("Error loading fonts:", error)
-        setFontsLoaded(true)
-      }
-    }
-
-    loadFonts()
+  const clampBrushSize = useCallback((size: number) => {
+    return Math.max(MIN_BRUSH_SIZE, Math.min(MAX_BRUSH_SIZE, Math.round(size)))
   }, [])
 
-  const getDarkerColor = (hex: string, amount = 0.8) => {
-    const r = parseInt(hex.slice(1, 3), 16)
-    const g = parseInt(hex.slice(3, 5), 16)
-    const b = parseInt(hex.slice(5, 7), 16)
-    return `rgb(${Math.floor(r * (1 - amount))}, ${Math.floor(g * (1 - amount))}, ${Math.floor(b * (1 - amount))})`
-  }
+  useEffect(() => {
+    let active = true
 
-  const getBorderColor = useCallback(() => {
-    if (borderColor.length > 0 && borderColor[0]) {
-      return borderColor[0]
-    }
-    return getDarkerColor(bgColor[0], 0.5)
-  }, [borderColor, bgColor])
+    queueMicrotask(() => {
+      if (!active) return
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY)
+        if (raw) {
+          const parsed = JSON.parse(raw) as SavedEditorState
+          if (isValidDocument(parsed.doc)) {
+            const restored = normalizeDocument(parsed.doc)
+            setDoc(restored)
+            setHistory([restored])
+            setHistoryIndex(0)
 
-  const createBorderGradient = useCallback(
-    (
-      ctx: CanvasRenderingContext2D,
-      x: number,
-      y: number,
-      width: number,
-      height: number
-    ) => {
-      const angleRad = (borderGradientAngle * Math.PI) / 180
-      const cos = Math.cos(angleRad)
-      const sin = Math.sin(angleRad)
-
-      let startX = x
-      let startY = y
-      let endX = x + width
-      let endY = y + height
-
-      if (borderGradientAngle !== 0) {
-        const centerX = x + width / 2
-        const centerY = y + height / 2
-
-        startX = centerX - (width / 2) * cos - (height / 2) * sin
-        startY = centerY - (width / 2) * sin + (height / 2) * cos
-        endX = centerX + (width / 2) * cos + (height / 2) * sin
-        endY = centerY + (width / 2) * sin - (height / 2) * cos
-      }
-
-      const gradient = ctx.createLinearGradient(startX, startY, endX, endY)
-
-      if (borderColor.length === 1) {
-        try {
-          gradient.addColorStop(0, borderColor[0])
-          gradient.addColorStop(1, borderColor[0])
-        } catch (err) {
-          console.error(err)
+            if (parsed.selectedLayerId === null) {
+              setSelectedLayerId(null)
+            } else if (
+              typeof parsed.selectedLayerId === "string" &&
+              restored.layers.some((l) => l.id === parsed.selectedLayerId)
+            ) {
+              setSelectedLayerId(parsed.selectedLayerId)
+            } else {
+              setSelectedLayerId(
+                restored.layers[restored.layers.length - 1]?.id ?? null
+              )
+            }
+          }
+          if (isEditorTool(parsed.activeTool)) {
+            setActiveTool(parsed.activeTool)
+          }
+          if (isValidHexColor(parsed.brushColor)) {
+            setBrushColor(parsed.brushColor)
+          }
+          if (
+            typeof parsed.brushSize === "number" &&
+            Number.isFinite(parsed.brushSize)
+          ) {
+            setBrushSize(clampBrushSize(parsed.brushSize))
+          }
         }
-      } else {
-        borderColor.forEach((color, index) => {
-          const position = index / (borderColor.length - 1)
-          gradient.addColorStop(position, completeHexColor(color))
-        })
+      } catch {
+      } finally {
+        storageReadyRef.current = true
       }
+    })
 
-      return gradient
-    },
-    [borderColor, borderGradientAngle]
-  )
-
-  const createBackgroundGradient = useCallback(
-    (ctx: CanvasRenderingContext2D, width: number, height: number) => {
-      const angleRad = (bgGradientAngle * Math.PI) / 180
-      const cos = Math.cos(angleRad)
-      const sin = Math.sin(angleRad)
-
-      let startX = 0
-      let startY = 0
-      let endX = width
-      let endY = height
-
-      if (bgGradientAngle !== 0) {
-        const centerX = width / 2
-        const centerY = height / 2
-
-        startX = centerX - (width / 2) * cos - (height / 2) * sin
-        startY = centerY - (width / 2) * sin + (height / 2) * cos
-        endX = centerX + (width / 2) * cos + (height / 2) * sin
-        endY = centerY + (width / 2) * sin - (height / 2) * cos
-      }
-
-      const gradient = ctx.createLinearGradient(startX, startY, endX, endY)
-
-      if (bgColor.length === 1) {
-        try {
-          gradient.addColorStop(0, bgColor[0])
-          gradient.addColorStop(1, bgColor[0])
-        } catch (err) {
-          console.error(err)
-        }
-      } else {
-        bgColor.forEach((color, index) => {
-          const position = index / (bgColor.length - 1)
-          gradient.addColorStop(position, completeHexColor(color))
-        })
-      }
-
-      return gradient
-    },
-    [bgColor, bgGradientAngle]
-  )
-
-  const createTextGradient = useCallback(
-    (
-      ctx: CanvasRenderingContext2D,
-      x: number,
-      y: number,
-      textWidth: number
-    ) => {
-      const angleRad = (gradientAngle * Math.PI) / 180
-      const cos = Math.cos(angleRad)
-      const sin = Math.sin(angleRad)
-
-      const textHeight = 8
-
-      let startX = x
-      let startY = y
-      let endX = x + textWidth
-      let endY = y + textHeight
-
-      if (gradientAngle !== 0) {
-        const centerX = x + textWidth / 2
-        const centerY = y + textHeight / 2
-
-        startX = centerX - (textWidth / 2) * cos - (textHeight / 2) * sin
-        startY = centerY - (textWidth / 2) * sin + (textHeight / 2) * cos
-        endX = centerX + (textWidth / 2) * cos + (textHeight / 2) * sin
-        endY = centerY + (textWidth / 2) * sin - (textHeight / 2) * cos
-      }
-
-      const gradient = ctx.createLinearGradient(startX, startY, endX, endY)
-
-      if (textColor.length === 1) {
-        try {
-          gradient.addColorStop(0, textColor[0])
-          gradient.addColorStop(1, textColor[0])
-        } catch (err) {
-          console.error(err)
-        }
-      } else {
-        textColor.forEach((color, index) => {
-          const position = index / (textColor.length - 1)
-          gradient.addColorStop(position, completeHexColor(color))
-        })
-      }
-
-      return gradient
-    },
-    [textColor, gradientAngle]
-  )
-
-  const drawBorder = useCallback(
-    (
-      ctx: CanvasRenderingContext2D,
-      finalWidth: number,
-      finalHeight: number
-    ) => {
-      const borderGradient = createBorderGradient(
-        ctx,
-        0,
-        0,
-        finalWidth,
-        finalHeight
-      )
-      const borderColorValue =
-        borderColor.length > 1 ? borderGradient : getBorderColor()
-
-      if (borderTop > 0) {
-        ctx.fillStyle = borderColorValue
-        ctx.fillRect(0, 0, finalWidth, borderTop)
-      }
-
-      if (borderBottom > 0) {
-        ctx.fillStyle = borderColorValue
-        ctx.fillRect(0, finalHeight - borderBottom, finalWidth, borderBottom)
-      }
-
-      if (borderLeft > 0) {
-        ctx.fillStyle = borderColorValue
-        ctx.fillRect(0, 0, borderLeft, finalHeight)
-      }
-
-      if (borderRight > 0) {
-        ctx.fillStyle = borderColorValue
-        ctx.fillRect(finalWidth - borderRight, 0, borderRight, finalHeight)
-      }
-    },
-    [
-      borderTop,
-      borderRight,
-      borderBottom,
-      borderLeft,
-      borderColor,
-      getBorderColor,
-      createBorderGradient,
-    ]
-  )
-
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current
-    const ctx = canvas?.getContext("2d")
-    if (!canvas || !ctx) return
-
-    if (!document.fonts.check(`10px ${font.split(" ")[1]}`)) {
-      setTimeout(() => draw(), 100)
-      return
+    return () => {
+      active = false
     }
-
-    ctx.imageSmoothingEnabled = false
-    ;(ctx as any).webkitImageSmoothingEnabled = false
-    ;(ctx as any).mozImageSmoothingEnabled = false
-
-    ctx.font = font
-
-    const textWidth = text
-      .split("")
-      .reduce((sum, char) => sum + Math.ceil(ctx.measureText(char).width), 0)
-    let finalWidth = Math.max(textWidth + paddingX * 2, 8)
-    let finalHeight = Math.max(8 + paddingY * 2, 8)
-
-    if (useGrid) {
-      finalWidth = Math.ceil(finalWidth / GRID_SIZE) * GRID_SIZE
-      finalHeight = Math.ceil(finalHeight / GRID_SIZE) * GRID_SIZE
-    }
-
-    canvas.width = finalWidth
-    canvas.height = finalHeight
-
-    ctx.font = font
-
-    ctx.fillStyle = createBackgroundGradient(ctx, finalWidth, finalHeight)
-    ctx.fillRect(0, 0, finalWidth, finalHeight)
-
-    if (enableBorder && borderType === "background") {
-      drawBorder(ctx, finalWidth, finalHeight)
-    }
-
-    const baseOffsetX = Math.floor((finalWidth - textWidth) / 2)
-    const baseOffsetY = Math.floor((finalHeight - fontOffset) / 2)
-    const offsetX = baseOffsetX + textOffsetX
-    const offsetY =
-      baseOffsetY +
-      textOffsetY -
-      (userAgent.match(/chrome|chromium|crios/i) ? 1 : 0)
-
-    if (enableShadow) {
-      const shadowCanvas = document.createElement("canvas")
-      shadowCanvas.width = finalWidth
-      shadowCanvas.height = finalHeight
-      const shadowCtx = shadowCanvas.getContext("2d")!
-      shadowCtx.imageSmoothingEnabled = false
-      shadowCtx.font = font
-      shadowCtx.textBaseline = "top"
-      shadowCtx.fillStyle = shadowColor[0]
-      shadowCtx.fillText(
-        text,
-        offsetX + shadowOffsetX,
-        offsetY + shadowOffsetY - 1
-      )
-
-      const shadowData = shadowCtx.getImageData(0, 0, finalWidth, finalHeight)
-      const sd = shadowData.data
-      for (let i = 0; i < sd.length; i += 4) {
-        if (sd[i + 3] > 128) {
-          sd[i + 3] = Math.round(255 * shadowOpacity)
-        } else {
-          sd[i + 3] = 0
-        }
-      }
-      shadowCtx.putImageData(shadowData, 0, 0)
-      ctx.drawImage(shadowCanvas, 0, 0)
-    }
-
-    const textCanvas = document.createElement("canvas")
-    textCanvas.width = finalWidth
-    textCanvas.height = finalHeight
-    const textCtx = textCanvas.getContext("2d")!
-    textCtx.imageSmoothingEnabled = false
-    textCtx.font = font
-    textCtx.textBaseline = "top"
-
-    if (textColor.length > 1) {
-      const gradient = createTextGradient(textCtx, offsetX, offsetY, textWidth)
-      textCtx.fillStyle = gradient
-    } else {
-      textCtx.fillStyle = textColor[0]
-    }
-    textCtx.fillText(text, offsetX, offsetY - 1)
-
-    const textData = textCtx.getImageData(0, 0, finalWidth, finalHeight)
-    const td = textData.data
-    for (let i = 0; i < td.length; i += 4) {
-      td[i + 3] = td[i + 3] > 128 ? 255 : 0
-    }
-    textCtx.putImageData(textData, 0, 0)
-    ctx.drawImage(textCanvas, 0, 0)
-
-    if (enableBorder && borderType === "foreground") {
-      drawBorder(ctx, finalWidth, finalHeight)
-    }
-  }, [
-    text,
-    font,
-    paddingX,
-    paddingY,
-    bgColor,
-    textColor,
-    useGrid,
-    enableShadow,
-    shadowOffsetX,
-    shadowOffsetY,
-    shadowColor,
-    shadowOpacity,
-    borderTop,
-    borderRight,
-    borderBottom,
-    borderLeft,
-    getBorderColor,
-    textOffsetX,
-    textOffsetY,
-    gradientAngle,
-    createTextGradient,
-    bgGradientAngle,
-    createBackgroundGradient,
-    enableBorder,
-    borderColor,
-    borderGradientAngle,
-    createBorderGradient,
-    borderType,
-    drawBorder,
-    fontOffset,
-  ])
+  }, [clampBrushSize])
 
   useEffect(() => {
-    if (fontsLoaded) {
-      draw()
+    if (!storageReadyRef.current) return
+    const timer = window.setTimeout(() => {
+      try {
+        const payload: SavedEditorState = {
+          doc,
+          selectedLayerId,
+          activeTool,
+          brushColor,
+          brushSize,
+        }
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
+      } catch {}
+    }, 150)
+
+    return () => window.clearTimeout(timer)
+  }, [doc, selectedLayerId, activeTool, brushColor, brushSize])
+
+  const commitDocument = useCallback(
+    (nextDoc: EditorDocument) => {
+      const snapshot = cloneDocument(nextDoc)
+      setDoc(snapshot)
+      setHistory((prev) => {
+        const sliced = prev.slice(0, historyIndex + 1)
+        const updated = [...sliced, snapshot]
+        if (updated.length > MAX_HISTORY) {
+          updated.shift()
+        }
+        return updated
+      })
+      setHistoryIndex((prev) => Math.min(prev + 1, MAX_HISTORY - 1))
+    },
+    [historyIndex]
+  )
+
+  const handleUndo = useCallback(() => {
+    if (historyIndex <= 0) return
+    const nextIndex = historyIndex - 1
+    const target = cloneDocument(history[nextIndex])
+    setHistoryIndex(nextIndex)
+    setDoc(target)
+    if (
+      selectedLayerId &&
+      !target.layers.some((l) => l.id === selectedLayerId)
+    ) {
+      setSelectedLayerId(target.layers[target.layers.length - 1]?.id ?? null)
     }
+  }, [history, historyIndex, selectedLayerId])
+
+  const handleRedo = useCallback(() => {
+    if (historyIndex >= history.length - 1) return
+    const nextIndex = historyIndex + 1
+    const target = cloneDocument(history[nextIndex])
+    setHistoryIndex(nextIndex)
+    setDoc(target)
+  }, [history, historyIndex])
+
+  useEffect(() => {
+    let active = true
+    const loadFonts = async () => {
+      try {
+        await Promise.all(
+          AVAILABLE_FONTS.map(async (f) => {
+            try {
+              await document.fonts.load(`${f.defaultSize}px "${f.family}"`)
+            } catch {
+              await document.fonts.ready
+            }
+          })
+        )
+        await document.fonts.ready
+      } finally {
+        if (active) {
+          setFontsLoaded(true)
+        }
+      }
+    }
+    loadFonts()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const triggerRerender = useCallback(() => {
+    setImageLoadTick((v) => v + 1)
+  }, [])
+
+  useEffect(() => {
+    if (!fontsLoaded) return
+    const frame = requestAnimationFrame(() => {
+      const canvas = masterCanvasRef.current
+      if (!canvas) return
+      const { boundsMap, rasterMap } = renderDocumentToCanvas(
+        doc,
+        canvas,
+        triggerRerender
+      )
+      setRenderSnapshot((prev) => ({
+        boundsMap,
+        rasterMap,
+        version: prev.version + 1,
+      }))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [doc, fontsLoaded, imageLoadTick, triggerRerender])
+
+  const selectedLayer = useMemo(
+    () => doc.layers.find((l) => l.id === selectedLayerId) ?? null,
+    [doc.layers, selectedLayerId]
+  )
+
+  const selectedBounds = selectedLayerId
+    ? (renderSnapshot.boundsMap.get(selectedLayerId) ?? null)
+    : null
+
+  const updateLayerLive = useCallback(
+    (id: string, patch: Partial<EditorLayer>) => {
+      setDoc((prev) => ({
+        ...prev,
+        layers: prev.layers.map((layer) =>
+          layer.id === id ? ({ ...layer, ...patch } as EditorLayer) : layer
+        ),
+      }))
+    },
+    []
+  )
+
+  const updateLayerCommitted = useCallback(
+    (id: string, patch: Partial<EditorLayer>) => {
+      const next: EditorDocument = {
+        ...docRef.current,
+        layers: docRef.current.layers.map((layer) =>
+          layer.id === id ? ({ ...layer, ...patch } as EditorLayer) : layer
+        ),
+      }
+      commitDocument(next)
+    },
+    [commitDocument]
+  )
+
+  const handleAddTextLayer = useCallback(() => {
+    const newLayer = createTextLayer({
+      name: `${t("Layers.types.text")} ${docRef.current.layers.length + 1}`,
+      text: "prefix",
+      x: Math.max(1, Math.floor(docRef.current.width / 2) - 14),
+      y: Math.max(0, Math.floor((docRef.current.height - 6) / 2)),
+    })
+    commitDocument({
+      ...docRef.current,
+      layers: [...docRef.current.layers, newLayer],
+    })
+    setSelectedLayerId(newLayer.id)
+    setActiveTool("select")
+  }, [commitDocument, t])
+
+  const handleAddRectLayer = useCallback(() => {
+    const newLayer = createRectLayer({
+      name: `${t("Layers.types.rect")} ${docRef.current.layers.length + 1}`,
+      x: 0,
+      y: 0,
+      width: docRef.current.width,
+      height: docRef.current.height,
+      colors: ["#3B82F6", "#6366F1"],
+      cornerCut: 1,
+    })
+    commitDocument({
+      ...docRef.current,
+      layers: [newLayer, ...docRef.current.layers],
+    })
+    setSelectedLayerId(newLayer.id)
+    setActiveTool("select")
+  }, [commitDocument, t])
+
+  const handleAddPixelLayer = useCallback(() => {
+    const newLayer = createPixelLayer({
+      name: `${t("Layers.types.pixel")} ${docRef.current.layers.length + 1}`,
+    })
+    commitDocument({
+      ...docRef.current,
+      layers: [...docRef.current.layers, newLayer],
+    })
+    setSelectedLayerId(newLayer.id)
+    setActiveTool("pencil")
+  }, [commitDocument, t])
+
+  const insertOrReplaceImage = useCallback(
+    (
+      src: string,
+      naturalWidth: number,
+      naturalHeight: number,
+      label: string
+    ) => {
+      const current = docRef.current
+      if (imagePickerMode === "replace" && selectedLayerId) {
+        const target = current.layers.find((l) => l.id === selectedLayerId)
+        if (target && target.type === "image") {
+          const fitScale = Math.min(
+            1,
+            current.width / Math.max(1, naturalWidth),
+            current.height / Math.max(1, naturalHeight)
+          )
+          const w = Math.max(1, Math.round(naturalWidth * fitScale))
+          const h = Math.max(1, Math.round(naturalHeight * fitScale))
+          updateLayerCommitted(selectedLayerId, {
+            src,
+            naturalWidth,
+            naturalHeight,
+            width: w,
+            height: h,
+            name: label,
+          })
+          return
+        }
+      }
+
+      const fitScale = Math.min(
+        1,
+        (current.width - 2) / Math.max(1, naturalWidth),
+        current.height / Math.max(1, naturalHeight)
+      )
+      const w = Math.max(1, Math.round(naturalWidth * fitScale))
+      const h = Math.max(1, Math.round(naturalHeight * fitScale))
+      const newLayer = createImageLayer(src, naturalWidth, naturalHeight, {
+        name: label,
+        width: w,
+        height: h,
+        x: Math.max(0, Math.floor((current.width - w) / 2)),
+        y: Math.max(0, Math.floor((current.height - h) / 2)),
+      })
+      commitDocument({
+        ...current,
+        layers: [...current.layers, newLayer],
+      })
+      setSelectedLayerId(newLayer.id)
+      setActiveTool("select")
+    },
+    [commitDocument, imagePickerMode, selectedLayerId, updateLayerCommitted]
+  )
+
+  const handleUploadImageFile = useCallback(
+    (file: File) => {
+      const reader = new FileReader()
+      reader.onload = () => {
+        const dataUrl = typeof reader.result === "string" ? reader.result : ""
+        if (!dataUrl) return
+        const img = new window.Image()
+        img.onload = () => {
+          const cleanName =
+            file.name.replace(/\.[^/.]+$/, "").slice(0, 24) || "Image"
+          insertOrReplaceImage(
+            dataUrl,
+            img.naturalWidth || 16,
+            img.naturalHeight || 16,
+            cleanName
+          )
+        }
+        img.src = dataUrl
+      }
+      reader.readAsDataURL(file)
+    },
+    [insertOrReplaceImage]
+  )
+
+  const ensureEditablePixelLayer = useCallback(
+    (
+      currentDoc: EditorDocument
+    ): { doc: EditorDocument; layer: PixelLayer } => {
+      const selected = currentDoc.layers.find((l) => l.id === selectedLayerId)
+      if (selected && selected.type === "pixel" && !selected.locked) {
+        return { doc: currentDoc, layer: selected }
+      }
+      const existing = [...currentDoc.layers]
+        .reverse()
+        .find((l): l is PixelLayer => l.type === "pixel" && !l.locked)
+      if (existing) {
+        setSelectedLayerId(existing.id)
+        return { doc: currentDoc, layer: existing }
+      }
+      const created = createPixelLayer({
+        name: `${t("Layers.types.pixel")} ${currentDoc.layers.length + 1}`,
+      })
+      setSelectedLayerId(created.id)
+      return {
+        doc: {
+          ...currentDoc,
+          layers: [...currentDoc.layers, created],
+        },
+        layer: created,
+      }
+    },
+    [selectedLayerId, t]
+  )
+
+  const handlePaintPixels = useCallback(
+    (
+      points: [number, number][],
+      mode: "pencil" | "brush" | "eraser",
+      commit: boolean
+    ) => {
+      if (commit) {
+        commitDocument(docRef.current)
+        return
+      }
+      if (points.length === 0) return
+
+      const offsets = getBrushOffsets(
+        brushSize,
+        mode === "brush" ? "circle" : "square"
+      )
+
+      setDoc((prev) => {
+        const { doc: baseDoc, layer } = ensureEditablePixelLayer(prev)
+        const nextPixels = { ...layer.pixels }
+        const color = brushColor.toUpperCase()
+
+        for (const [cx, cy] of points) {
+          for (const [ox, oy] of offsets) {
+            const px = cx + ox
+            const py = cy + oy
+            if (
+              px < 0 ||
+              py < 0 ||
+              px >= baseDoc.width ||
+              py >= baseDoc.height
+            ) {
+              continue
+            }
+            const key = `${px - layer.x},${py - layer.y}`
+            if (mode === "eraser") {
+              delete nextPixels[key]
+            } else {
+              nextPixels[key] = color
+            }
+          }
+        }
+
+        return {
+          ...baseDoc,
+          layers: baseDoc.layers.map((l) =>
+            l.id === layer.id ? { ...layer, pixels: nextPixels } : l
+          ),
+        }
+      })
+    },
+    [brushColor, brushSize, commitDocument, ensureEditablePixelLayer]
+  )
+
+  const handleFloodFill = useCallback(
+    (px: number, py: number) => {
+      const { doc: baseDoc, layer } = ensureEditablePixelLayer(docRef.current)
+      const filled = floodFillPixelLayer(
+        layer,
+        baseDoc.width,
+        baseDoc.height,
+        px,
+        py,
+        brushColor
+      )
+      commitDocument({
+        ...baseDoc,
+        layers: baseDoc.layers.map((l) =>
+          l.id === layer.id ? { ...layer, pixels: filled } : l
+        ),
+      })
+    },
+    [brushColor, commitDocument, ensureEditablePixelLayer]
+  )
+
+  const handlePickColor = useCallback(
+    (hex: string) => {
+      setBrushColor(hex)
+      toast.add({
+        title: `${t("Messages.colorPicked")}: ${hex}`,
+        type: "info",
+      })
+    },
+    [t]
+  )
+
+  const handleMoveLayer = useCallback(
+    (id: string, direction: "up" | "down") => {
+      const idx = docRef.current.layers.findIndex((l) => l.id === id)
+      if (idx === -1) return
+      const targetIdx = direction === "up" ? idx + 1 : idx - 1
+      if (targetIdx < 0 || targetIdx >= docRef.current.layers.length) return
+      const nextLayers = [...docRef.current.layers]
+      ;[nextLayers[idx], nextLayers[targetIdx]] = [
+        nextLayers[targetIdx],
+        nextLayers[idx],
+      ]
+      commitDocument({ ...docRef.current, layers: nextLayers })
+    },
+    [commitDocument]
+  )
+
+  const handleReorderLayer = useCallback(
+    (fromId: string, toId: string) => {
+      const list = [...docRef.current.layers]
+      const fromIdx = list.findIndex((l) => l.id === fromId)
+      const toIdx = list.findIndex((l) => l.id === toId)
+      if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return
+      const [item] = list.splice(fromIdx, 1)
+      list.splice(toIdx, 0, item)
+      commitDocument({ ...docRef.current, layers: list })
+    },
+    [commitDocument]
+  )
+
+  const handleDuplicateLayer = useCallback(
+    (id: string) => {
+      const idx = docRef.current.layers.findIndex((l) => l.id === id)
+      if (idx === -1) return
+      const copy = cloneLayer(docRef.current.layers[idx])
+      copy.name = `${copy.name} copy`
+      copy.x += 1
+      copy.y += 1
+      const nextLayers = [...docRef.current.layers]
+      nextLayers.splice(idx + 1, 0, copy)
+      commitDocument({ ...docRef.current, layers: nextLayers })
+      setSelectedLayerId(copy.id)
+    },
+    [commitDocument]
+  )
+
+  const handleDeleteLayer = useCallback(
+    (id: string) => {
+      const nextLayers = docRef.current.layers.filter((l) => l.id !== id)
+      commitDocument({ ...docRef.current, layers: nextLayers })
+      if (selectedLayerId === id) {
+        setSelectedLayerId(nextLayers[nextLayers.length - 1]?.id ?? null)
+      }
+    },
+    [commitDocument, selectedLayerId]
+  )
+
+  const handleToggleVisible = useCallback(
+    (id: string) => {
+      const target = docRef.current.layers.find((l) => l.id === id)
+      if (target) {
+        updateLayerCommitted(id, { visible: !target.visible })
+      }
+    },
+    [updateLayerCommitted]
+  )
+
+  const handleToggleLocked = useCallback(
+    (id: string) => {
+      const target = docRef.current.layers.find((l) => l.id === id)
+      if (target) {
+        updateLayerCommitted(id, { locked: !target.locked })
+      }
+    },
+    [updateLayerCommitted]
+  )
+
+  const handleAlignLayer = useCallback(
+    (
+      id: string,
+      alignment: "left" | "centerH" | "right" | "top" | "centerV" | "bottom"
+    ) => {
+      const layer = docRef.current.layers.find((l) => l.id === id)
+      const bounds = renderSnapshot.boundsMap.get(id)
+      if (!layer || !bounds) return
+      const offsetDx = bounds.x - layer.x
+      const offsetDy = bounds.y - layer.y
+
+      let nextX = layer.x
+      let nextY = layer.y
+
+      if (alignment === "left") nextX = -offsetDx
+      if (alignment === "centerH") {
+        nextX = Math.floor((docRef.current.width - bounds.width) / 2) - offsetDx
+      }
+      if (alignment === "right") {
+        nextX = docRef.current.width - bounds.width - offsetDx
+      }
+      if (alignment === "top") nextY = -offsetDy
+      if (alignment === "centerV") {
+        nextY =
+          Math.floor((docRef.current.height - bounds.height) / 2) - offsetDy
+      }
+      if (alignment === "bottom") {
+        nextY = docRef.current.height - bounds.height - offsetDy
+      }
+
+      updateLayerCommitted(id, { x: nextX, y: nextY })
+    },
+    [renderSnapshot.boundsMap, updateLayerCommitted]
+  )
+
+  const handleCenterLayer = useCallback(
+    (id: string) => {
+      const layer = docRef.current.layers.find((l) => l.id === id)
+      const bounds = renderSnapshot.boundsMap.get(id)
+      if (!layer || !bounds) return
+      const offsetDx = bounds.x - layer.x
+      const offsetDy = bounds.y - layer.y
+      const nextX =
+        Math.floor((docRef.current.width - bounds.width) / 2) - offsetDx
+      const nextY =
+        Math.floor((docRef.current.height - bounds.height) / 2) - offsetDy
+      updateLayerCommitted(id, { x: nextX, y: nextY })
+    },
+    [renderSnapshot.boundsMap, updateLayerCommitted]
+  )
+
+  const handleClearPixelLayer = useCallback(
+    (id: string) => {
+      updateLayerCommitted(id, { pixels: {} })
+    },
+    [updateLayerCommitted]
+  )
+
+  const handleFlipPixelLayer = useCallback(
+    (id: string, axis: "x" | "y") => {
+      const layer = docRef.current.layers.find((l) => l.id === id)
+      if (!layer || layer.type !== "pixel") return
+      const entries = Object.entries(layer.pixels)
+      if (entries.length === 0) return
+
+      const coords = entries.map(([k, color]) => {
+        const [x, y] = k.split(",").map(Number)
+        return { x, y, color }
+      })
+      const minX = Math.min(...coords.map((c) => c.x))
+      const maxX = Math.max(...coords.map((c) => c.x))
+      const minY = Math.min(...coords.map((c) => c.y))
+      const maxY = Math.max(...coords.map((c) => c.y))
+
+      const flipped: Record<string, string> = {}
+      for (const c of coords) {
+        const nx = axis === "x" ? minX + (maxX - c.x) : c.x
+        const ny = axis === "y" ? minY + (maxY - c.y) : c.y
+        flipped[`${nx},${ny}`] = c.color
+      }
+      updateLayerCommitted(id, { pixels: flipped })
+    },
+    [updateLayerCommitted]
+  )
+
+  const handleResizeCanvas = useCallback(
+    (width: number, height: number) => {
+      const clampedW = Math.max(
+        MIN_CANVAS_SIZE,
+        Math.min(MAX_CANVAS_WIDTH, Math.round(width))
+      )
+      const clampedH = Math.max(
+        MIN_CANVAS_SIZE,
+        Math.min(MAX_CANVAS_HEIGHT, Math.round(height))
+      )
+      commitDocument({
+        ...docRef.current,
+        width: clampedW,
+        height: clampedH,
+      })
+    },
+    [commitDocument]
+  )
+
+  const handleSnapCanvasTo8px = useCallback(() => {
+    const nextW = Math.min(
+      MAX_CANVAS_WIDTH,
+      Math.max(8, Math.ceil(docRef.current.width / 8) * 8)
+    )
+    const nextH = Math.min(
+      MAX_CANVAS_HEIGHT,
+      Math.max(8, Math.ceil(docRef.current.height / 8) * 8)
+    )
+    handleResizeCanvas(nextW, nextH)
+  }, [handleResizeCanvas])
+
+  const handleTrimCanvas = useCallback(() => {
+    const master = masterCanvasRef.current
+    if (!master) return
+    const trim = computeTrimBounds(master)
+    if (!trim) return
+
+    const nextW = Math.max(MIN_CANVAS_SIZE, trim.width)
+    const nextH = Math.max(MIN_CANVAS_SIZE, trim.height)
+    const padX = Math.floor((nextW - trim.width) / 2)
+    const padY = Math.floor((nextH - trim.height) / 2)
+
+    const shiftedLayers = docRef.current.layers.map((layer) => ({
+      ...layer,
+      x: layer.x - trim.x + padX,
+      y: layer.y - trim.y + padY,
+    }))
+
+    commitDocument({
+      width: nextW,
+      height: nextH,
+      layers: shiftedLayers,
+    })
+  }, [commitDocument])
+
+  const handleApplyTemplate = useCallback(
+    (templateId: string) => {
+      const tpl = TEMPLATE_PRESETS.find((item) => item.id === templateId)
+      if (!tpl) return
+      const created = tpl.create()
+      commitDocument(created)
+      setSelectedLayerId(created.layers[created.layers.length - 1]?.id ?? null)
+    },
+    [commitDocument]
+  )
+
+  const handleDownloadPng = useCallback((scale = 1) => {
+    const master = masterCanvasRef.current
+    if (!master) return
+    const url = exportScaledCanvasDataUrl(master, scale)
+    const textLayer = docRef.current.layers.find((l) => l.type === "text")
+    const baseName = textLayer
+      ? textLayer.text
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, "-")
+          .replace(/^-|-$/g, "") || "prefix"
+      : "prefix"
+    const link = document.createElement("a")
+    link.download = `${baseName}${scale > 1 ? `-${scale}x` : ""}.png`
+    link.href = url
+    link.click()
+  }, [])
+
+  const handleCopyPng = useCallback(async () => {
+    const master = masterCanvasRef.current
+    if (!master) return
+    try {
+      const blob = await new Promise<Blob | null>((resolve) =>
+        master.toBlob(resolve, "image/png")
+      )
+      if (!blob || !navigator.clipboard?.write) {
+        throw new Error("Clipboard unsupported")
+      }
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": blob }),
+      ])
+      toast.add({ title: t("Messages.copiedPng"), type: "success" })
+    } catch {
+      toast.add({ title: t("Messages.copyFailed"), type: "error" })
+    }
+  }, [t])
+
+  const handleExportProject = useCallback(() => {
+    const json = JSON.stringify(docRef.current, null, 2)
+    const blob = new Blob([json], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.download = "prefix-project.json"
+    link.href = url
+    link.click()
+    URL.revokeObjectURL(url)
+  }, [])
+
+  const handleImportProject = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0]
+      if (!file) return
+      const reader = new FileReader()
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result)) as EditorDocument
+          if (
+            typeof parsed.width === "number" &&
+            typeof parsed.height === "number" &&
+            Array.isArray(parsed.layers)
+          ) {
+            commitDocument(parsed)
+            setSelectedLayerId(
+              parsed.layers[parsed.layers.length - 1]?.id ?? null
+            )
+            toast.add({ title: t("Messages.projectLoaded"), type: "success" })
+          }
+        } catch {
+          toast.add({ title: t("Messages.invalidProject"), type: "error" })
+        }
+      }
+      reader.readAsText(file)
+      e.target.value = ""
+    },
+    [commitDocument, t]
+  )
+
+  const handleReset = useCallback(() => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {}
+    const fresh = createAdminDocument()
+    commitDocument(fresh)
+    setSelectedLayerId("tpl-admin-text")
+    setActiveTool("select")
+  }, [commitDocument])
+
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items
+      if (!items) return
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          const file = item.getAsFile()
+          if (file) {
+            e.preventDefault()
+            setImagePickerMode("add")
+            handleUploadImageFile(file)
+            toast.add({ title: t("Messages.pastedImage"), type: "info" })
+          }
+          break
+        }
+      }
+    }
+    window.addEventListener("paste", onPaste)
+    return () => window.removeEventListener("paste", onPaste)
+  }, [handleUploadImageFile, t])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const isEditingInput =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target?.isContentEditable
+
+      const code = e.code
+      const hasMod = e.ctrlKey || e.metaKey
+
+      if (hasMod && code === "KeyZ") {
+        if (isEditingInput) return
+        e.preventDefault()
+        if (e.shiftKey) {
+          handleRedo()
+        } else {
+          handleUndo()
+        }
+        return
+      }
+
+      if (hasMod && code === "KeyY") {
+        if (isEditingInput) return
+        e.preventDefault()
+        handleRedo()
+        return
+      }
+
+      if (hasMod && code === "KeyD") {
+        if (isEditingInput || !selectedLayerId) return
+        e.preventDefault()
+        handleDuplicateLayer(selectedLayerId)
+        return
+      }
+
+      if (isEditingInput || hasMod || e.altKey) return
+
+      if (code === "KeyV") setActiveTool("select")
+      else if (code === "KeyB") setActiveTool("pencil")
+      else if (code === "KeyP") setActiveTool("brush")
+      else if (code === "KeyE") setActiveTool("eraser")
+      else if (code === "KeyG") setActiveTool("fill")
+      else if (code === "KeyI") setActiveTool("eyedropper")
+      else if (code === "KeyH") setActiveTool("pan")
+      else if (code === "BracketLeft") {
+        e.preventDefault()
+        setBrushSize((s) => clampBrushSize(s - 1))
+      } else if (code === "BracketRight") {
+        e.preventDefault()
+        setBrushSize((s) => clampBrushSize(s + 1))
+      } else if (
+        (code === "Delete" || code === "Backspace") &&
+        selectedLayerId
+      ) {
+        e.preventDefault()
+        handleDeleteLayer(selectedLayerId)
+      } else if (
+        selectedLayerId &&
+        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code)
+      ) {
+        const layer = docRef.current.layers.find(
+          (l) => l.id === selectedLayerId
+        )
+        if (!layer || layer.locked) return
+        e.preventDefault()
+        const step = e.shiftKey ? 4 : 1
+        const dx =
+          code === "ArrowLeft" ? -step : code === "ArrowRight" ? step : 0
+        const dy = code === "ArrowUp" ? -step : code === "ArrowDown" ? step : 0
+        updateLayerCommitted(selectedLayerId, {
+          x: layer.x + dx,
+          y: layer.y + dy,
+        })
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
   }, [
-    fontsLoaded,
-    draw,
-    text,
-    font,
-    paddingX,
-    paddingY,
-    bgColor,
-    textColor,
-    useGrid,
-    enableShadow,
-    shadowOffsetX,
-    shadowOffsetY,
-    shadowColor,
-    shadowOpacity,
-    borderTop,
-    borderRight,
-    borderBottom,
-    borderLeft,
-    textOffsetX,
-    textOffsetY,
-    gradientAngle,
-    bgGradientAngle,
-    enableBorder,
-    borderColor,
-    borderGradientAngle,
-    borderType,
+    clampBrushSize,
+    handleDeleteLayer,
+    handleDuplicateLayer,
+    handleRedo,
+    handleUndo,
+    selectedLayerId,
+    updateLayerCommitted,
   ])
 
-  const canvasWidth = canvasRef.current?.width || 48
-  const canvasHeight = canvasRef.current?.height || 8
+  const tools: { id: EditorTool; icon: React.ReactNode; keyHint: string }[] = [
+    { id: "select", icon: <MousePointer2 />, keyHint: "V" },
+    { id: "pencil", icon: <Pencil />, keyHint: "B" },
+    { id: "brush", icon: <Paintbrush />, keyHint: "P" },
+    { id: "eraser", icon: <Eraser />, keyHint: "E" },
+    { id: "fill", icon: <PaintBucket />, keyHint: "G" },
+    { id: "eyedropper", icon: <Pipette />, keyHint: "I" },
+    { id: "pan", icon: <Hand />, keyHint: "H" },
+  ]
 
-  const MAX_CONTAINER_SIZE = 400
-  const scale = Math.min(
-    MAX_CONTAINER_SIZE / canvasWidth,
-    MAX_CONTAINER_SIZE / canvasHeight
-  )
-  const finalScale = Math.max(1, scale)
-  const displayWidth = canvasWidth * finalScale
-  const displayHeight = canvasHeight * finalScale
-
-  const handleSameBorderChange = (value: number) => {
-    setBorderTop(value)
-    setBorderRight(value)
-    setBorderBottom(value)
-    setBorderLeft(value)
-  }
-
-  const handleFontChange = (fontValue: string) => {
-    const selectedFont = AVAILABLE_FONTS.find((f) => f.value === fontValue)
-    setFont(fontValue)
-    if (selectedFont) {
-      setFontOffset(selectedFont.offsetY)
-    }
-  }
+  const canUndo = historyIndex > 0
+  const canRedo = historyIndex < history.length - 1
 
   return (
-    <div className="flex w-full gap-4 max-md:flex-col">
-      <div className="flex w-1/3 flex-col items-center gap-4 max-md:w-full">
-        <Card className="w-full">
-          <CardContent>
-            <Field>
-              <FieldLabel>{t("Settings.text")}</FieldLabel>
-              <FieldContent>
-                <Input onChange={(e) => setText(e.target.value)} value={text} />
-              </FieldContent>
-            </Field>
-          </CardContent>
-        </Card>
+    <TooltipProvider delay={250}>
+      <div className="flex w-full flex-col gap-3">
+        <canvas ref={masterCanvasRef} className="hidden" />
+        <input
+          ref={importJsonInputRef}
+          type="file"
+          accept="application/json"
+          className="hidden"
+          onChange={handleImportProject}
+        />
 
-        <Card className="w-full">
-          <CardContent>
-            <Field>
-              <FieldLabel>{t("Settings.font")}</FieldLabel>
-              <FieldContent>
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        className={"flex justify-start"}
-                        variant="outline"
-                      />
-                    }
+        <div className="flex flex-col gap-2 rounded-xl border bg-card p-2 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap lg:contents">
+            <div className="contents lg:flex lg:items-center lg:gap-1.5">
+              <div className="flex w-full items-center justify-between gap-0.5 overflow-x-auto rounded-lg bg-muted-card p-0.5 sm:w-auto sm:justify-start">
+                {tools.map((tool) => (
+                  <EditorTooltip
+                    key={tool.id}
+                    label={t(`Tools.${tool.id}`)}
+                    shortcut={tool.keyHint}
                   >
-                    {
-                      AVAILABLE_FONTS.filter((item) => item.value === font)[0]
-                        .label
-                    }
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    {AVAILABLE_FONTS.map((item, key) => (
-                      <DropdownMenuItem
-                        key={key}
-                        onClick={() => handleFontChange(item.value)}
-                      >
-                        {item.label}
-                      </DropdownMenuItem>
-                    ))}
+                    <Button
+                      type="button"
+                      variant={activeTool === tool.id ? "default" : "ghost"}
+                      size="icon-sm"
+                      onClick={() => setActiveTool(tool.id)}
+                      className="shrink-0"
+                    >
+                      {tool.icon}
+                    </Button>
+                  </EditorTooltip>
+                ))}
+              </div>
+
+              <Separator className="sm:hidden" />
+
+              <div className="flex items-center gap-1.5 sm:mr-auto lg:mr-0">
+                <DropdownMenu>
+                  <EditorTooltip label={t("Inspector.brushColor")}>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          className="gap-1.5 px-2.5"
+                        />
+                      }
+                    >
+                      <span
+                        className="size-3.5 rounded-[4px]"
+                        style={{ backgroundColor: brushColor }}
+                      />
+                      <span className="hidden font-mono text-xs min-[360px]:inline">
+                        {brushColor.toUpperCase()}
+                      </span>
+                    </DropdownMenuTrigger>
+                  </EditorTooltip>
+                  <DropdownMenuContent className="flex w-fit flex-col gap-2.5 p-3">
+                    <HexColorPicker
+                      color={brushColor}
+                      onChange={setBrushColor}
+                    />
+                    <div className="grid grid-cols-8 gap-1">
+                      {MINECRAFT_PALETTE.map((hex) => (
+                        <button
+                          key={hex}
+                          type="button"
+                          onClick={() => setBrushColor(hex)}
+                          className="size-5 rounded-[3px] transition hover:scale-110"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </div>
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </FieldContent>
-            </Field>
-          </CardContent>
-        </Card>
 
-        <div className="relative flex h-fit w-full items-center justify-center rounded-2xl border-2 border-dashed bg-card p-6">
-          <div
-            id="preview"
-            className="flex items-center justify-center"
-            style={{
-              width: "100%",
-              height: "auto",
-              minHeight: "100px",
-            }}
-          >
-            {fontsLoaded && (
-              <canvas
-                ref={canvasRef}
-                style={{
-                  imageRendering: "pixelated",
-                  width: `${displayWidth}px`,
-                  height: `${displayHeight}px`,
-                  maxWidth: "100%",
-                  maxHeight: "100%",
-                  objectFit: "contain",
-                }}
+                <DropdownMenu>
+                  <EditorTooltip label={t("Inspector.brushSize")}>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          className="gap-1.5 px-2.5 font-mono text-xs"
+                        />
+                      }
+                    >
+                      <span className="flex size-3.5 items-center justify-center">
+                        <span
+                          className={cn(
+                            "block bg-foreground",
+                            activeTool === "brush"
+                              ? "rounded-full"
+                              : "rounded-[1px]"
+                          )}
+                          style={{
+                            width: `${Math.min(12, Math.max(3, brushSize * 2))}px`,
+                            height: `${Math.min(12, Math.max(3, brushSize * 2))}px`,
+                          }}
+                        />
+                      </span>
+                      <span>{brushSize}px</span>
+                    </DropdownMenuTrigger>
+                  </EditorTooltip>
+                  <DropdownMenuContent className="flex w-48 flex-col gap-2.5 p-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">
+                        {t("Inspector.brushSize")}
+                      </span>
+                      <span className="font-mono font-medium">
+                        {brushSize}×{brushSize}px
+                      </span>
+                    </div>
+                    <Slider
+                      value={[brushSize]}
+                      min={MIN_BRUSH_SIZE}
+                      max={MAX_BRUSH_SIZE}
+                      step={1}
+                      onValueChange={(v) =>
+                        setBrushSize(clampBrushSize(toSingleValue(v)))
+                      }
+                    />
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+            <Separator
+              orientation="vertical"
+              className="hidden h-6 lg:block data-vertical:self-center"
+            />
+            <div className="flex items-center gap-0.5">
+              <EditorTooltip label={t("Toolbar.undo")} shortcut="Ctrl+Z">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={!canUndo}
+                  onClick={handleUndo}
+                >
+                  <Undo2 />
+                </Button>
+              </EditorTooltip>
+              <EditorTooltip label={t("Toolbar.redo")} shortcut="Ctrl+Y">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={!canRedo}
+                  onClick={handleRedo}
+                >
+                  <Redo2 />
+                </Button>
+              </EditorTooltip>
+            </div>
+          </div>
+          <Separator
+            orientation="vertical"
+            className="hidden h-6 lg:block data-vertical:self-center"
+          />
+          <div className="flex items-center justify-between gap-2 border-t pt-2 lg:contents">
+            <div className="flex items-center gap-1 sm:gap-2 lg:contents">
+              <div className="flex items-center gap-1 sm:gap-1.5">
+                <EditorTooltip label={t("Toolbar.canvasSettings")}>
+                  <Button
+                    type="button"
+                    variant={selectedLayerId === null ? "default" : "ghost"}
+                    size="icon-sm"
+                    onClick={() => setSelectedLayerId(null)}
+                  >
+                    <Frame />
+                  </Button>
+                </EditorTooltip>
+
+                <EditorTooltip label={t("Toolbar.templates")}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="gap-1.5 px-2 sm:px-2.5"
+                    onClick={() => setTemplatePickerOpen(true)}
+                  >
+                    <LayoutTemplate className="size-3.5" />
+                    <span className="hidden sm:inline">
+                      {t("Toolbar.templates")}
+                    </span>
+                  </Button>
+                </EditorTooltip>
+              </div>
+              <Separator
+                orientation="vertical"
+                className="hidden h-6 lg:block data-vertical:self-center"
               />
-            )}
+              <div className="flex items-center gap-1 sm:gap-1.5">
+                <DropdownMenu>
+                  <EditorTooltip label={t("Toolbar.project")}>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button type="button" variant="ghost" size="icon-sm" />
+                      }
+                    >
+                      <FolderOpen />
+                    </DropdownMenuTrigger>
+                  </EditorTooltip>
+                  <DropdownMenuContent align="end" className="w-52">
+                    <DropdownMenuItem onClick={handleExportProject}>
+                      <FileDown className="size-3.5" />
+                      {t("Toolbar.exportJson")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => importJsonInputRef.current?.click()}
+                    >
+                      <FileUp className="size-3.5" />
+                      {t("Toolbar.importJson")}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onClick={handleReset}
+                    >
+                      <RotateCcw className="size-3.5" />
+                      {t("reset")}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <EditorTooltip label={t("Inspector.shortcutsTitle")}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => setShortcutsOpen(true)}
+                  >
+                    <Keyboard />
+                  </Button>
+                </EditorTooltip>
+              </div>
+            </div>
+            <Separator
+              orientation="vertical"
+              className="hidden h-6 lg:block data-vertical:self-center"
+            />
+            <div className="flex shrink-0 items-center">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => handleDownloadPng(1)}
+                className="rounded-r-none px-2.5"
+              >
+                <Download className="size-3.5" />
+                <span>{t("download")}</span>
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="rounded-l-none border-l border-primary-foreground/20 px-1.5"
+                    />
+                  }
+                >
+                  <ChevronDown className="size-3.5" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44">
+                  <DropdownMenuItem onClick={() => handleDownloadPng(1)}>
+                    <Download className="size-3.5" />
+                    PNG 1x ({doc.width}×{doc.height})
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleDownloadPng(2)}>
+                    <Download className="size-3.5" />
+                    PNG 2x ({doc.width * 2}×{doc.height * 2})
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleDownloadPng(4)}>
+                    <Download className="size-3.5" />
+                    PNG 4x ({doc.width * 4}×{doc.height * 4})
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleDownloadPng(8)}>
+                    <Download className="size-3.5" />
+                    PNG 8x ({doc.width * 8}×{doc.height * 8})
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleCopyPng}>
+                    <ClipboardCopy className="size-3.5" />
+                    {t("Toolbar.copyPng")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
         </div>
-        <div className="flex w-full justify-end">
-          <Button
-            onClick={() => {
-              const link = document.createElement("a")
-              link.download = `${text.toLowerCase()}-prefix.png`
-              link.href = canvasRef.current?.toDataURL() || ""
-              link.click()
+
+        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[216px_minmax(0,1fr)_272px]">
+          <LayersPanel
+            layers={doc.layers}
+            selectedLayerId={selectedLayerId}
+            onSelectLayer={setSelectedLayerId}
+            onAddTextLayer={handleAddTextLayer}
+            onAddRectLayer={handleAddRectLayer}
+            onOpenImagePicker={() => {
+              setImagePickerMode("add")
+              setImagePickerOpen(true)
             }}
-            className={"w-full"}
-          >
-            {t("download")}
-          </Button>
+            onAddPixelLayer={handleAddPixelLayer}
+            onToggleVisible={handleToggleVisible}
+            onToggleLocked={handleToggleLocked}
+            onRenameLayer={(id, name) => updateLayerCommitted(id, { name })}
+            onMoveLayer={handleMoveLayer}
+            onReorderLayer={handleReorderLayer}
+            onDuplicateLayer={handleDuplicateLayer}
+            onDeleteLayer={handleDeleteLayer}
+            onCenterLayer={handleCenterLayer}
+          />
+
+          <CanvasStage
+            doc={doc}
+            selectedLayerId={selectedLayerId}
+            activeTool={activeTool}
+            brushColor={brushColor}
+            brushSize={brushSize}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            masterCanvasRef={masterCanvasRef}
+            boundsMap={renderSnapshot.boundsMap}
+            rasterMap={renderSnapshot.rasterMap}
+            renderVersion={renderSnapshot.version}
+            onSelectLayer={setSelectedLayerId}
+            onUpdateLayerLive={updateLayerLive}
+            onCommitDocument={commitDocument}
+            onPaintPixels={handlePaintPixels}
+            onFloodFill={handleFloodFill}
+            onPickColor={handlePickColor}
+            onDropImageFile={(file) => {
+              setImagePickerMode("add")
+              handleUploadImageFile(file)
+            }}
+            onAddTextLayer={handleAddTextLayer}
+            onAddRectLayer={handleAddRectLayer}
+            onOpenImagePicker={() => {
+              setImagePickerMode("add")
+              setImagePickerOpen(true)
+            }}
+            onAddPixelLayer={handleAddPixelLayer}
+            onDuplicateLayer={handleDuplicateLayer}
+            onDeleteLayer={handleDeleteLayer}
+            onMoveLayer={handleMoveLayer}
+            onToggleVisible={handleToggleVisible}
+            onToggleLocked={handleToggleLocked}
+            onAlignLayer={handleAlignLayer}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            onTrimCanvas={handleTrimCanvas}
+            onCopyPng={handleCopyPng}
+            onDownloadPng={handleDownloadPng}
+          />
+
+          <LayerInspector
+            doc={doc}
+            selectedLayer={selectedLayer}
+            selectedBounds={selectedBounds}
+            brushColor={brushColor}
+            brushSize={brushSize}
+            onBrushColorChange={setBrushColor}
+            onBrushSizeChange={(size) => setBrushSize(clampBrushSize(size))}
+            onUpdateLayer={updateLayerCommitted}
+            onAlignLayer={handleAlignLayer}
+            onReplaceImage={() => {
+              setImagePickerMode("replace")
+              setImagePickerOpen(true)
+            }}
+            onClearPixelLayer={handleClearPixelLayer}
+            onFlipPixelLayer={handleFlipPixelLayer}
+            onResizeCanvas={handleResizeCanvas}
+            onSnapCanvasTo8px={handleSnapCanvasTo8px}
+            onTrimCanvas={handleTrimCanvas}
+          />
         </div>
+
+        <ImagePickerDialog
+          open={imagePickerOpen}
+          onOpenChange={setImagePickerOpen}
+          onSelectImage={insertOrReplaceImage}
+          onUploadFile={handleUploadImageFile}
+        />
+
+        <TemplatePickerDialog
+          open={templatePickerOpen}
+          onOpenChange={setTemplatePickerOpen}
+          onSelectTemplate={handleApplyTemplate}
+        />
+
+        <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       </div>
-
-      <div className="flex w-2/3 flex-col gap-4 max-md:w-full">
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle>{t("Settings.padding")}</CardTitle>
-            <CardAction>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="use-grid"
-                  checked={useGrid}
-                  onCheckedChange={setUseGrid}
-                />
-                <FieldLabel htmlFor="use-grid" className="text-sm font-normal">
-                  {t("Settings.grid")}
-                </FieldLabel>
-              </div>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup className="grid grid-cols-2 gap-4">
-              <Field>
-                <FieldLabel>
-                  {t("Settings.horizontal")}:{" "}
-                  <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                    {paddingX}px
-                  </code>
-                </FieldLabel>
-                <FieldContent>
-                  <Slider
-                    value={[paddingX]}
-                    step={useGrid ? 4 : 1}
-                    min={0}
-                    max={64}
-                    onValueChange={(v) => setPaddingX(toSingleValue(v))}
-                  />
-                </FieldContent>
-              </Field>
-              <Field>
-                <FieldLabel>
-                  {t("Settings.vertical")}:{" "}
-                  <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                    {paddingY}px
-                  </code>
-                </FieldLabel>
-                <FieldContent>
-                  <Slider
-                    value={[paddingY]}
-                    step={useGrid ? 4 : 1}
-                    min={0}
-                    max={64}
-                    onValueChange={(v) => setPaddingY(toSingleValue(v))}
-                  />
-                </FieldContent>
-              </Field>
-            </FieldGroup>
-          </CardContent>
-        </Card>
-
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle>{t("Settings.colors")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex w-full gap-4 max-md:flex-col">
-              <div className="flex w-1/2 flex-col gap-2 max-md:w-full">
-                <ColorList
-                  colors={textColor}
-                  onChange={setTextColor}
-                  label={t("Settings.text")}
-                  maxColors={5}
-                />
-                {textColor.length > 1 && (
-                  <Field>
-                    <FieldLabel>
-                      {t("Settings.gradientAngle")}:{" "}
-                      <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                        {gradientAngle}°
-                      </code>
-                    </FieldLabel>
-                    <FieldContent>
-                      <Slider
-                        value={[gradientAngle]}
-                        step={15}
-                        min={0}
-                        max={360}
-                        onValueChange={(v) =>
-                          setGradientAngle(toSingleValue(v))
-                        }
-                      />
-                    </FieldContent>
-                  </Field>
-                )}
-              </div>
-              <div className="flex w-1/2 flex-col gap-2 max-md:w-full">
-                <ColorList
-                  colors={bgColor}
-                  onChange={setBgColor}
-                  label={t("Settings.background")}
-                  maxColors={5}
-                />
-                {bgColor.length > 1 && (
-                  <Field>
-                    <FieldLabel>
-                      {t("Settings.gradientAngle")}:{" "}
-                      <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                        {bgGradientAngle}°
-                      </code>
-                    </FieldLabel>
-                    <FieldContent>
-                      <Slider
-                        value={[bgGradientAngle]}
-                        step={15}
-                        min={0}
-                        max={360}
-                        onValueChange={(v) =>
-                          setBgGradientAngle(toSingleValue(v))
-                        }
-                      />
-                    </FieldContent>
-                  </Field>
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle>{t("Settings.textOffset")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup className="grid grid-cols-2 gap-4">
-              <Field>
-                <FieldLabel>
-                  {t("Settings.horizontal")}:{" "}
-                  <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                    {textOffsetX > 0 ? "+" : ""}
-                    {textOffsetX}px
-                  </code>
-                </FieldLabel>
-                <FieldContent>
-                  <Slider
-                    value={[textOffsetX]}
-                    step={1}
-                    min={-32}
-                    max={32}
-                    onValueChange={(v) => setTextOffsetX(toSingleValue(v))}
-                  />
-                </FieldContent>
-              </Field>
-              <Field>
-                <FieldLabel>
-                  {t("Settings.vertical")}:{" "}
-                  <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                    {textOffsetY > 0 ? "+" : ""}
-                    {textOffsetY}px
-                  </code>
-                </FieldLabel>
-                <FieldContent>
-                  <Slider
-                    value={[textOffsetY]}
-                    step={1}
-                    min={-32}
-                    max={32}
-                    onValueChange={(v) => setTextOffsetY(toSingleValue(v))}
-                  />
-                </FieldContent>
-              </Field>
-            </FieldGroup>
-          </CardContent>
-        </Card>
-
-        <Card className="w-full">
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="enable-shadow"
-                checked={enableShadow}
-                onCheckedChange={setEnableShadow}
-              />
-              <CardTitle>
-                <label htmlFor="enable-shadow" className="cursor-pointer">
-                  {t("Settings.textShadow")}
-                </label>
-              </CardTitle>
-            </div>
-          </CardHeader>
-          {enableShadow && (
-            <CardContent className="flex flex-col gap-4">
-              <FieldGroup className="grid grid-cols-2 gap-4">
-                <Field>
-                  <FieldLabel>
-                    {t("Settings.horizontalOffset")}:{" "}
-                    <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                      {shadowOffsetX > 0 ? "+" : ""}
-                      {shadowOffsetX}px
-                    </code>
-                  </FieldLabel>
-                  <FieldContent>
-                    <Slider
-                      value={[shadowOffsetX]}
-                      step={1}
-                      min={-8}
-                      max={8}
-                      onValueChange={(v) => setShadowOffsetX(toSingleValue(v))}
-                    />
-                  </FieldContent>
-                </Field>
-                <Field>
-                  <FieldLabel>
-                    {t("Settings.verticalOffset")}:{" "}
-                    <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                      {shadowOffsetY > 0 ? "+" : ""}
-                      {shadowOffsetY}px
-                    </code>
-                  </FieldLabel>
-                  <FieldContent>
-                    <Slider
-                      value={[shadowOffsetY]}
-                      step={1}
-                      min={-8}
-                      max={8}
-                      onValueChange={(v) => setShadowOffsetY(toSingleValue(v))}
-                    />
-                  </FieldContent>
-                </Field>
-              </FieldGroup>
-              <div className="flex w-full gap-4 max-md:flex-col">
-                <div className="w-1/2 max-md:w-full">
-                  <ColorList
-                    colors={shadowColor}
-                    onChange={setShadowColor}
-                    label={t("Settings.shadowColor")}
-                    maxColors={1}
-                  />
-                </div>
-                <div className="w-1/2 max-md:w-full">
-                  <Field>
-                    <FieldLabel>
-                      {t("Settings.shadowOpacity")}:{" "}
-                      <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                        {Math.round(shadowOpacity * 100)}%
-                      </code>
-                    </FieldLabel>
-                    <FieldContent>
-                      <Slider
-                        value={[shadowOpacity]}
-                        step={0.05}
-                        min={0}
-                        max={1}
-                        onValueChange={(v) =>
-                          setShadowOpacity(toSingleValue(v))
-                        }
-                      />
-                    </FieldContent>
-                  </Field>
-                </div>
-              </div>
-            </CardContent>
-          )}
-        </Card>
-
-        <Card className="w-full">
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="enable-border"
-                checked={enableBorder}
-                onCheckedChange={setEnableBorder}
-              />
-              <CardTitle>
-                <label htmlFor="enable-border" className="cursor-pointer">
-                  {t("Settings.stroke")}
-                </label>
-              </CardTitle>
-            </div>
-          </CardHeader>
-          {enableBorder && (
-            <CardContent className="flex flex-col gap-4">
-              <div className="flex w-full gap-4 max-md:flex-col">
-                <Field className="w-1/2 max-md:w-full">
-                  <FieldLabel>{t("Settings.display")}</FieldLabel>
-                  <FieldContent className="">
-                    <ButtonGroup className="w-full">
-                      <Button
-                        className={"w-1/2"}
-                        onClick={() => {
-                          setBorderType("foreground")
-                        }}
-                        variant={
-                          borderType === "foreground" ? "default" : "secondary"
-                        }
-                      >
-                        {t("Settings.overText")}
-                      </Button>
-                      <Button
-                        className={"w-1/2"}
-                        onClick={() => {
-                          setBorderType("background")
-                        }}
-                        variant={
-                          borderType === "background" ? "default" : "secondary"
-                        }
-                      >
-                        {t("Settings.underText")}
-                      </Button>
-                    </ButtonGroup>
-                  </FieldContent>
-                </Field>
-                <div className="w-1/2 max-md:w-full">
-                  <ColorList
-                    colors={borderColor}
-                    onChange={setBorderColor}
-                    label={t("Settings.strokeColor")}
-                    maxColors={5}
-                  />
-                  {borderColor.length > 1 && (
-                    <Field className="mt-2">
-                      <FieldLabel>
-                        {t("Settings.gradientAngle")}:{" "}
-                        <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                          {borderGradientAngle}°
-                        </code>
-                      </FieldLabel>
-                      <FieldContent>
-                        <Slider
-                          value={[borderGradientAngle]}
-                          step={15}
-                          min={0}
-                          max={360}
-                          onValueChange={(v) =>
-                            setBorderGradientAngle(toSingleValue(v))
-                          }
-                        />
-                      </FieldContent>
-                    </Field>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <FieldLabel>
-                    {t("Settings.thicknessStroke")}
-                    {useSameBorder && (
-                      <>
-                        :{" "}
-                        <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                          {borderTop}px
-                        </code>
-                      </>
-                    )}
-                  </FieldLabel>
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="same-border"
-                      checked={useSameBorder}
-                      onCheckedChange={setUseSameBorder}
-                    />
-                    <FieldLabel
-                      htmlFor="same-border"
-                      className="text-sm font-normal"
-                    >
-                      {t("Settings.same")}
-                    </FieldLabel>
-                  </div>
-                </div>
-
-                {useSameBorder ? (
-                  <Slider
-                    value={[borderTop]}
-                    step={1}
-                    min={1}
-                    max={32}
-                    onValueChange={(v) =>
-                      handleSameBorderChange(toSingleValue(v))
-                    }
-                  />
-                ) : (
-                  <FieldGroup className="grid grid-cols-2 gap-4">
-                    <Field>
-                      <FieldLabel>
-                        {t("Settings.up")}:{" "}
-                        <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                          {borderTop}px
-                        </code>
-                      </FieldLabel>
-                      <FieldContent>
-                        <Slider
-                          value={[borderTop]}
-                          step={1}
-                          min={0}
-                          max={32}
-                          onValueChange={(v) => setBorderTop(toSingleValue(v))}
-                        />
-                      </FieldContent>
-                    </Field>
-                    <Field>
-                      <FieldLabel>
-                        {t("Settings.right")}:{" "}
-                        <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                          {borderRight}px
-                        </code>
-                      </FieldLabel>
-                      <FieldContent>
-                        <Slider
-                          value={[borderRight]}
-                          step={1}
-                          min={0}
-                          max={32}
-                          onValueChange={(v) =>
-                            setBorderRight(toSingleValue(v))
-                          }
-                        />
-                      </FieldContent>
-                    </Field>
-                    <Field>
-                      <FieldLabel>
-                        {t("Settings.bottom")}:{" "}
-                        <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                          {borderBottom}px
-                        </code>
-                      </FieldLabel>
-                      <FieldContent>
-                        <Slider
-                          value={[borderBottom]}
-                          step={1}
-                          min={0}
-                          max={32}
-                          onValueChange={(v) =>
-                            setBorderBottom(toSingleValue(v))
-                          }
-                        />
-                      </FieldContent>
-                    </Field>
-                    <Field>
-                      <FieldLabel>
-                        {t("Settings.left")}:{" "}
-                        <code className="rounded-sm bg-fd-card px-1 py-0.5">
-                          {borderLeft}px
-                        </code>
-                      </FieldLabel>
-                      <FieldContent>
-                        <Slider
-                          value={[borderLeft]}
-                          step={1}
-                          min={0}
-                          max={32}
-                          onValueChange={(v) => setBorderLeft(toSingleValue(v))}
-                        />
-                      </FieldContent>
-                    </Field>
-                  </FieldGroup>
-                )}
-              </div>
-            </CardContent>
-          )}
-        </Card>
-
-        <div className="flex w-full justify-end">
-          <Button variant={"destructive"} onClick={resetAll}>
-            <RotateCcw />
-            {t("reset")}
-          </Button>
-        </div>
-      </div>
-    </div>
+    </TooltipProvider>
   )
 }
