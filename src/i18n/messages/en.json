@@ -123,6 +123,12 @@
         "description": "Description",
         "applicationName": "TimeConvertor",
         "image": "/assets/flectone_logo.png"
+      },
+      "FontConverter": {
+        "title": "Font Converter | FlectoneTools",
+        "description": "Convert text into Unicode fonts — small caps, circled, squared, bold, italic, superscript, subscript, inverse and more",
+        "applicationName": "FontConverter",
+        "image": "/assets/flectone_logo.png"
       }
     },
     "Vault": {
@@ -462,6 +468,10 @@
       "TimeConvertor": {
         "title": "Time Converter",
         "description": "Converts Minecraft ticks to real time and vice versa"
+      },
+      "FontConverter": {
+        "title": "Font Converter",
+        "description": "Converts text into different Unicode fonts"
       }
     },
     "Form": {
@@ -1046,6 +1056,46 @@
         "noon": "Noon",
         "night": "Night",
         "midnight": "Midnight"
+      }
+    },
+    "FontConverter": {
+      "title": "Font Converter",
+      "description": "Convert text into different Unicode fonts",
+      "preserveTags": "Preserve Minecraft tags",
+      "preserveTagsTooltip": "Keeps color codes (&a, §l), MiniMessage tags ('<red>'), and placeholders (%player%) unchanged",
+      "normalText": "Normal text",
+      "convertedText": "Converted text",
+      "inputPlaceholder": "Enter text",
+      "outputEmpty": "Result",
+      "clear": "Clear",
+      "copy": "Copy",
+      "copiedShort": "Copied",
+      "copied": "Copied to clipboard",
+      "Fonts": {
+        "small": "Small Caps",
+        "inverse": "Inverse",
+        "circled": "Circled",
+        "negative_circled": "Negative Circled",
+        "squared": "Squared",
+        "negative_squared": "Negative Squared",
+        "regional_indicator": "Regional Indicator",
+        "outlined": "Outlined",
+        "fullwidth": "Fullwidth",
+        "mathematical": "Thin",
+        "mathematical_bold": "Bold",
+        "mathematical_italic": "Italic",
+        "mathematical_bold_italic": "Bold Italic",
+        "mathematical_monospace": "Monospace",
+        "mathematical_double_struck": "Double Struck",
+        "mathematical_script": "Script",
+        "mathematical_bold_script": "Bold Script",
+        "mathematical_bold_fraktur": "Fraktur",
+        "brackets": "Brackets",
+        "combining": "Combining",
+        "superscript": "Superscript",
+        "subscript": "Subscript",
+        "scribble": "Scribble",
+        "big_scribble": "Big Scribble"
       }
     }
   },

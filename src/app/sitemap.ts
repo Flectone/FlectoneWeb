@@ -17,6 +17,7 @@ const STATIC_PATHS = [
   "/tools",
   "/tools/color-text-generator",
   "/tools/coordinate-calculator",
+  "/tools/font-converter",
   "/tools/inventory-viewer",
   "/tools/prefix-generator",
   "/tools/server-flags-generator",

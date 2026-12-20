@@ -4,6 +4,7 @@ import {
   ColorTextPreview,
   CoordinatePreview,
   FlagsPreview,
+  FontConverterPreview,
   InventoryPreview,
   PrefixPreview,
   TexturePreview,
@@ -88,6 +89,13 @@ const TOOLS: ToolConfig[] = [
     icon: "timer",
     color: "var(--color-cyan-500)",
     preview: <TimePreview />,
+  },
+  {
+    key: "FontConverter",
+    path: "/tools/font-converter",
+    icon: "a-large-small",
+    color: "var(--color-rose-500)",
+    preview: <FontConverterPreview />,
   },
 ]
 

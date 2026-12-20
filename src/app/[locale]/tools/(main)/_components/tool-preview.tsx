@@ -136,3 +136,19 @@ export function TimePreview() {
     </div>
   )
 }
+
+export function FontConverterPreview() {
+  return (
+    <div
+      className="flex items-center gap-3 text-2xl"
+      style={{
+        fontFamily:
+          '"Minecraft", "MinecraftDefault", "MinecraftUniform", sans-serif',
+      }}
+    >
+      <span className="text-fd-muted-foreground">Hello</span>
+      <span className="text-fd-muted-foreground">&rarr;</span>
+      <span className="text-rose-500">ʜᴇʟʟᴏ</span>
+    </div>
+  )
+}

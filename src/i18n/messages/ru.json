@@ -123,6 +123,12 @@
         "description": "Описание",
         "applicationName": "TimeConvertor",
         "image": "/assets/flectone_logo.png"
+      },
+      "FontConverter": {
+        "title": "Конвертер шрифтов | FlectoneTools",
+        "description": "Конвертация текста в разные шрифты Unicode — маленький шрифт, в кружках, в квадратах, жирный, курсив, надстрочный, подстрочный, перевёрнутый и другие",
+        "applicationName": "FontConverter",
+        "image": "/assets/flectone_logo.png"
       }
     },
     "Vault": {
@@ -462,6 +468,10 @@
       "TimeConvertor": {
         "title": "Конвертер времени",
         "description": "Конвертация тиков Minecraft в реальное время и обратно"
+      },
+      "FontConverter": {
+        "title": "Конвертер шрифтов",
+        "description": "Конвертация текста в разные шрифты Unicode"
       }
     },
     "Form": {
@@ -1046,6 +1056,46 @@
         "noon": "Полдень",
         "night": "Ночь",
         "midnight": "Полночь"
+      }
+    },
+    "FontConverter": {
+      "title": "Конвертер шрифтов",
+      "description": "Конвертация текста в разные шрифты Unicode",
+      "preserveTags": "Сохранять теги Minecraft",
+      "preserveTagsTooltip": "Не конвертирует цветовые коды (&a, §l), теги MiniMessage ('<red>') и плейсхолдеры (%player%)",
+      "normalText": "Обычный текст",
+      "convertedText": "Конвертированный текст",
+      "inputPlaceholder": "Введите текст",
+      "outputEmpty": "Результат",
+      "clear": "Очистить",
+      "copy": "Копировать",
+      "copiedShort": "Скопировано",
+      "copied": "Скопировано в буфер обмена",
+      "Fonts": {
+        "small": "Маленький шрифт",
+        "inverse": "Перевёрнутый",
+        "circled": "В кружках",
+        "negative_circled": "Тёмные кружки",
+        "squared": "В квадратах",
+        "negative_squared": "Тёмные квадраты",
+        "regional_indicator": "Индикаторы",
+        "outlined": "Контурный",
+        "fullwidth": "Полноширинный",
+        "mathematical": "Тонкий",
+        "mathematical_bold": "Жирный",
+        "mathematical_italic": "Курсив",
+        "mathematical_bold_italic": "Жирный курсив",
+        "mathematical_monospace": "Моноширинный",
+        "mathematical_double_struck": "Двойной контур",
+        "mathematical_script": "Рукописный",
+        "mathematical_bold_script": "Жирный рукописный",
+        "mathematical_bold_fraktur": "Готический",
+        "brackets": "В скобках",
+        "combining": "Комбинированный",
+        "superscript": "Надстрочный",
+        "subscript": "Подстрочный",
+        "scribble": "Каракули",
+        "big_scribble": "Восточный"
       }
     }
   },
