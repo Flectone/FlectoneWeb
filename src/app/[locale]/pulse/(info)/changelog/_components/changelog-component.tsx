@@ -305,7 +305,7 @@ export const VersionCard = memo(function VersionCard({
     <Card
       id={item.version}
       data-version-card={item.version}
-      className="relative scroll-mt-20 gap-0 border py-0 shadow-none ring-0"
+      className="relative w-full scroll-mt-20 gap-0 border py-0 shadow-none ring-0"
     >
       <span
         id={legacyAnchorId}
