@@ -8,6 +8,12 @@ import Download from "./_components/download"
 import AddonsCarousel from "./_components/addons-carousel"
 import { createMetadata } from "@/lib/create-metadata"
 import { TwoAreaChartComponent } from "../(info)/metrics/_components/two-area-chart"
+import {
+  VersionCard,
+  type ChangelogItem,
+} from "../(info)/changelog/_components/changelog-component"
+import changelogEnData from "@/data/changelog-en.json"
+import changelogRuData from "@/data/changelog-ru.json"
 import { getTranslations } from "next-intl/server"
 
 export const generateMetadata = createMetadata({
@@ -15,8 +21,15 @@ export const generateMetadata = createMetadata({
   path: "/pulse",
 })
 
-export default async function PulseHomePage() {
+export default async function PulseHomePage({
+  params,
+}: PageProps<"/[locale]/pulse">) {
+  const { locale } = await params
   const t = await getTranslations("FlectonePulse.Main")
+  const latestChangelog = (
+    (locale === "ru" ? changelogRuData : changelogEnData) as ChangelogItem[]
+  )[0]
+
   return (
     <PageTemplate>
       <HeroCard />
@@ -40,6 +53,13 @@ export default async function PulseHomePage() {
         firstAreaLabel={t("Metrics.serverCount")}
         secondAreaLabel={t("Metrics.playerCount")}
       />
+      {latestChangelog && (
+        <>
+          <Separator />
+          <Title title={t.raw("Changelog.title")} href="/pulse/changelog" />
+          <VersionCard item={latestChangelog} isLatest />
+        </>
+      )}
     </PageTemplate>
   )
 }

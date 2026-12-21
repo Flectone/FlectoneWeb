@@ -359,6 +359,9 @@
         "serverCount": "Серверы",
         "playerCount": "Игроки",
         "activity": "Активность"
+      },
+      "Changelog": {
+        "title": "Последнее <b>обновление</b>"
       }
     },
     "Docs": {

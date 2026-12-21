@@ -359,6 +359,9 @@
         "serverCount": "Servers",
         "playerCount": "Players",
         "activity": "Activity"
+      },
+      "Changelog": {
+        "title": "Latest <b>update</b>"
       }
     },
     "Docs": {
