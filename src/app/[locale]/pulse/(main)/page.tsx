@@ -57,7 +57,7 @@ export default async function PulseHomePage({
         <>
           <Separator />
           <Title title={t.raw("Changelog.title")} href="/pulse/changelog" />
-          <VersionCard item={latestChangelog} isLatest />
+          <VersionCard item={latestChangelog} />
         </>
       )}
     </PageTemplate>
