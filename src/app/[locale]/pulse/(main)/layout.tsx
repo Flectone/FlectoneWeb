@@ -13,10 +13,8 @@ export default async function Layout({
         title={["FlectonePulse", "/"]}
         links={[
           { label: t("documentation"), href: "/pulse/docs" },
-          { label: t("analytics"), href: "/pulse/metrics" },
-          { label: t("changelog"), href: "/pulse/changelog" },
+          { label: t("editor"), href: "/pulse/editor" },
           { label: t("addons"), href: "/pulse/addons" },
-          { label: t("download"), href: "/pulse#download" },
         ]}
       />
       {children}

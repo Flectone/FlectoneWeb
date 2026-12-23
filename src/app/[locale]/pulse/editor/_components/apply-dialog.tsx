@@ -34,16 +34,7 @@ import {
   fetchEditorPatchStatus,
 } from "../_lib/editor-session"
 
-function makeDemoApplyCode(seed: number): string {
-  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
-  let hash = seed * 7919 + 4219
-  let out = ""
-  for (let i = 0; i < 6; i++) {
-    hash = (hash * 16807) % 2147483647
-    out += alphabet[hash % alphabet.length]
-  }
-  return out
-}
+const DEMO_CONNECT_COMMAND = "/fp editor"
 
 export function ApplyDialog({
   open,
@@ -99,11 +90,6 @@ export function ApplyDialog({
   const patchSecret = sessionMeta?.patchSecret ?? ""
   const isLiveSession = Boolean(sessionId && patchSecret)
   const [attemptNonce, setAttemptNonce] = useState(0)
-
-  const demoApplyCode = useMemo(() => {
-    const sig = operations.reduce((acc, o) => acc + o.path.length, 0)
-    return makeDemoApplyCode(operations.length * 31 + sig)
-  }, [operations])
 
   const triggerRetry = useCallback(() => {
     setLiveCode(null)
@@ -262,10 +248,10 @@ export function ApplyDialog({
       : uploadedImageNames
   const totalSummaryCount = displayedOps.length + displayedImageNames.length
 
-  const applyCode = isLiveSession ? (liveCode ?? "...") : demoApplyCode
+  const applyCode = isLiveSession ? (liveCode ?? "...") : ""
   const command = isLiveSession
     ? (liveCommand ?? `/fp editor apply ${applyCode}`)
-    : `/fp editor apply ${demoApplyCode}`
+    : DEMO_CONNECT_COMMAND
 
   const groupedByFile = useMemo(() => {
     const map = new Map<string, BundlePatchOp[]>()
@@ -444,7 +430,9 @@ export function ApplyDialog({
           <div className="overflow-hidden rounded-lg border border-border/70 bg-card/50">
             <div className="flex items-center justify-between gap-2 border-b border-border/60 px-3.5 py-2">
               <span className="text-xs font-medium text-foreground">
-                {t("applyDialog.serverCommand")}
+                {isLiveSession
+                  ? t("applyDialog.serverCommand")
+                  : t("applyDialog.connectServerCommand")}
               </span>
               <span className="text-xs text-muted-foreground">
                 {isLiveSession
@@ -510,165 +498,171 @@ export function ApplyDialog({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 bg-background/35 px-3.5 py-2 text-xs text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="size-3.5 shrink-0 text-primary" />
-                <span>
-                  {t("applyDialog.aBackupIsCreatedBefore")}{" "}
-                  <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground">
-                    /fp editor undo
-                  </code>
-                </span>
+            {isLiveSession && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 bg-background/35 px-3.5 py-2 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="size-3.5 shrink-0 text-primary" />
+                  <span>
+                    {t("applyDialog.aBackupIsCreatedBefore")}{" "}
+                    <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground">
+                      /fp editor undo
+                    </code>
+                  </span>
+                </div>
+                {liveCode && !savingPatch && !patchError && (
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <Loader2 className="size-3 animate-spin text-primary" />
+                    <span>{t("applyDialog.waitingForServer")}</span>
+                  </span>
+                )}
               </div>
-              {isLiveSession && liveCode && !savingPatch && !patchError && (
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <Loader2 className="size-3 animate-spin text-primary" />
-                  <span>{t("applyDialog.waitingForServer")}</span>
-                </span>
-              )}
-            </div>
+            )}
           </div>
         )}
 
-        <div className="overflow-hidden rounded-lg border border-border/70 bg-card/50">
-          <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4">
-            <div role="tablist" className="flex items-center gap-5">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "summary"}
-                onClick={() => setActiveTab("summary")}
-                className={cn(
-                  "relative cursor-pointer py-2.5 text-sm font-medium transition-colors outline-none",
-                  activeTab === "summary"
-                    ? "text-foreground after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-primary"
-                    : "text-muted-foreground hover:text-foreground"
+        {(isLiveSession || totalSummaryCount > 0) && (
+          <div className="overflow-hidden rounded-lg border border-border/70 bg-card/50">
+            <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4">
+              <div role="tablist" className="flex items-center gap-5">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!isLiveSession || activeTab === "summary"}
+                  onClick={() => setActiveTab("summary")}
+                  className={cn(
+                    "relative cursor-pointer py-2.5 text-sm font-medium transition-colors outline-none",
+                    !isLiveSession || activeTab === "summary"
+                      ? "text-foreground after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-primary"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {t("applyDialog.summary")} ({totalSummaryCount})
+                </button>
+                {isLiveSession && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === "patch"}
+                    onClick={() => setActiveTab("patch")}
+                    className={cn(
+                      "relative cursor-pointer py-2.5 text-sm font-medium transition-colors outline-none",
+                      activeTab === "patch"
+                        ? "text-foreground after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-primary"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    JSON Patch
+                  </button>
                 )}
-              >
-                {t("applyDialog.summary")} ({totalSummaryCount})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "patch"}
-                onClick={() => setActiveTab("patch")}
-                className={cn(
-                  "relative cursor-pointer py-2.5 text-sm font-medium transition-colors outline-none",
-                  activeTab === "patch"
-                    ? "text-foreground after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-primary"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                JSON Patch
-              </button>
+              </div>
+
+              {!isLiveSession || activeTab === "summary" ? (
+                <span className="text-xs text-muted-foreground">
+                  {t("applyDialog.files", { groupedByFileCount: totalFilesCount })}
+                </span>
+              ) : (
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  className="text-muted-foreground hover:text-foreground"
+                  onClick={() => void copyJson()}
+                >
+                  {copiedJson ? (
+                    <Check className="size-3.5" />
+                  ) : (
+                    <Copy className="size-3.5" />
+                  )}
+                  <span>
+                    {copiedJson
+                      ? t("applyDialog.copied")
+                      : t("applyDialog.copy")}
+                  </span>
+                </Button>
+              )}
             </div>
 
-            {activeTab === "summary" ? (
-              <span className="text-xs text-muted-foreground">
-                {t("applyDialog.files", { groupedByFileCount: totalFilesCount })}
-              </span>
-            ) : (
-              <Button
-                size="xs"
-                variant="ghost"
-                className="text-muted-foreground hover:text-foreground"
-                onClick={() => void copyJson()}
-              >
-                {copiedJson ? (
-                  <Check className="size-3.5" />
-                ) : (
-                  <Copy className="size-3.5" />
-                )}
-                <span>
-                  {copiedJson
-                    ? t("applyDialog.copied")
-                    : t("applyDialog.copy")}
-                </span>
-              </Button>
-            )}
-          </div>
-
-          {activeTab === "summary" ? (
-            <div className="fp-scroll max-h-60 overflow-y-auto divide-y divide-border/50">
-              {displayedImageNames.length > 0 && (
-                <div>
-                  <div className="flex items-center justify-between gap-2 bg-muted/35 px-3.5 py-1.5">
-                    <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs font-medium text-foreground">
-                      <FileCode2 className="size-3.5 shrink-0 text-primary" />
-                      <span className="truncate">images/</span>
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      {displayedImageNames.length}
-                    </span>
-                  </div>
-                  <div className="divide-y divide-border/40">
-                    {displayedImageNames.map((imgName) => (
-                      <div
-                        key={`img:${imgName}`}
-                        className="flex items-center justify-between gap-3 px-3.5 py-2 text-xs"
-                      >
-                        <span className="min-w-0 truncate font-mono text-foreground/90">
-                          {imgName}
-                        </span>
-                        <span className="shrink-0 rounded bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-500 uppercase">
-                          {t("applyDialog.added")}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {groupedByFile.map(([file, fileOps]) => (
-                <div key={file}>
-                  <div className="flex items-center justify-between gap-2 bg-muted/35 px-3.5 py-1.5">
-                    <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs font-medium text-foreground">
-                      <FileCode2 className="size-3.5 shrink-0 text-primary" />
-                      <span className="truncate">{file}</span>
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      {fileOps.length}
-                    </span>
-                  </div>
-                  <div className="divide-y divide-border/40">
-                    {fileOps.map((op) => {
-                      const readablePath = formatPointerPath(op.path)
-                      return (
+            {!isLiveSession || activeTab === "summary" ? (
+              <div className="fp-scroll max-h-60 overflow-y-auto divide-y divide-border/50">
+                {displayedImageNames.length > 0 && (
+                  <div>
+                    <div className="flex items-center justify-between gap-2 bg-muted/35 px-3.5 py-1.5">
+                      <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs font-medium text-foreground">
+                        <FileCode2 className="size-3.5 shrink-0 text-primary" />
+                        <span className="truncate">images/</span>
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {displayedImageNames.length}
+                      </span>
+                    </div>
+                    <div className="divide-y divide-border/40">
+                      {displayedImageNames.map((imgName) => (
                         <div
-                          key={`${op.file}:${op.op}:${op.path}`}
+                          key={`img:${imgName}`}
                           className="flex items-center justify-between gap-3 px-3.5 py-2 text-xs"
                         >
                           <span className="min-w-0 truncate font-mono text-foreground/90">
-                            {readablePath}
+                            {imgName}
                           </span>
-                          <span
-                            className={cn(
-                              "shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase",
-                              op.op === "add"
-                                ? "bg-emerald-500/12 text-emerald-500"
-                                : op.op === "remove"
-                                  ? "bg-destructive/12 text-destructive"
-                                  : "bg-primary/12 text-primary"
-                            )}
-                          >
-                            {op.op === "add"
-                              ? t("applyDialog.added")
-                              : op.op === "remove"
-                                ? t("applyDialog.removed")
-                                : t("applyDialog.changed")}
+                          <span className="shrink-0 rounded bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-500 uppercase">
+                            {t("applyDialog.added")}
                           </span>
                         </div>
-                      )
-                    })}
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <pre className="fp-scroll max-h-60 overflow-auto p-3.5 font-mono text-xs leading-relaxed text-foreground/90">
-              {patchJson}
-            </pre>
-          )}
-        </div>
+                )}
+                {groupedByFile.map(([file, fileOps]) => (
+                  <div key={file}>
+                    <div className="flex items-center justify-between gap-2 bg-muted/35 px-3.5 py-1.5">
+                      <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs font-medium text-foreground">
+                        <FileCode2 className="size-3.5 shrink-0 text-primary" />
+                        <span className="truncate">{file}</span>
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {fileOps.length}
+                      </span>
+                    </div>
+                    <div className="divide-y divide-border/40">
+                      {fileOps.map((op) => {
+                        const readablePath = formatPointerPath(op.path)
+                        return (
+                          <div
+                            key={`${op.file}:${op.op}:${op.path}`}
+                            className="flex items-center justify-between gap-3 px-3.5 py-2 text-xs"
+                          >
+                            <span className="min-w-0 truncate font-mono text-foreground/90">
+                              {readablePath}
+                            </span>
+                            <span
+                              className={cn(
+                                "shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase",
+                                op.op === "add"
+                                  ? "bg-emerald-500/12 text-emerald-500"
+                                  : op.op === "remove"
+                                    ? "bg-destructive/12 text-destructive"
+                                    : "bg-primary/12 text-primary"
+                              )}
+                            >
+                              {op.op === "add"
+                                ? t("applyDialog.added")
+                                : op.op === "remove"
+                                  ? t("applyDialog.removed")
+                                  : t("applyDialog.changed")}
+                            </span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <pre className="fp-scroll max-h-60 overflow-auto p-3.5 font-mono text-xs leading-relaxed text-foreground/90">
+                {patchJson}
+              </pre>
+            )}
+          </div>
+        )}
 
         <DialogFooter>
           <Button

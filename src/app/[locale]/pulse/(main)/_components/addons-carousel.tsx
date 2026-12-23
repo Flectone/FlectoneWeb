@@ -90,9 +90,19 @@ export default function AddonsCarousel() {
 
   if (loading) {
     return (
-      <div className="grid w-full grid-cols-2 gap-4 max-md:grid-cols-1">
-        <AddonCardLoading />
-        <AddonCardLoading />
+      <div className="flex w-full gap-4 overflow-hidden px-4 mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        <div className="w-[86vw] shrink-0 sm:w-[440px] lg:w-[460px]">
+          <AddonCardLoading />
+        </div>
+        <div className="w-[86vw] shrink-0 sm:w-[440px] lg:w-[460px]">
+          <AddonCardLoading />
+        </div>
+        <div className="w-[86vw] shrink-0 sm:w-[440px] lg:w-[460px]">
+          <AddonCardLoading />
+        </div>
+        <div className="w-[86vw] shrink-0 sm:w-[440px] lg:w-[460px]">
+          <AddonCardLoading />
+        </div>
       </div>
     )
   }
@@ -101,19 +111,26 @@ export default function AddonsCarousel() {
     return null
   }
 
+  const marqueeAddons: PulseAddon[] = []
+  while (marqueeAddons.length < 10) {
+    marqueeAddons.push(...addons)
+  }
+
   return (
     <>
       <Carousel
+        className="w-full"
         opts={{ align: "start", loop: true }}
-        infiniteScroll
+        infiniteScroll={35}
+        fadeEdges
         showControls={false}
         showBreadcrumbs={false}
       >
         <CarouselContent>
-          {addons.map((addon, index) => (
+          {marqueeAddons.map((addon, index) => (
             <CarouselItem
               key={`${addon.name}-${index}`}
-              className="basis-full md:basis-1/2"
+              className="basis-[86vw] sm:basis-[440px] lg:basis-[460px]"
             >
               <AddonCard
                 addon={addon}

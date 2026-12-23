@@ -14,6 +14,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react"
+import { Link } from "@/i18n/navigation"
 import { BsHexagonFill } from "react-icons/bs"
 import {
   SiBuiltbybit,
@@ -24,7 +25,6 @@ import {
 } from "react-icons/si"
 import { useLocale, useTranslations } from "next-intl"
 import Callout from "@/components/shared/callout"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -280,32 +280,100 @@ function PlatformMenuItem({ platform }: { platform: DownloadPlatform }) {
         </span>
         <span>{platform.name}</span>
       </span>
-      <ExternalLink className="size-3.5 text-muted-foreground/70" />
+      <ExternalLink className="size-3.5 text-muted-foreground/70 group-focus/dropdown-menu-item:text-accent-foreground" />
     </DropdownMenuItem>
+  )
+}
+
+export function DownloadVersionButton({
+  version,
+  size = "default",
+  hideLabelOnMobile = false,
+  align = "end",
+}: {
+  version: string
+  size?: "default" | "sm"
+  hideLabelOnMobile?: boolean
+  align?: "start" | "center" | "end"
+}) {
+  const t = useTranslations("FlectonePulse.Changelog")
+  const { minecraft, hytale } = getDownloadPlatforms(version)
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="secondary"
+            size={size}
+            aria-label={`${t("download")} v${version}`}
+            className="gap-1.5"
+          >
+            <Download className={size === "sm" ? "size-3.5" : undefined} />
+            <span className={hideLabelOnMobile ? "max-sm:hidden" : undefined}>
+              {t("download")}
+            </span>
+            <ChevronDown className="size-3.5 opacity-70" />
+          </Button>
+        }
+      />
+      <DropdownMenuContent align={align} className="w-56">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Minecraft</DropdownMenuLabel>
+          {minecraft.map((platform) => (
+            <PlatformMenuItem key={`mc-${platform.name}`} platform={platform} />
+          ))}
+        </DropdownMenuGroup>
+
+        {hytale.length > 0 && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Hytale</DropdownMenuLabel>
+              {hytale.map((platform) => (
+                <PlatformMenuItem
+                  key={`ht-${platform.name}`}
+                  platform={platform}
+                />
+              ))}
+            </DropdownMenuGroup>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
 interface VersionCardProps {
   item: ChangelogItem
   isLatest?: boolean
+  compact?: boolean
 }
 
 export const VersionCard = memo(function VersionCard({
   item,
-  isLatest = false,
+  compact = false,
 }: VersionCardProps) {
   const t = useTranslations("FlectonePulse.Changelog")
+  const tMain = useTranslations("FlectonePulse.Main.Changelog")
   const locale = useLocale()
 
   const legacyAnchorId = `${t("version").toLowerCase()}-${item.version.replaceAll(".", "")}`
   const hasSections = SECTIONS.some(({ key }) => (item[key]?.length ?? 0) > 0)
-  const { minecraft, hytale } = getDownloadPlatforms(item.version)
+  const totalItems = SECTIONS.reduce(
+    (sum, { key }) => sum + (item[key]?.length ?? 0),
+    0
+  )
+  const shouldFadeCompact = compact && totalItems > 4
 
   return (
     <Card
       id={item.version}
       data-version-card={item.version}
-      className="relative w-full scroll-mt-20 gap-0 border py-0 shadow-none ring-0"
+      className={cn(
+        "relative flex w-full scroll-mt-20 flex-col gap-0 border py-0 shadow-none ring-0",
+        compact && "h-full"
+      )}
     >
       <span
         id={legacyAnchorId}
@@ -318,7 +386,6 @@ export const VersionCard = memo(function VersionCard({
           <span>
             {t("version")} {item.version}
           </span>
-          {isLatest && <Badge>{t("latest")}</Badge>}
         </CardTitle>
 
         {item.date && (
@@ -329,53 +396,28 @@ export const VersionCard = memo(function VersionCard({
         )}
 
         <CardAction className="flex items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant={"secondary"}
-                  size="sm"
-                  aria-label={`${t("download")} v${item.version}`}
-                  className="gap-1.5"
-                >
-                  <Download className="size-3.5" />
-                  <span className="max-sm:hidden">{t("download")}</span>
-                  <ChevronDown className="size-3.5 opacity-70" />
-                </Button>
-              }
-            />
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Minecraft</DropdownMenuLabel>
-                {minecraft.map((platform) => (
-                  <PlatformMenuItem
-                    key={`mc-${platform.name}`}
-                    platform={platform}
-                  />
-                ))}
-              </DropdownMenuGroup>
-
-              {hytale.length > 0 && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuGroup>
-                    <DropdownMenuLabel>Hytale</DropdownMenuLabel>
-                    {hytale.map((platform) => (
-                      <PlatformMenuItem
-                        key={`ht-${platform.name}`}
-                        platform={platform}
-                      />
-                    ))}
-                  </DropdownMenuGroup>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {compact && (
+            <Link href="/pulse/changelog">
+              <Button variant="secondary" size="sm">
+                {tMain("allChanges")}
+              </Button>
+            </Link>
+          )}
+          <DownloadVersionButton
+            version={item.version}
+            size="sm"
+            hideLabelOnMobile
+          />
         </CardAction>
       </CardHeader>
 
       {(item.warning || hasSections) && (
-        <CardContent className="gap-5 py-5">
+        <CardContent
+          className={cn(
+            "gap-5 py-5",
+            shouldFadeCompact && "relative max-h-64 flex-1 overflow-hidden"
+          )}
+        >
           {item.warning && (
             <Callout type="warn" margin="none" title={t("warning")}>
               {renderInlineFormatting(item.warning)}
@@ -432,6 +474,13 @@ export const VersionCard = memo(function VersionCard({
               )
             }
           )}
+
+          {shouldFadeCompact && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-card via-card/85 to-transparent"
+            />
+          )}
         </CardContent>
       )}
 
@@ -467,7 +516,6 @@ export function VersionCardSkeleton() {
       <CardHeader className="gap-2 border-b py-5 [.border-b]:pb-5">
         <div className="flex items-center gap-2">
           <Skeleton className="h-6 w-36" />
-          <Skeleton className="h-5 w-16 rounded-full" />
         </div>
         <Skeleton className="h-4 w-28" />
         <CardAction className="flex items-center gap-2">

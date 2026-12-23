@@ -712,7 +712,7 @@ export function LiveMinecraftSurfacePreview({
   const animTicks = isHytale
     ? 0
     : (bubbleOptions?.animationTime ?? destination.head_text?.animation_time ?? 5)
-  const animMs = animTicks > 0 ? Math.max(150, Math.min(2000, animTicks * 75)) : 0
+  const animMs = animTicks > 0 ? Math.max(50, Math.min(2000, animTicks * 50)) : 0
   const effectiveOffsetY =
     bubbleOptions?.offsetY ??
     destination.head_text?.offset_y ??
@@ -1322,8 +1322,10 @@ export function LiveMinecraftSurfacePreview({
               >
                 <div
                   className={cn(
-                    "max-w-[95%] overflow-hidden px-2.5 py-0.5 text-center text-[16px] leading-[20px] whitespace-nowrap text-white",
-                    isHytale && "font-medium"
+                    "max-w-[95%] overflow-hidden text-center whitespace-nowrap text-white",
+                    isHytale
+                      ? "px-2.5 py-0.5 text-[15px] leading-[19px] font-medium"
+                      : "px-1.5 py-[1px] text-[15px] leading-[18px]"
                   )}
                   style={{
                     transformOrigin: "bottom center",
@@ -1339,7 +1341,12 @@ export function LiveMinecraftSurfacePreview({
                 >
                   <MiniMessageText
                     text={item.text}
-                    className="block truncate text-[16px] leading-[20px] whitespace-nowrap text-white"
+                    className={cn(
+                      "block truncate whitespace-nowrap text-white",
+                      isHytale
+                        ? "text-[15px] leading-[19px]"
+                        : "text-[15px] leading-[18px]"
+                    )}
                   />
                 </div>
               </div>
@@ -1380,7 +1387,10 @@ export function LiveMinecraftSurfacePreview({
                       onClick={() => onSelectLine(idx)}
                       {...lineDnd.getItemProps(idx)}
                       className={cn(
-                        "group pointer-events-auto relative max-w-[95%] overflow-hidden border-l-[3px] px-2.5 py-0.5 text-center text-[16px] leading-[20px] whitespace-nowrap text-white transition-all outline-none",
+                        "group pointer-events-auto relative max-w-[95%] overflow-hidden border-l-[3px] text-center whitespace-nowrap text-white transition-all outline-none",
+                        isHytale
+                          ? "px-2.5 py-0.5 text-[15px] leading-[19px]"
+                          : "px-1.5 py-[1px] text-[15px] leading-[18px]",
                         lineDnd.enabled
                           ? "cursor-grab active:cursor-grabbing"
                           : "cursor-pointer",
@@ -1425,7 +1435,12 @@ export function LiveMinecraftSurfacePreview({
                       )}
                       <MiniMessageText
                         text={resolvedLine}
-                        className="block truncate text-[16px] leading-[20px] whitespace-nowrap text-white"
+                        className={cn(
+                          "block truncate whitespace-nowrap text-white",
+                          isHytale
+                            ? "text-[15px] leading-[19px]"
+                            : "text-[15px] leading-[18px]"
+                        )}
                       />
                     </button>
                   </div>
@@ -1447,8 +1462,10 @@ export function LiveMinecraftSurfacePreview({
                     >
                       <div
                         className={cn(
-                          "max-w-[95%] overflow-hidden px-2.5 py-0.5 text-center text-[16px] leading-[20px] whitespace-nowrap text-white",
-                          isHytale && "font-medium"
+                          "max-w-[95%] overflow-hidden text-center whitespace-nowrap text-white",
+                          isHytale
+                            ? "px-2.5 py-0.5 text-[15px] leading-[19px] font-medium"
+                            : "px-1.5 py-[1px] text-[15px] leading-[18px]"
                         )}
                         style={{
                           transformOrigin: "bottom center",
@@ -1467,7 +1484,12 @@ export function LiveMinecraftSurfacePreview({
                       >
                         <MiniMessageText
                           text={line}
-                          className="block truncate text-[16px] leading-[20px] whitespace-nowrap text-white"
+                          className={cn(
+                            "block truncate whitespace-nowrap text-white",
+                            isHytale
+                              ? "text-[15px] leading-[19px]"
+                              : "text-[15px] leading-[18px]"
+                          )}
                         />
                       </div>
                     </div>

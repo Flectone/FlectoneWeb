@@ -68,7 +68,6 @@ import {
   formatPointerPath,
   getAtPath,
   isPlainObject,
-  KNOWN_HYTALE_PLUGINS,
   revertBundleFile,
   revertBundleOperation,
   setAtPath,
@@ -148,8 +147,8 @@ import {
 } from "./studios/status-studio"
 import { BundleTabStudio } from "./studios/tab-studio"
 
-const DEFAULT_SELECTED_PLUGINS = ["TAB", "LiteBans"]
-const DEFAULT_HYTALE_PLUGINS = [...KNOWN_HYTALE_PLUGINS]
+const DEFAULT_SELECTED_PLUGINS: string[] = []
+const DEFAULT_HYTALE_PLUGINS: string[] = []
 
 const MAX_HISTORY = 80
 
@@ -872,7 +871,7 @@ export default function PulseEditorApp({
   }
 
   const handleOpenApply = useCallback(() => {
-    if (totalPendingCount === 0) {
+    if (sessionMeta && totalPendingCount === 0) {
       toast.add({
         type: "info",
         description: t("pulseEditorApp.makeAChangeOrApply"),
@@ -880,7 +879,7 @@ export default function PulseEditorApp({
       return
     }
     setApplyOpen(true)
-  }, [totalPendingCount, t])
+  }, [sessionMeta, totalPendingCount, t])
 
   const handleResetAll = useCallback(() => {
     setHistoryState({ entries: [baseBundle], index: 0 })

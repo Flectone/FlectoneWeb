@@ -184,7 +184,7 @@
     "HeroCard": {
       "badge": "since 2019 ● open source",
       "title": "Flectone",
-      "description": "Plugins, online tools, and tutorials for Minecraft. Free, subscription-free, and open source"
+      "description": "Free projects and tools for Minecraft and Hytale"
     },
     "more": "Learn more",
     "archive": "Archive",
@@ -333,6 +333,7 @@
     },
     "HeaderLinks": {
       "documentation": "Documentation",
+      "editor": "Editor",
       "analytics": "Analytics",
       "changelog": "Changelog",
       "addons": "Addons",
@@ -344,6 +345,7 @@
         "slogan": "Every message under <b>your</b> control!",
         "description": "Configure chat, commands, TAB, and integrations without a dozen third-party plugins",
         "support": "Support",
+        "editor": "Editor",
         "documentation": "Documentation",
         "addons": "Addons",
         "download": "Download"
@@ -382,7 +384,7 @@
       },
       "Modules": {
         "title": "Everything split into <b>modules</b>",
-        "description": "Each module is configured or disabled in the config. Here are the main ones",
+        "description": "Each module is configured or disabled separately. Here are the main ones",
         "Chat": {
           "title": "Chats and their types",
           "description": "Local, global, and world chat. Each has its own format, radius, and permissions"
@@ -435,6 +437,7 @@
       },
       "Addons": {
         "title": "Community <b>addons</b>",
+        "label": "Community addons",
         "description": "Extensions that expand the capabilities of FlectonePulse",
         "button": "All addons"
       },
@@ -446,8 +449,16 @@
         "playerCount": "Players",
         "activity": "Activity"
       },
+      "Editor": {
+        "title": "Configure in the <b>web editor</b>",
+        "cardTitle": "Web config editor",
+        "cardDescription": "Configure all FlectonePulse modules right in your browser and see the result live",
+        "openButton": "Open editor",
+        "defaultMessage": "Selling mending elytra for 12 diamonds!"
+      },
       "Changelog": {
-        "title": "Latest <b>update</b>"
+        "title": "Latest <b>update</b>",
+        "allChanges": "All changes"
       }
     },
     "Docs": {

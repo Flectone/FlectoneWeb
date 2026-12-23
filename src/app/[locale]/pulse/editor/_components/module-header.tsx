@@ -17,6 +17,21 @@ interface StudioStageTab {
 }
 
 const EditorSaveActionContext = createContext<ReactNode>(null)
+const EditorEmbeddedContext = createContext(false)
+
+export function EditorEmbeddedProvider({
+  embedded = true,
+  children,
+}: {
+  embedded?: boolean
+  children: ReactNode
+}) {
+  return (
+    <EditorEmbeddedContext.Provider value={embedded}>
+      {children}
+    </EditorEmbeddedContext.Provider>
+  )
+}
 
 export interface EditorMediaContextValue {
   uploadedImages: Record<string, string>
@@ -250,6 +265,7 @@ export function ModuleWorkspace({
 }) {
   const { t } = useEditorI18n()
   const saveAction = useEditorSaveAction()
+  const isEmbedded = useContext(EditorEmbeddedContext)
   const effectiveAddTabLabel = addPreviewTabLabel ?? t("common.add")
   const getDeleteTabLabel = (tab: StudioStageTab) =>
     typeof deletePreviewTabLabel === "function"
@@ -259,7 +275,14 @@ export function ModuleWorkspace({
   const hasTabs = Boolean(previewTabs && previewTabs.length > 0 && onSelectPreviewTab)
 
   const stageBlock = preview ? (
-    <section className="min-w-0 overflow-hidden rounded-lg border border-border/70 bg-card/50">
+    <section
+      className={cn(
+        "min-w-0",
+        isEmbedded
+          ? "flex flex-1 flex-col"
+          : "overflow-hidden rounded-lg border border-border/70 bg-card/50"
+      )}
+    >
       {(hasTabs || previewTitle || previewAction) && (
         <div
           className={cn(
@@ -356,12 +379,26 @@ export function ModuleWorkspace({
         {preview}
       </div>
       {previewFooter && (
-        <div className="border-t border-border/60 bg-background/35 p-3.5 sm:p-4">
+        <div
+          className={cn(
+            "border-t border-border/60 bg-background/35 p-3.5 sm:p-4",
+            isEmbedded && "flex-1"
+          )}
+        >
           {previewFooter}
         </div>
       )}
     </section>
   ) : null
+
+  if (isEmbedded) {
+    return (
+      <div className={cn("flex min-h-full w-full min-w-0 flex-col", className)}>
+        {stageBlock}
+        {children}
+      </div>
+    )
+  }
 
   if (!hasInspector && !saveAction) {
     return (

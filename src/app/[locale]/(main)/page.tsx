@@ -20,11 +20,6 @@ export default async function HomePage() {
           href="/pulse"
           title={t("FlectonePulse.title")}
           description={t("FlectonePulse.description")}
-          badges={[
-            t("FlectonePulse.Badges.versions"),
-            t("FlectonePulse.Badges.commands"),
-            t("FlectonePulse.Badges.integrations"),
-          ]}
           src="/assets/flectonepulse/flectonepulse_features.webp"
           loading="eager"
         />
@@ -50,7 +45,6 @@ export default async function HomePage() {
             archive
             href="/mix"
             align="horizontal"
-            moreButton={false}
             title={t("FlectoneMix.title")}
             description={t("FlectoneMix.description")}
             src="/assets/flectonechat/flectonechat_preview_ru_dark.webp"
@@ -59,7 +53,6 @@ export default async function HomePage() {
             archive
             href="/chat"
             align="horizontal"
-            moreButton={false}
             title={t("FlectoneChat.title")}
             description={t("FlectoneChat.description")}
             src="/assets/flectonemix/flectonemix_preview_dark.webp"

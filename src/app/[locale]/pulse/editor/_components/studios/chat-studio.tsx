@@ -80,11 +80,11 @@ export function BundleChatStudio({
   const [customSampleMsg, setCustomSampleMsg] = useState<string | null>(null)
   const defaultSampleMsg = isHytale
     ? isEn
-      ? "Anyone up for exploring a dungeon?"
-      : "Кто пойдёт исследовать данж?"
+      ? "Anyone up for a dungeon?"
+      : "Кто пойдёт в данж?"
     : isEn
-      ? "Selling mending elytra for 12 diamonds!"
-      : "Продам элитры с починкой за 12 алмазов!"
+      ? "Selling elytra for diamonds!"
+      : "Продам элитры за алмазы!"
   const sampleMsg = customSampleMsg ?? defaultSampleMsg
   const [wizardOpen, setWizardOpen] = useState(false)
   const [presetKey, setPresetKey] = useState("trade")

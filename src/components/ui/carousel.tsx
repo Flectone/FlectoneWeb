@@ -84,7 +84,9 @@ function Carousel({
   const [canScrollPrev, setCanScrollPrev] = React.useState(false)
   const [canScrollNext, setCanScrollNext] = React.useState(false)
   const [isPaused, setIsPaused] = React.useState(false)
+  const [isDocumentHidden, setIsDocumentHidden] = React.useState(false)
   const isPausedRef = React.useRef(false)
+  const isDocumentHiddenRef = React.useRef(false)
   const autoplayDelay =
     infiniteScrollSpeed > 0
       ? 0
@@ -142,6 +144,21 @@ function Carousel({
   }, [isPaused])
 
   React.useEffect(() => {
+    const syncVisibility = () => {
+      const hidden = document.hidden
+      isDocumentHiddenRef.current = hidden
+      setIsDocumentHidden(hidden)
+    }
+
+    isDocumentHiddenRef.current = document.hidden
+    document.addEventListener("visibilitychange", syncVisibility)
+
+    return () => {
+      document.removeEventListener("visibilitychange", syncVisibility)
+    }
+  }, [])
+
+  React.useEffect(() => {
     if (!api || infiniteScrollSpeed <= 0) return
 
     let frameId = 0
@@ -151,6 +168,7 @@ function Carousel({
       const engine = api.internalEngine()
       if (
         !isPausedRef.current &&
+        !isDocumentHiddenRef.current &&
         !engine.dragHandler.pointerDown() &&
         engine.scrollBody.settled() &&
         engine.slideLooper.canLoop()
@@ -183,9 +201,12 @@ function Carousel({
   }, [api, infiniteScrollSpeed])
 
   React.useEffect(() => {
-    if (!api || autoplayDelay <= 0 || isPaused) return
+    if (!api || autoplayDelay <= 0 || isPaused || isDocumentHidden) return
 
     const interval = setInterval(() => {
+      if (document.hidden || !api.internalEngine().scrollBody.settled()) {
+        return
+      }
       if (api.canScrollNext()) {
         api.scrollNext()
       } else {
@@ -196,7 +217,7 @@ function Carousel({
     return () => {
       clearInterval(interval)
     }
-  }, [api, autoplayDelay, isPaused])
+  }, [api, autoplayDelay, isPaused, isDocumentHidden])
 
   return (
     <CarouselContext.Provider
@@ -247,8 +268,8 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
         "overflow-hidden",
         fadeEdges &&
           (orientation === "horizontal"
-            ? "mask-[linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
-            : "mask-[linear-gradient(to_bottom,transparent,black_6%,black_94%,transparent)]")
+            ? "mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+            : "mask-[linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)]")
       )}
       data-slot="carousel-content"
     >

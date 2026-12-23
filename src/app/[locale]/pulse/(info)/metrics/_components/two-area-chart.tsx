@@ -46,10 +46,13 @@ export function TwoAreaChartComponent({
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [firstRes, secondRes] = [
-          await fetch(METRICS_API_BASE_URL + firstAreaPath),
-          await fetch(METRICS_API_BASE_URL + secondAreaPath),
-        ]
+        const [firstRes, secondRes] = await Promise.all([
+          fetch(METRICS_API_BASE_URL + firstAreaPath),
+          fetch(METRICS_API_BASE_URL + secondAreaPath),
+        ])
+        if (!firstRes.ok || !secondRes.ok) {
+          return
+        }
         const [firstArray, secondArray] = (
           await Promise.all([firstRes.json(), secondRes.json()])
         ).map((resData) => resData.values)
@@ -79,7 +82,7 @@ export function TwoAreaChartComponent({
   }, [firstAreaPath, secondAreaPath])
 
   return (
-    <Card className="w-full border shadow-none ring-0">
+    <Card className="h-full w-full border shadow-none ring-0">
       <CardHeader className="flex items-center justify-between border-b">
         <CardTitle>
           {loading ? <Skeleton className="h-6 w-25" /> : title}
