@@ -61,6 +61,15 @@
         "applicationName": "FlectonePulse",
         "keywords": "flectonepulse addons, flectonepulse extensions, minecraft plugin addons",
         "image": "/assets/flectone_logo.png"
+      },
+      "Editor": {
+        "title": "Web Editor | FlectonePulse",
+        "description": "Visual FlectonePulse configuration editor with live Minecraft and Hytale previews for all modules and commands",
+        "applicationName": "FlectonePulse",
+        "image": "/assets/flectone_logo.png"
+      },
+      "Admin": {
+        "title": "Pulse Admin | FlectonePulse"
       }
     },
     "Tools": {
@@ -245,6 +254,83 @@
     "imagePath": "/assets/flectonechat/flectonechat_preview_en.webp"
   },
   "FlectonePulse": {
+    "Admin": {
+      "sessionExpired": "Session expired, sign in again",
+      "unknownError": "Unknown error",
+      "tokens": "Tokens",
+      "addons": "Addons",
+      "chooseLanguage": "Choose a language",
+      "signOut": "Sign out",
+      "menu": "Menu",
+      "refresh": "Refresh",
+      "createToken": "Create token",
+      "addAddon": "Add addon",
+      "searchPlaceholder": "Search...",
+      "filterAll": "All",
+      "filterValid": "Valid",
+      "filterInvalid": "Invalid",
+      "loading": "Loading...",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "save": "Save",
+      "create": "Create",
+      "done": "Done",
+      "Login": {
+        "tooManyAttempts": "Too many attempts. Try again in {seconds} seconds",
+        "invalidPasswordOrCode": "Invalid password or code",
+        "invalidPassword": "Invalid password",
+        "loginFailed": "Login failed",
+        "notConfigured": "Admin panel is not configured on the server.",
+        "password": "Password",
+        "togglePassword": "Toggle password",
+        "verificationCode": "Verification code",
+        "signIn": "Sign in"
+      },
+      "Tokens": {
+        "never": "Never",
+        "updated": "Token updated",
+        "columnToken": "Token",
+        "columnServers": "Servers",
+        "columnStatus": "Status",
+        "columnExpires": "Expires",
+        "empty": "No tokens",
+        "statusValid": "Valid",
+        "statusExpired": "Expired",
+        "statusInvalid": "Invalid",
+        "disable": "Disable",
+        "enable": "Enable",
+        "newTitle": "New token",
+        "editTitle": "Edit token",
+        "label": "Label",
+        "serverLimit": "Server limit",
+        "expiration": "Expiration",
+        "days7": "7 days",
+        "days30": "30 days",
+        "days90": "90 days",
+        "customDate": "Custom"
+      },
+      "Addons": {
+        "updated": "Addon updated",
+        "added": "Addon added",
+        "columnAddon": "Addon",
+        "columnAuthor": "Author",
+        "columnDescription": "Description",
+        "columnStatus": "Status",
+        "empty": "No addons",
+        "published": "Published",
+        "hidden": "Hidden",
+        "hide": "Hide",
+        "publish": "Publish",
+        "editTitle": "Edit addon",
+        "newTitle": "New addon",
+        "name": "Name",
+        "author": "Author",
+        "avatarUrl": "Avatar URL",
+        "projectUrl": "Project URL",
+        "descriptionRu": "Description (Russian)",
+        "descriptionEn": "Description (English)"
+      }
+    },
     "HeaderLinks": {
       "documentation": "Documentation",
       "analytics": "Analytics",

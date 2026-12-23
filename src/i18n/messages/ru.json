@@ -61,6 +61,15 @@
         "applicationName": "FlectonePulse",
         "keywords": "аддоны flectonepulse, дополнения flectonepulse, flectonepulse addons, плагин флектонпульс",
         "image": "/assets/flectone_logo.png"
+      },
+      "Editor": {
+        "title": "Веб-редактор | FlectonePulse",
+        "description": "Визуальный веб-редактор конфигураций FlectonePulse с живым предпросмотром всех модулей и команд для Minecraft и Hytale",
+        "applicationName": "FlectonePulse",
+        "image": "/assets/flectone_logo.png"
+      },
+      "Admin": {
+        "title": "Панель администратора | FlectonePulse"
       }
     },
     "Tools": {
@@ -245,6 +254,83 @@
     "imagePath": "/assets/flectonechat/flectonechat_preview_ru.webp"
   },
   "FlectonePulse": {
+    "Admin": {
+      "sessionExpired": "Сессия истекла, войди снова",
+      "unknownError": "Неизвестная ошибка",
+      "tokens": "Токены",
+      "addons": "Аддоны",
+      "chooseLanguage": "Выбрать язык",
+      "signOut": "Выйти",
+      "menu": "Меню",
+      "refresh": "Обновить",
+      "createToken": "Создать токен",
+      "addAddon": "Добавить аддон",
+      "searchPlaceholder": "Поиск...",
+      "filterAll": "Все",
+      "filterValid": "Валидные",
+      "filterInvalid": "Невалидные",
+      "loading": "Загрузка...",
+      "edit": "Редактировать",
+      "cancel": "Отмена",
+      "save": "Сохранить",
+      "create": "Создать",
+      "done": "Готово",
+      "Login": {
+        "tooManyAttempts": "Слишком много попыток. Повтори через {seconds} секунд",
+        "invalidPasswordOrCode": "Неверный пароль или код",
+        "invalidPassword": "Неверный пароль",
+        "loginFailed": "Ошибка входа",
+        "notConfigured": "Админ-панель не настроена на сервере.",
+        "password": "Пароль",
+        "togglePassword": "Показать пароль",
+        "verificationCode": "Код подтверждения",
+        "signIn": "Войти"
+      },
+      "Tokens": {
+        "never": "Бессрочно",
+        "updated": "Токен обновлён",
+        "columnToken": "Токен",
+        "columnServers": "Серверы",
+        "columnStatus": "Статус",
+        "columnExpires": "Срок",
+        "empty": "Токенов нет",
+        "statusValid": "Валиден",
+        "statusExpired": "Истёк",
+        "statusInvalid": "Невалиден",
+        "disable": "Отключить",
+        "enable": "Включить",
+        "newTitle": "Новый токен",
+        "editTitle": "Редактировать токен",
+        "label": "Метка",
+        "serverLimit": "Лимит серверов",
+        "expiration": "Срок действия",
+        "days7": "7 дней",
+        "days30": "30 дней",
+        "days90": "90 дней",
+        "customDate": "Дата"
+      },
+      "Addons": {
+        "updated": "Аддон обновлён",
+        "added": "Аддон добавлен",
+        "columnAddon": "Аддон",
+        "columnAuthor": "Автор",
+        "columnDescription": "Описание",
+        "columnStatus": "Статус",
+        "empty": "Аддонов нет",
+        "published": "Опубликован",
+        "hidden": "Скрыт",
+        "hide": "Скрыть",
+        "publish": "Показать",
+        "editTitle": "Редактировать аддон",
+        "newTitle": "Новый аддон",
+        "name": "Название",
+        "author": "Автор",
+        "avatarUrl": "Ссылка на иконку",
+        "projectUrl": "Ссылка на проект",
+        "descriptionRu": "Описание (Русский)",
+        "descriptionEn": "Описание (English)"
+      }
+    },
     "HeaderLinks": {
       "documentation": "Документация",
       "analytics": "Аналитика",
