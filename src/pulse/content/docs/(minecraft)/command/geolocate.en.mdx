@@ -39,6 +39,27 @@ The format of the message that will be sent
 
 <include>../../../../parts/enable.en.mdx</include>
 
+### `url`
+
+Link to the API for fetching information by IP address. The `<ip>` placeholder in the link is replaced with the player's address
+
+### `fields`
+
+Mapping of localization fields to keys in the JSON response of the API. Nested fields use a dot, for example `timezone.id` or `security.proxy`. If the API does not return a field, leave it as an empty string
+
+| Field | What it stores |
+|-------|----------------|
+| `status` | Success flag (`true` or `"success"`). If left empty, the response counts as successful |
+| `country` | Country |
+| `region_name` | Region |
+| `city` | City |
+| `timezone` | Timezone |
+| `offset` | Timezone offset in seconds |
+| `mobile` | Mobile network |
+| `proxy` | Proxy or VPN usage |
+| `hosting` | Hosting or data center |
+| `query` | IP address |
+
 <include>../../../../parts/suggestOfflinePlayers.en.mdx</include>
 
 <include>../../../../parts/aliases.en.mdx</include>

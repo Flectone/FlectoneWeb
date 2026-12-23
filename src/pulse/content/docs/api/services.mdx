@@ -20,23 +20,24 @@ FPlayerService fPlayerService = flectonePulse.get(FPlayerService.class);
 
 | Пакет | Что внутри |
 |-------|------------|
-| `net.flectone.pulse` | `FlectonePulse` и `FlectonePulseAPI` |
-| `net.flectone.pulse.annotation` | Аннотация `@Pulse` |
+| `net.flectone.pulse` | `FlectonePulse`, `FlectonePulseAPI` и `AddonInitializer` |
+| `net.flectone.pulse.annotation` | Аннотации `@Pulse` и `@Addon` |
+| `net.flectone.pulse.config` | Модели конфигов, `AddonConfig` и `AddonLocalization` |
 | `net.flectone.pulse.listener` | Интерфейс `PulseListener` |
 | `net.flectone.pulse.dispatcher` | `EventDispatcher` и `MessageDispatcher` |
 | `net.flectone.pulse.model.event` | Все события и `EventMetadata` |
 | `net.flectone.pulse.model.entity` | `FEntity` и `FPlayer` |
 | `net.flectone.pulse.model.value` | `Range`, `Destination`, `Sound`, `Moderation`, `Cooldown`, `FColor` и другие значения |
-| `net.flectone.pulse.constant` | `ModuleName`, `MessageFlag`, `SettingText`, `HookType`, `PlatformType` |
+| `net.flectone.pulse.constant` | `ModuleName`, `MessageFlag`, `SettingText`, `HookType`, `PlatformType`, `AddonFileTarget` |
 | `net.flectone.pulse.service` | Сервисы данных |
-| `net.flectone.pulse.platform.registry` | Реестры слушателей, команд, прав, кэшей и прокси |
+| `net.flectone.pulse.platform.registry` | Реестры слушателей, команд, прав, кэшей, прокси и аддонов |
 | `net.flectone.pulse.platform.controller` | Управление модулями и командами |
 | `net.flectone.pulse.platform.sender` | Готовые отправители и проверки |
 | `net.flectone.pulse.platform.adapter` | Доступ к платформе |
 | `net.flectone.pulse.platform.formatter` | Форматирование времени, ссылок и наказаний |
 | `net.flectone.pulse.pipeline` | `MessagePipeline` |
 | `net.flectone.pulse.checker` | Точечные проверки |
-| `net.flectone.pulse.scheduler` | `TaskScheduler` |
+| `net.flectone.pulse.scheduler` | `TaskScheduler`, `PulseTask`, `CompletablePulseTask`, `RepeatingPulseTask` |
 | `net.flectone.pulse.module` | Интерфейсы модулей |
 | `net.flectone.pulse.file` | `FileFacade` |
 | `net.flectone.pulse.logging` | `FLogger` |
@@ -122,6 +123,8 @@ Set<UUID> nearbyPlayers = nearbyService.getNearbyPlayers(fPlayer.uuid(), 30);
 | `PermissionRegistry` | Регистрирует права в платформе |
 | `ProxyRegistry` | Держит транспорты сети, описан на странице [прокси](/pulse/docs/api/proxy/) |
 | `CacheRegistry` | Держит внутренние кэши проекта |
+| `AddonRegistry` | Управляет standalone и внешними аддонами, описан на странице [аддонов](/pulse/docs/api/addons/) |
+| `AddonConfigRegistry` | Регистрирует встроенные конфиги и локализации аддонов, описан на странице [аддонов](/pulse/docs/api/addons/) |
 
 <br></br>
 
@@ -256,32 +259,39 @@ String date = timeFormatter.formatDate(System.currentTimeMillis());
 `TaskScheduler` работает одинаково на всех платформах, включая Folia. Время задаётся в тиках
 
 ```java
+import net.flectone.pulse.scheduler.CompletablePulseTask;
+import net.flectone.pulse.scheduler.RepeatingPulseTask;
 import net.flectone.pulse.scheduler.TaskScheduler;
 
 TaskScheduler taskScheduler = flectonePulse.get(TaskScheduler.class);
 
 // асинхронно прямо сейчас
-taskScheduler.runAsync(() -> loadDataFromDatabase());
+CompletablePulseTask loadTask = taskScheduler.runAsync(() -> loadDataFromDatabase());
 
 // асинхронно через 5 секунд
 taskScheduler.runAsyncLater(() -> sendDelayedMessage(), 100L);
 
 // каждые 30 секунд
-taskScheduler.runAsyncTimer(() -> updateStatistics(), 600L);
+RepeatingPulseTask statsTask = taskScheduler.runAsyncTimer(() -> updateStatistics(), 600L);
 ```
 
-| Метод | Что делает |
-|-------|------------|
-| `runAsync(SchedulerRunnable)` | Выполняет задачу асинхронно |
-| `runAsync(SchedulerRunnable, boolean independent)` | То же самое, но со значением `false` выполнит сразу, если поток уже асинхронный |
-| `runAsyncLater(SchedulerRunnable, long delay)` | Выполняет асинхронно с задержкой, по умолчанию 20 тиков |
-| `runAsyncTimer(SchedulerRunnable, long period)` | Выполняет асинхронно по расписанию |
-| `runSync(SchedulerRunnable)` | Выполняет задачу синхронно |
-| `runSyncLater(SchedulerRunnable, long delay)` | Выполняет синхронно с задержкой |
-| `getCurrentTick()` | Отдаёт текущий тик сервера |
-| `getExecutorService()` | Отдаёт пул потоков планировщика |
+| Метод | Возвращает | Что делает |
+|-------|------------|------------|
+| `runAsync(SchedulerRunnable)` | `CompletablePulseTask` | Выполняет задачу асинхронно |
+| `runAsync(ModuleName, SchedulerRunnable)` | `CompletablePulseTask` | Выполняет задачу асинхронно последовательно в цепочке модуля |
+| `runAsyncLater(SchedulerRunnable[, long delay])` | `CompletablePulseTask` | Выполняет асинхронно с задержкой, по умолчанию 20 тиков |
+| `runAsyncTimer(SchedulerRunnable[, long delay], long period)` | `RepeatingPulseTask` | Выполняет асинхронно по расписанию |
+| `runSync(SchedulerRunnable)` | `CompletablePulseTask` | Выполняет задачу синхронно |
+| `runSyncLater(SchedulerRunnable, long delay)` | `CompletablePulseTask` | Выполняет синхронно с задержкой |
+| `runSyncTimer(SchedulerRunnable[, long delay], long period)` | `RepeatingPulseTask` | Выполняет синхронно по расписанию |
+| `runRegion(FPlayer, SchedulerRunnable)` | `CompletablePulseTask` | Выполняет задачу в регионе игрока на Folia или в подходящем потоке платформы |
+| `runPlayerAsyncTimer(Consumer<FPlayer>[, long delay], long period)` | `RepeatingPulseTask` | Запускает повторяющуюся асинхронную задачу для каждого игрока онлайн |
+| `runImmediately(SchedulerRunnable)` | `CompletablePulseTask` | Выполняет задачу сразу в текущем потоке |
+| `await(CompletableFuture<T>, T fallback[, Duration], String)` | `T` | Ждёт результат future с таймаутом и отдаёт `fallback`, если не дождался |
+| `getCurrentTick()` | `long` | Отдаёт текущий тик сервера |
+| `getExecutorService()` | `ExecutorService` | Отдаёт пул потоков планировщика |
 
-Все методы отдают `CompletableFuture<Void>`. У повторяющихся задач он никогда не завершается сам, поэтому отменяй его, когда задача больше не нужна
+Все методы планирования отдают `PulseTask` с методами `cancel()` и `isCancelled()`. У одиночных задач это `CompletablePulseTask` с методами `future()`, `isDone()` и `join()`, а у повторяющихся это `RepeatingPulseTask` с методом `period()`, их нужно отменять через `cancel()`, когда задача больше не нужна
 
 <Callout type="error" title="Внимание">
 
@@ -326,7 +336,7 @@ var localization = fileFacade.localization("ru_ru");
 
 <Callout type="warn" title="Предупреждение">
 
-Считай конфигурацию доступной только для чтения. Менять настройки FlectonePulse из своего плагина не рекомендуется
+Считай конфигурацию доступной только для чтения. Менять настройки FlectonePulse из своего плагина не рекомендуется. Чтобы хранить собственные настройки в YAML файлах FlectonePulse, используй `AddonConfigRegistry` со страницы [аддонов](/pulse/docs/api/addons/)
 
 </Callout>
 

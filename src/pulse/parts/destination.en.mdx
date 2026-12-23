@@ -115,7 +115,7 @@ Where the message will be sent
                     ```yaml
                     destination:
                       type: "HEAD_TEXT"
-                      visible_to_self: true
+                      visible_to_self: false
                       hide_when_sneaking: false
                       filter_ignores: false
                       movable: true
@@ -176,7 +176,7 @@ Where the message will be sent
                     Text above the head via Text Display
 
                     <Callout type='warn' title="Warning">
-                        `modern` will only be used for players on version `1.19.4` and higher, the others will get the legacy `area effect cloud`
+                        `HEAD_TEXT` works starting from version `1.9` and is disabled on `1.8`. `modern` is used only for players on version `1.19.4` and higher, the others get the legacy `area effect cloud`
                     </Callout>
 
                     | Field | Explanation |

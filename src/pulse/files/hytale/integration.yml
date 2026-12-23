@@ -12,6 +12,7 @@
 enable: true
 avatar_api_url: "https://crafthead.net/hytale/avatar/<skin>"
 body_api_url: "https://crafthead.net/hytale/body/<skin>"
+clear_message_filter: []
 #endregion integration
 #region advancedban
 advancedban:

@@ -7,7 +7,7 @@ icon: Palette
 `MessageContext` is one message on its way to one player. Inside sit the raw text, the sender, the receiver, a set of MiniMessage tags and the flags that switch formatting stages on and off
 
 <Callout type="info" title="Information">
-    FlectonePulse parses MiniMessage with its own parser inspired by QuickMiniMessage. The tag syntax is unchanged, but if the parser meets something it does not support, the standard MiniMessage processes the message instead
+    FlectonePulse parses MiniMessage and converts legacy color codes using the [ZeroMiniMessage](https://github.com/Flectone/ZeroMiniMessage) library. The tag syntax is unchanged, and if the parser meets something it does not support, the standard MiniMessage processes the message instead
 </Callout>
 
 <span>Package `net.flectone.pulse.model.event.message.context`</span>
@@ -160,6 +160,7 @@ It turns the raw text into what the client sees
 | `build(MessageContext)` | `Component` | Renders a component |
 | `build(EventMetadata, MessageContext)` | `Component` | Renders a component and passes the metadata to the formatting events |
 | `parse(MessageContext)` | `String` | Runs a message through the formatting modules and gives back the text they produced, without turning it into a component |
+| `convertLegacy(String)` | `String` | Converts legacy and hex color codes in the text into MiniMessage markup |
 | `buildStandard(MessageContext)` | `String` | Renders back into MiniMessage text |
 | `buildPlain(MessageContext)` | `String` | Renders text with formatting stripped |
 | `buildLegacy(MessageContext)` | `String` | Renders text with legacy color codes |
@@ -205,6 +206,9 @@ The `MessagePipeline.ReplacementTag` enum holds every tag the built in modules i
 ```java
 // the tag name in a message
 String tagName = MessagePipeline.ReplacementTag.DISPLAY_NAME.getTagName(); // display_name
+
+// check whether a tag name belongs to the built in tags
+boolean known = MessagePipeline.ReplacementTag.contains("display_name");
 
 // a resolver that erases the tag when your module is off
 TagResolver empty = MessagePipeline.ReplacementTag.MENTION.emptyResolver();
@@ -252,7 +256,7 @@ A flag turned off skips its formatting module
 
 ### Object flags
 
-`OBJECT_DEFAULT_VALUE`, `OBJECT_PLAYER_HEAD_PROCESSING`, `OBJECT_SPRITE_PROCESSING`, `OBJECT_TEXTURE_PROCESSING`, `OBJECT_RECEIVER_VALIDATION`
+`OBJECT_DEFAULT_VALUE`, `OBJECT_PLAYER_HEAD_DEFAULT_VALUE`, `OBJECT_SPRITE_DEFAULT_VALUE`, `OBJECT_TEXTURE_DEFAULT_VALUE`, `OBJECT_PLAYER_HEAD_PROCESSING`, `OBJECT_SPRITE_PROCESSING`, `OBJECT_TEXTURE_PROCESSING`, `OBJECT_RECEIVER_VALIDATION`
 
 <Callout type="warn" title="Warning">
 

@@ -7,7 +7,7 @@ icon: Palette
 `MessageContext` это одно сообщение на пути к одному игроку. Внутри лежит исходный текст, отправитель, получатель, набор MiniMessage тегов и флаги, которые включают и выключают этапы форматирования
 
 <Callout type="info" title="Информация">
-    FlectonePulse разбирает MiniMessage собственным парсером, вдохновлённым QuickMiniMessage. Синтаксис тегов не изменился, но если парсер встретит неподдерживаемую конструкцию, сообщение автоматически обработает стандартный MiniMessage
+    FlectonePulse разбирает MiniMessage и конвертирует старые цветовые коды через библиотеку [ZeroMiniMessage](https://github.com/Flectone/ZeroMiniMessage). Синтаксис тегов не изменился, а если парсер встретит неподдерживаемую конструкцию, сообщение автоматически обработает стандартный MiniMessage
 </Callout>
 
 <span>Пакет `net.flectone.pulse.model.event.message.context`</span>
@@ -160,6 +160,7 @@ TagResolver aliases = messagePipeline.resolver(Set.of("money", "balance"), Compo
 | `build(MessageContext)` | `Component` | Отрисовывает компонент |
 | `build(EventMetadata, MessageContext)` | `Component` | Отрисовывает компонент и передаёт метаданные в события форматирования |
 | `parse(MessageContext)` | `String` | Прогоняет сообщение через модули форматирования и отдаёт получившийся текст, не превращая его в компонент |
+| `convertLegacy(String)` | `String` | Переводит старые цветовые коды и hex цвета в разметку MiniMessage |
 | `buildStandard(MessageContext)` | `String` | Отрисовывает обратно в MiniMessage текст |
 | `buildPlain(MessageContext)` | `String` | Отрисовывает текст без форматирования |
 | `buildLegacy(MessageContext)` | `String` | Отрисовывает текст со старыми цветовыми кодами |
@@ -205,6 +206,9 @@ messageSender.sendMessage(receiver, component, false);
 ```java
 // имя тега в сообщении
 String tagName = MessagePipeline.ReplacementTag.DISPLAY_NAME.getTagName(); // display_name
+
+// проверка, относится ли имя тега к встроенным тегам
+boolean known = MessagePipeline.ReplacementTag.contains("display_name");
 
 // резолвер, который стирает тег, если твой модуль выключен
 TagResolver empty = MessagePipeline.ReplacementTag.MENTION.emptyResolver();
@@ -252,7 +256,7 @@ MessageContext context = messageContext
 
 ### Флаги объектов
 
-`OBJECT_DEFAULT_VALUE`, `OBJECT_PLAYER_HEAD_PROCESSING`, `OBJECT_SPRITE_PROCESSING`, `OBJECT_TEXTURE_PROCESSING`, `OBJECT_RECEIVER_VALIDATION`
+`OBJECT_DEFAULT_VALUE`, `OBJECT_PLAYER_HEAD_DEFAULT_VALUE`, `OBJECT_SPRITE_DEFAULT_VALUE`, `OBJECT_TEXTURE_DEFAULT_VALUE`, `OBJECT_PLAYER_HEAD_PROCESSING`, `OBJECT_SPRITE_PROCESSING`, `OBJECT_TEXTURE_PROCESSING`, `OBJECT_RECEIVER_VALIDATION`
 
 <Callout type="warn" title="Предупреждение">
 
