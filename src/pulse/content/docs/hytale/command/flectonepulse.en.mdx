@@ -7,21 +7,18 @@ tag: "hytale"
 ---
 ![command flectonepulse](/pulse/hytale/command_flectonepulse.webp)
 
-The command is used as `/flectonepulse type [file]`, where type is one of the actions below
+The command is used as `/flectonepulse type`, where type is one of the actions below
 
-| Type         | Explanation                                                                                                                                    |
-|--------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| `reload`     | Reloads `FlectonePulse` together with all configs                                                                                              |
-| `dump`       | Uploads information about the server and the plugin to `pastes.dev` and returns a link. It is convenient to send it to support if something does not work |
-| `editor`     | Starts the web editor for configs and returns a link to it. `host` and `port` must be configured in `command.yml`                               |
-| `export`     | Saves the `FlectonePulse` folder into a `.zip` archive next to the configs, without the `libraries`, `backups`, `minecraft` folders and `.db` database files |
-| `export_all` | The same as `export`, but with all files                                                                                                        |
-| `import`     | Unpacks a `.zip` archive back into the `FlectonePulse` folder and reloads the plugin. The archive must be in the `FlectonePulse` folder          |
-| `database_export` | Saves the database into a `.json` file next to the configs                                                                                 |
-| `database_import` | Loads the database from a `.json` file and reloads the plugin. The file must be in the `FlectonePulse` folder                              |
+| Type     | Explanation                                                                                                                                                                                                     |
+|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `reload` | Reloads `FlectonePulse` together with all configs                                                                                                                                                               |
+| `dump`   | Uploads information about the server and the plugin to `pastes.dev` and returns a link. It is convenient to send it to support if something does not work                                                       |
+| `editor` | Creates a [web editor](/pulse/editor) session and returns a link. Apply changes with `/flectonepulse editor apply code` and roll back with `/flectonepulse editor undo`                                         |
+| `export` | Saves the `FlectonePulse` folder into a `.zip` archive or the database into a `.json` file next to the configs. You can pass `config` (without `libraries`, `backups`, `minecraft` and `.db`), `all` (all files), or `database` (database) |
+| `import` | Loads a `.zip` archive or a `.json` database file back into `FlectonePulse` and reloads the plugin. The file must be in the `FlectonePulse` folder                                                              |
 
 <Callout type="info" title="Information">
-    The second argument can be the file name for `export`, `export_all`, `import`, `database_export` and `database_import`, for example `/flectonepulse export myconfig`. If it is not written, the name `export_date_time` or `database_date_time` for the database will be used
+    For `export`, you can pass a type and file name, for example `/flectonepulse export config myconfig` or `/flectonepulse export database mydump`. If the name is not written, `export_date_time` or `database_date_time` for the database will be used. For `import`, just pass the file name, for example `/flectonepulse import myconfig.zip` or `/flectonepulse import mydump.json`
 </Callout>
 
 <br></br>
@@ -43,13 +40,25 @@ Message when a dump upload error occurs
 
 Message when an error occurs while exporting or importing the database
 
-### `null_host_editor`
+### `editor_error`
 
-Message when the `host` field in config.yml is empty
+Message when a web editor error occurs
 
-### `null_port_editor`
+### `editor_trial_exhausted`
 
-Message when the `port` specified in config.yml is busy or unavailable
+Message when the free web editor trial limit is reached
+
+### `editor_invalid_token`
+
+Message when the web editor token in `command.yml` is invalid or expired
+
+### `null_editor_code`
+
+Message when no apply code is provided for `/flectonepulse editor apply code`
+
+### `null_editor_backup`
+
+Message when no web editor backup is found for `/flectonepulse editor undo`
 
 ### `null_file`
 
@@ -57,7 +66,7 @@ Message when the file specified in `/flectonepulse import file` does not exist
 
 ### `file_exist`
 
-Message when the file specified in `/flectonepulse export file` already exists
+Message when the file specified in `/flectonepulse export` already exists in the `FlectonePulse` folder
 
 ### `format_starting`
 
@@ -77,7 +86,19 @@ The format of the message that will be sent upon successful dump upload
 
 ### `format_editor`
 
-Format of the message that will be sent when the web server is successfully started
+Format of the message with the link to the created web editor session
+
+### `format_editor_trial`
+
+Format of the message showing remaining free trial applies
+
+### `format_editor_apply`
+
+Format of the message sent when web editor changes are applied
+
+### `format_editor_undo`
+
+Format of the message sent when configs are restored from the last web editor backup
 
 ### `format_export`
 
@@ -106,23 +127,19 @@ Format of the message that will be sent upon successful database import
 
 ### `editor`
 
-Web editing for FlectonePulse. The backend server runs where FlectonePulse is installed
+Web config editing for FlectonePulse via the [web editor](/pulse/editor). Works through a temporary session without opening ports on your server
 
 ![editor](/pulse/command_flectonepulse_editor.webp)
 
 <Accordions>
     <Accordion title="Editor settings">
-        #### `host`
+        #### `token`
 
-        The host (IP) of the current server; a domain name can also be specified.
+        Token for unlimited web editor access. You can get one in [Discord](https://discord.flectone.net). Leave empty to use the free trial
 
-        #### `https`
+        #### `url`
 
-        Enables `https` operation instead of `http`.
-
-        #### `port`
-
-        An available port on the current server.
+        Web editor service URL, defaults to `https://flectone.net`
     </Accordion>
 </Accordions>
 

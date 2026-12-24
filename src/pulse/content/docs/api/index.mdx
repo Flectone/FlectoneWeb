@@ -19,6 +19,7 @@ icon: Plug
 - отправлять сообщения через конвейер FlectonePulse со всем форматированием, звуками, дистанцией и прокси
 - читать и менять данные игроков, наказания и настройки чата
 - включать и выключать модули, регистрировать свои команды и слушателей
+- собирать кроссплатформенные аддоны в папку `addons` со встроенными YAML конфигами
 - синхронизировать свои данные между серверами сети
 
 <Callout type="info" title="Информация">
@@ -39,7 +40,7 @@ icon: Plug
     <dependency>
         <groupId>net.flectone.pulse</groupId>
         <artifactId>api</artifactId>
-        <version>1.15.2</version> <!-- Замени на актуальную версию -->
+        <version>1.16.0</version> <!-- Замени на актуальную версию -->
         <scope>provided</scope>
     </dependency>
     ```
@@ -51,7 +52,7 @@ icon: Plug
     }
 
     dependencies {
-        compileOnly 'net.flectone.pulse:api:1.15.2' // Замени на актуальную версию
+        compileOnly 'net.flectone.pulse:api:1.16.0' // Замени на актуальную версию
     }
     ```
   </Tab>
@@ -62,7 +63,7 @@ icon: Plug
     }
 
     dependencies {
-        compileOnly("net.flectone.pulse:api:1.15.2") // Замени на актуальную версию
+        compileOnly("net.flectone.pulse:api:1.16.0") // Замени на актуальную версию
     }
     ```
   </Tab>
@@ -83,7 +84,7 @@ icon: Plug
     <dependency>
         <groupId>net.flectone.pulse</groupId>
         <artifactId>api</artifactId>
-        <version>1.15.3-SNAPSHOT</version> <!-- Замени на актуальную версию -->
+        <version>1.16.1-SNAPSHOT</version> <!-- Замени на актуальную версию -->
         <scope>provided</scope>
     </dependency>
     ```
@@ -95,7 +96,7 @@ icon: Plug
     }
 
     dependencies {
-        compileOnly 'net.flectone.pulse:api:1.15.3-SNAPSHOT' // Замени на актуальную версию
+        compileOnly 'net.flectone.pulse:api:1.16.1-SNAPSHOT' // Замени на актуальную версию
     }
     ```
   </Tab>
@@ -106,7 +107,7 @@ icon: Plug
     }
 
     dependencies {
-        compileOnly("net.flectone.pulse:api:1.15.3-SNAPSHOT") // Замени на актуальную версию
+        compileOnly("net.flectone.pulse:api:1.16.1-SNAPSHOT") // Замени на актуальную версию
     }
     ```
   </Tab>
@@ -118,7 +119,7 @@ icon: Plug
 
 </Callout>
 
-Adventure и Cloud приходят вместе с зависимостью, отдельно подключать их не нужно
+Adventure, Cloud и ZeroMiniMessage приходят вместе с зависимостью, отдельно подключать их не нужно
 
 <br></br>
 
@@ -262,6 +263,7 @@ public class MyPlugin extends JavaPlugin {
 - [Игроки](/pulse/docs/api/players/) - `FPlayer`, `FEntity`, `FPlayerService`, настройки чата
 - [Отправка сообщений](/pulse/docs/api/messages/) - `MessageDispatcher`, `EventMetadata`, дистанция, звуки
 - [Форматирование](/pulse/docs/api/formatting/) - `MessagePipeline`, свои теги, флаги форматирования
+- [Аддоны](/pulse/docs/api/addons/) - standalone аддоны в папке `addons`, аннотация `@Addon`, встроенные YAML конфиги
 - [Модули и команды](/pulse/docs/api/modules/) - `ModuleSimple`, `ModuleController`, регистрация команд
 - [Прокси](/pulse/docs/api/proxy/) - синхронизация данных между серверами
 - [Справочник компонентов](/pulse/docs/api/services/) - все сервисы, адаптеры и утилиты

@@ -19,6 +19,7 @@ With the API you can
 - send messages through the FlectonePulse pipeline with all formatting, sounds, range and proxy
 - read and change player data, punishments and chat settings
 - turn modules on and off, register your own commands and listeners
+- build cross-platform addons in the `addons` folder with embedded YAML configs
 - sync your own data between the servers of a network
 
 <Callout type="info" title="Information">
@@ -39,7 +40,7 @@ The artifact is named `net.flectone.pulse:api` and lives in Maven Central
     <dependency>
         <groupId>net.flectone.pulse</groupId>
         <artifactId>api</artifactId>
-        <version>1.15.2</version> <!-- Replace with the current version -->
+        <version>1.16.0</version> <!-- Replace with the current version -->
         <scope>provided</scope>
     </dependency>
     ```
@@ -51,7 +52,7 @@ The artifact is named `net.flectone.pulse:api` and lives in Maven Central
     }
 
     dependencies {
-        compileOnly 'net.flectone.pulse:api:1.15.2' // Replace with the current version
+        compileOnly 'net.flectone.pulse:api:1.16.0' // Replace with the current version
     }
     ```
   </Tab>
@@ -62,7 +63,7 @@ The artifact is named `net.flectone.pulse:api` and lives in Maven Central
     }
 
     dependencies {
-        compileOnly("net.flectone.pulse:api:1.15.2") // Replace with the current version
+        compileOnly("net.flectone.pulse:api:1.16.0") // Replace with the current version
     }
     ```
   </Tab>
@@ -83,7 +84,7 @@ Snapshot versions need a separate repository
     <dependency>
         <groupId>net.flectone.pulse</groupId>
         <artifactId>api</artifactId>
-        <version>1.15.3-SNAPSHOT</version> <!-- Replace with the current version -->
+        <version>1.16.1-SNAPSHOT</version> <!-- Replace with the current version -->
         <scope>provided</scope>
     </dependency>
     ```
@@ -95,7 +96,7 @@ Snapshot versions need a separate repository
     }
 
     dependencies {
-        compileOnly 'net.flectone.pulse:api:1.15.3-SNAPSHOT' // Replace with the current version
+        compileOnly 'net.flectone.pulse:api:1.16.1-SNAPSHOT' // Replace with the current version
     }
     ```
   </Tab>
@@ -106,7 +107,7 @@ Snapshot versions need a separate repository
     }
 
     dependencies {
-        compileOnly("net.flectone.pulse:api:1.15.3-SNAPSHOT") // Replace with the current version
+        compileOnly("net.flectone.pulse:api:1.16.1-SNAPSHOT") // Replace with the current version
     }
     ```
   </Tab>
@@ -118,7 +119,7 @@ Snapshot versions need a separate repository
 
 </Callout>
 
-Adventure and Cloud come along with the dependency, you do not need to add them separately
+Adventure, Cloud and ZeroMiniMessage come along with the dependency, you do not need to add them separately
 
 <br></br>
 
@@ -262,6 +263,7 @@ public class MyPlugin extends JavaPlugin {
 - [Players](/pulse/docs/api/players/) - `FPlayer`, `FEntity`, `FPlayerService`, chat settings
 - [Sending messages](/pulse/docs/api/messages/) - `MessageDispatcher`, `EventMetadata`, range, sounds
 - [Formatting](/pulse/docs/api/formatting/) - `MessagePipeline`, custom tags, formatting flags
+- [Addons](/pulse/docs/api/addons/) - standalone addons in the `addons` folder, `@Addon` annotation, embedded YAML configs
 - [Modules and commands](/pulse/docs/api/modules/) - `ModuleSimple`, `ModuleController`, command registration
 - [Proxy](/pulse/docs/api/proxy/) - data sync between servers
 - [Component reference](/pulse/docs/api/services/) - all services, adapters and utilities

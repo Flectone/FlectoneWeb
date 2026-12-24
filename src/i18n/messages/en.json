@@ -36,13 +36,6 @@
       "applicationName": "Flectone",
       "keywords": "flectone, Flectone, plugin, minecraft plugin, chat plugin, minecraft chat plugin, chat, minecraft, flectonepulse",
       "image": "/assets/flectone_logo.png",
-      "Download": {
-        "title": "Download | FlectonePulse",
-        "description": "Download FlectonePulse right now and start configuring your server!",
-        "applicationName": "FlectonePulse",
-        "keywords": "download flectonepulse, download flectonepulse, download chat plugin, download minecraft chat plugin, download chat, download minecraft, download flectone, download flectone",
-        "image": "/assets/flectone_logo.png"
-      },
       "Metrics": {
         "title": "Analytics | FlectonePulse",
         "description": "This page contains key server performance graphs",
@@ -54,6 +47,22 @@
         "description": "All changes for each version of FlectonePulse",
         "applicationName": "Flectone",
         "image": "/assets/flectone_logo.png"
+      },
+      "Addons": {
+        "title": "Addons | FlectonePulse",
+        "description": "Addons and extensions for the FlectonePulse plugin",
+        "applicationName": "FlectonePulse",
+        "keywords": "flectonepulse addons, flectonepulse extensions, minecraft plugin addons",
+        "image": "/assets/flectone_logo.png"
+      },
+      "Editor": {
+        "title": "Web Editor | FlectonePulse",
+        "description": "Visual FlectonePulse configuration editor with live Minecraft and Hytale previews for all modules and commands",
+        "applicationName": "FlectonePulse",
+        "image": "/assets/flectone_logo.png"
+      },
+      "Admin": {
+        "title": "Pulse Admin | FlectonePulse"
       }
     },
     "Tools": {
@@ -116,6 +125,12 @@
         "description": "Description",
         "applicationName": "TimeConvertor",
         "image": "/assets/flectone_logo.png"
+      },
+      "FontConverter": {
+        "title": "Font Converter | FlectoneTools",
+        "description": "Convert text into Unicode fonts — small caps, circled, squared, bold, italic, superscript, subscript, inverse and more",
+        "applicationName": "FontConverter",
+        "image": "/assets/flectone_logo.png"
       }
     },
     "Vault": {
@@ -160,20 +175,13 @@
       "vault": "FlectoneVault"
     },
     "HeroCard": {
-      "badge": "since 2019 ● open source",
       "title": "Flectone",
-      "description": "Plugins, online tools, and tutorials for Minecraft. Free, subscription-free, and open source"
+      "description": "Free projects and tools for Minecraft and Hytale"
     },
-    "more": "Learn more",
     "archive": "Archive",
     "FlectonePulse": {
       "title": "Pulse",
-      "description": "A project for configuring server messages",
-      "Badges": {
-        "versions": "1.8.8+",
-        "commands": "50+ commands",
-        "integrations": "30+ integrations"
-      }
+      "description": "A project for configuring server messages"
     },
     "Members": {
       "title": "The <b>Flectone</b> Team",
@@ -232,113 +240,109 @@
     "imagePath": "/assets/flectonechat/flectonechat_preview_en.webp"
   },
   "FlectonePulse": {
+    "Admin": {
+      "sessionExpired": "Session expired, sign in again",
+      "unknownError": "Unknown error",
+      "tokens": "Tokens",
+      "addons": "Addons",
+      "chooseLanguage": "Choose a language",
+      "signOut": "Sign out",
+      "menu": "Menu",
+      "refresh": "Refresh",
+      "createToken": "Create token",
+      "addAddon": "Add addon",
+      "searchPlaceholder": "Search...",
+      "filterAll": "All",
+      "filterValid": "Valid",
+      "filterInvalid": "Invalid",
+      "loading": "Loading...",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "save": "Save",
+      "create": "Create",
+      "done": "Done",
+      "Login": {
+        "tooManyAttempts": "Too many attempts. Try again in {seconds} seconds",
+        "invalidPasswordOrCode": "Invalid password or code",
+        "invalidPassword": "Invalid password",
+        "loginFailed": "Login failed",
+        "notConfigured": "Admin panel is not configured on the server.",
+        "password": "Password",
+        "togglePassword": "Toggle password",
+        "verificationCode": "Verification code",
+        "signIn": "Sign in"
+      },
+      "Tokens": {
+        "never": "Never",
+        "updated": "Token updated",
+        "columnToken": "Token",
+        "columnServers": "Servers",
+        "columnStatus": "Status",
+        "columnExpires": "Expires",
+        "empty": "No tokens",
+        "statusValid": "Valid",
+        "statusExpired": "Expired",
+        "statusInvalid": "Invalid",
+        "disable": "Disable",
+        "enable": "Enable",
+        "newTitle": "New token",
+        "editTitle": "Edit token",
+        "label": "Label",
+        "serverLimit": "Server limit",
+        "expiration": "Expiration",
+        "days7": "7 days",
+        "days30": "30 days",
+        "days90": "90 days",
+        "customDate": "Custom"
+      },
+      "Addons": {
+        "updated": "Addon updated",
+        "added": "Addon added",
+        "columnAddon": "Addon",
+        "columnAuthor": "Author",
+        "columnDescription": "Description",
+        "columnStatus": "Status",
+        "empty": "No addons",
+        "published": "Published",
+        "hidden": "Hidden",
+        "hide": "Hide",
+        "publish": "Publish",
+        "editTitle": "Edit addon",
+        "newTitle": "New addon",
+        "name": "Name",
+        "author": "Author",
+        "avatarUrl": "Avatar URL",
+        "projectUrl": "Project URL",
+        "descriptionRu": "Description (Russian)",
+        "descriptionEn": "Description (English)"
+      }
+    },
     "HeaderLinks": {
       "documentation": "Documentation",
-      "analytics": "Analytics",
-      "changelog": "Changelog",
-      "download": "Download"
+      "editor": "Editor",
+      "addons": "Addons"
     },
     "Main": {
       "HeroCard": {
-        "badge": "Plugin for Minecraft and Hytale",
         "slogan": "Every message under <b>your</b> control!",
         "description": "Configure chat, commands, TAB, and integrations without a dozen third-party plugins",
         "support": "Support",
+        "editor": "Editor",
         "documentation": "Documentation",
-        "download": "Download"
-      },
-      "Stats": {
-        "commands": "Сhat commands",
-        "integrations": "Integrations",
-        "versions": "Minecraft versions",
-        "messages": "Types of messages"
-      },
-      "Features": {
-        "title": "What <b>FlectonePulse</b> can do",
-        "description": "Scroll through and check documentation for any of these features",
-        "button": "Go to documentation",
-        "more": "Learn more",
-        "Format": {
-          "title": "Text formatting",
-          "description": "Gradients, rainbow, animations, and colors in any message. From version 1.8.8 to the latest"
-        },
-        "Command": {
-          "title": "Over 30 interesting commands",
-          "description": "Make chat more convenient to use. Players can also use built-in mini-games"
-        },
-        "Integration": {
-          "title": "Integration with other projects",
-          "description": "Allow players to communicate across different platforms. Full integrations with Discord, Twitch, and Telegram"
-        },
-        "Symbol": {
-          "title": "Emoji and symbols",
-          "description": "Players can find and paste Unicode symbols directly in chat by category"
-        },
-        "Status": {
-          "title": "MOTD and server icon",
-          "description": "Description, icon, version, and list of players for the server"
-        }
-      },
-      "Modules": {
-        "title": "Everything split into <b>modules</b>",
-        "description": "Each module is configured or disabled in the config. Here are the main ones",
-        "Chat": {
-          "title": "Chats and their types",
-          "description": "Local, global, and world chat. Each has its own format, radius, and permissions"
-        },
-        "Minigame": {
-          "title": "Chat mini-games",
-          "description": "Minesweeper, dice, rock-paper-scissors, and magic 8-ball right in messages"
-        },
-        "Moderation": {
-          "title": "Message filters",
-          "description": "Profanity, caps, flood, and repetitions will be corrected or removed automatically by the plugin"
-        },
-        "Destination": {
-          "title": "Where the message goes",
-          "description": "Chat, titles, actionbar, bossbar, or popup notification – your choice"
-        },
-        "Tab": {
-          "title": "TAB and scoreboard",
-          "description": "Header, footer, player names, sidebar, and values under the nickname"
-        },
-        "Vanilla": {
-          "title": "Vanilla events",
-          "description": "Joins, leaves, deaths, and welcomes – all system messages under control"
-        },
-        "Replacement": {
-          "title": "Message replacements",
-          "description": "Held item, skin, coordinates, links, and stats right in chat"
-        },
-        "Object": {
-          "title": "Custom textures",
-          "description": "Add images and icons to chat, MOTD, and interface via objects"
-        },
-        "Bubble": {
-          "title": "In-world messages",
-          "description": "Text bubbles above heads and a tooltip when clicking a player"
-        },
-        "Punishment": {
-          "title": "Punishments",
-          "description": "Mutes, bans, kicks, and warnings with custom reasons and history"
-        }
-      },
-      "Download": {
-        "title": "Download for <b>free</b>",
-        "description": "Choose a convenient platform — the file is the same everywhere",
-        "minecraft": "Download for <b>Minecraft</b>",
-        "hytale": "Download for <b>Hytale</b>",
-        "latestrelease": "Latest release",
-        "devbuilds": "Snapshot versions",
-        "download": "Download"
+        "addons": "Addons"
       },
       "Metrics": {
-        "title": "Analytics <b>right now</b>",
-        "description": "How many servers and players are using FlectonePulse",
-        "button": "Go to analytic",
         "serverCount": "Servers",
         "playerCount": "Players",
         "activity": "Activity"
+      },
+      "Editor": {
+        "cardTitle": "Web config editor",
+        "cardDescription": "Configure all FlectonePulse modules right in your browser and see the result live",
+        "openButton": "Open editor"
+      },
+      "Changelog": {
+        "allChanges": "All changes"
       }
     },
     "Docs": {
@@ -356,9 +360,7 @@
       "labels": {
         "servers": "Servers",
         "players": "Players",
-        "count": "Count",
-        "hideEssentials": "Show nonessentials",
-        "showEssentials": "Hide nonessentials"
+        "count": "Count"
       },
       "items": {
         "activity": "Activity",
@@ -382,12 +384,36 @@
       "title": "Changelog",
       "description": "All changes for each version of FlectonePulse",
       "version": "Version",
+      "warning": "Warning",
+      "loadMore": "Load more",
       "download": "Download",
-      "github": "Github",
       "features": "Features",
       "refactors": "Refactors",
       "bugFixes": "Bug Fixes",
       "dependencies": "Dependencies"
+    },
+    "Addons": {
+      "title": "FlectonePulse <b>Addons</b>",
+      "description": "Extend FlectonePulse with additional modules and integrations",
+      "Submit": {
+        "button": "Add addon",
+        "title": "Submit your addon",
+        "description": "To add your addon to the list, reach out to us in Discord with a link to the project, an icon, and a short description.",
+        "close": "Close",
+        "openDiscord": "Open Discord"
+      },
+      "byAuthor": "by {author}",
+      "notFound": "Nothing was found for your query",
+      "empty": "No addons available yet",
+      "error": "Failed to load addons list",
+      "retry": "Retry",
+      "Consent": {
+        "title": "Leaving Flectone",
+        "description": "The Flectone team is not responsible for the content, security, or functionality of third-party addons.",
+        "dontShowAgain": "Don't show this warning again",
+        "cancel": "Cancel",
+        "confirm": "Agree and continue"
+      }
     }
   },
   "FlectoneTools": {
@@ -430,6 +456,10 @@
       "TimeConvertor": {
         "title": "Time Converter",
         "description": "Converts Minecraft ticks to real time and vice versa"
+      },
+      "FontConverter": {
+        "title": "Font Converter",
+        "description": "Converts text into different Unicode fonts"
       }
     },
     "Form": {
@@ -480,7 +510,7 @@
     },
     "PrefixGenerator": {
       "title": "Prefix Generator",
-      "description": "Visual editor for creating colored prefixes with gradients, symbols, and separators.",
+      "description": "Pixel editor for small Minecraft images with layers, rich pixel text, sprites, and direct pixel drawing.",
       "Settings": {
         "text": "Text",
         "font": "Font",
@@ -508,6 +538,186 @@
         "bottom": "Bottom",
         "right": "Right",
         "left": "Left"
+      },
+      "Tools": {
+        "select": "Select & Move",
+        "pencil": "Pencil (square)",
+        "brush": "Brush (round)",
+        "eraser": "Eraser",
+        "fill": "Fill Bucket",
+        "eyedropper": "Eyedropper",
+        "pan": "Pan Canvas"
+      },
+      "ContextMenu": {
+        "addLayer": "Add layer",
+        "rename": "Rename",
+        "centerOnCanvas": "Center on canvas",
+        "hideLayer": "Hide layer",
+        "showLayer": "Show layer",
+        "lockLayer": "Lock layer",
+        "unlockLayer": "Unlock layer"
+      },
+      "Toolbar": {
+        "undo": "Undo",
+        "redo": "Redo",
+        "canvasSettings": "Canvas settings",
+        "templates": "Templates",
+        "project": "Project",
+        "exportJson": "Save project (.json)",
+        "importJson": "Load project (.json)",
+        "expandView": "Expand editor",
+        "collapseView": "Collapse editor",
+        "copyPng": "Copy PNG"
+      },
+      "TemplatePicker": {
+        "title": "Choose a template",
+        "description": "Click any template to load its layers into the editor."
+      },
+      "ShortcutsDialog": {
+        "toolsGroup": "Tools",
+        "editorGroup": "Canvas & layers",
+        "space": "Space",
+        "pasteImage": "Paste image"
+      },
+      "Templates": {
+        "admin": "ADMIN (orange)",
+        "vip": "VIP (emerald + star)",
+        "owner": "OWNER (crown + gold)",
+        "mod": "MOD (shield + outline)",
+        "blank": "Blank canvas"
+      },
+      "Canvas": {
+        "width": "Width",
+        "height": "Height",
+        "presets": "Presets",
+        "presetNames": {
+          "standardPrefix": "Prefix",
+          "compactPrefix": "Compact",
+          "wideBadge": "Wide badge",
+          "shortTag": "Short tag",
+          "icon16": "Icon",
+          "icon8": "Sprite"
+        },
+        "snap8px": "Snap to 8px grid",
+        "trimTransparent": "Trim transparent edges",
+        "zoomOut": "Zoom out",
+        "zoomIn": "Zoom in",
+        "fitView": "Fit to view",
+        "pixelGrid": "1px pixel grid",
+        "tileGrid": "8px tile grid",
+        "backdrop": {
+          "checker": "Transparency",
+          "dark": "Dark backdrop",
+          "light": "Light backdrop",
+          "chat": "Chat backdrop"
+        },
+        "dropImage": "Drop an image to add as a layer",
+        "hint": "Alt + Scroll or +/- to zoom · Space to pan"
+      },
+      "Preview": {
+        "actualSize": "Actual size",
+        "minecraftChat": "Minecraft chat preview",
+        "sampleMessage": "Hello everyone!"
+      },
+      "Layers": {
+        "title": "Layers",
+        "addText": "Add text layer",
+        "addRect": "Add badge / shape",
+        "addImage": "Insert image or icon",
+        "addPixel": "Add pixel drawing layer",
+        "textShort": "Text",
+        "rectShort": "Shape",
+        "imageShort": "Image",
+        "pixelShort": "Pixel",
+        "empty": "No layers yet. Add text, a shape, an image, or a pixel layer.",
+        "types": {
+          "text": "Text",
+          "rect": "Shape",
+          "image": "Image",
+          "pixel": "Pixels"
+        },
+        "toggleVisibility": "Toggle visibility",
+        "toggleLock": "Lock / unlock layer",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "duplicate": "Duplicate layer",
+        "delete": "Delete layer"
+      },
+      "Inspector": {
+        "canvasTitle": "Canvas",
+        "shortcutsTitle": "Shortcuts",
+        "undoRedo": "Undo / Redo",
+        "nudge": "Nudge 1px (Shift: 4px)",
+        "name": "Name",
+        "align": "Align",
+        "alignLeft": "Align left",
+        "alignCenterH": "Center horizontally",
+        "alignRight": "Align right",
+        "alignTop": "Align top",
+        "alignCenterV": "Center vertically",
+        "alignBottom": "Align bottom",
+        "opacity": "Opacity",
+        "fontSize": "Size",
+        "letterSpacing": "Spacing",
+        "selectedFragment": "Selected",
+        "clearSelection": "Clear selection",
+        "mixedStylesActive": "Mixed fragment styles",
+        "selectionColor": "Selection color",
+        "resetSelectionColor": "Use layer color",
+        "formatting": "Formatting",
+        "bold": "Pixel bold",
+        "italic": "Pixel italic",
+        "underline": "Underline",
+        "strikethrough": "Strikethrough",
+        "uppercase": "UPPERCASE",
+        "pixelOutline": "Pixel outline (1px)",
+        "outline4": "4-way",
+        "outline8": "8-way",
+        "fitCanvas": "Fit",
+        "cornerCut": "Corner bevel (pixel)",
+        "fill": "Fill",
+        "replaceImage": "Replace image",
+        "lockRatio": "Lock aspect ratio",
+        "nativeSize": "Native",
+        "flipH": "Flip X",
+        "flipV": "Flip Y",
+        "crispAlpha": "Crisp edges (no semi-transparency)",
+        "tint": "Color tint",
+        "tintColor": "Tint color",
+        "brushColor": "Brush color",
+        "brushSize": "Brush size",
+        "zoomShortcut": "Canvas zoom",
+        "ruLayoutHint": "Works on both English and Russian keyboard layouts",
+        "tabs": {
+          "canvas": "Canvas",
+          "shortcuts": "Keys",
+          "text": "Text",
+          "effects": "Effects",
+          "layer": "Layer",
+          "style": "Style",
+          "image": "Image",
+          "brush": "Brush"
+        },
+        "mcPalette": "Minecraft palette",
+        "pixelsCount": "Painted pixels",
+        "clearPixels": "Clear pixels"
+      },
+      "ImagePicker": {
+        "title": "Insert image or icon",
+        "description": "Choose a mini pixel icon or upload your own image (Ctrl+V also works).",
+        "pixelIcons": "Mini Icons",
+        "upload": "Upload File",
+        "dropHint": "Drop an image here or click to browse",
+        "formatsHint": "PNG, WebP, JPG, GIF, SVG — auto-fitted to canvas",
+        "chooseFile": "Choose file"
+      },
+      "Messages": {
+        "colorPicked": "Picked color",
+        "copiedPng": "PNG copied to clipboard",
+        "copyFailed": "Failed to copy PNG",
+        "projectLoaded": "Project loaded",
+        "invalidProject": "Invalid project file",
+        "pastedImage": "Image pasted from clipboard"
       },
       "reset": "Reset",
       "download": "Download PNG"
@@ -593,6 +803,11 @@
       "outputFormat": "Output format",
       "input": "Input",
       "placeholder": "Enter text with color codes...",
+      "contextMenuKey": "RMB",
+      "contextMenuHint": "on the input field for formatting and inserting tags",
+      "mobileMenuHint": "— formatting and inserting tags",
+      "back": "Back",
+      "close": "Close",
       "output": "Output",
       "outputEmpty": "Output will appear here",
       "preview": "Preview",
@@ -609,6 +824,9 @@
       "display": "Display",
       "copied": "Copied to clipboard",
       "Previews": {
+        "Common": {
+          "done": "Done"
+        },
         "Chat": {
           "label": "Chat",
           "Content": {
@@ -618,10 +836,17 @@
           }
         },
         "Sign": {
-          "label": "Sign"
+          "label": "Sign",
+          "Content": {
+            "title": "Edit Sign Message"
+          }
         },
         "Book": {
-          "label": "Book"
+          "label": "Book",
+          "Content": {
+            "page": "Page 1 of 1",
+            "sign": "Sign"
+          }
         },
         "Tab": {
           "label": "Tab",
@@ -632,7 +857,13 @@
         "Motd": {
           "label": "MOTD",
           "Content": {
-            "serverName": "Server name"
+            "header": "Play Multiplayer",
+            "serverName": "Minecraft Server"
+          },
+          "Align": {
+            "left": "Align left",
+            "center": "Align center",
+            "right": "Align right"
           }
         },
         "Nickname": {
@@ -641,9 +872,10 @@
         "Lore": {
           "label": "Lore",
           "Content": {
-            "sword": "Diamond sword",
-            "mainHand": "When in hand",
-            "damage": "Attack damage"
+            "sword": "Diamond Sword",
+            "mainHand": "When in Main Hand",
+            "damage": "Attack Damage",
+            "attackSpeed": "Attack Speed"
           }
         },
         "Kick": {
@@ -663,6 +895,99 @@
         "insertion": "Insertion",
         "keybind": "Other",
         "newline": "New line"
+      },
+      "ContextMenu": {
+        "cut": "Cut",
+        "copy": "Copy",
+        "paste": "Paste",
+        "formatting": "Formatting",
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "strikethrough": "Strikethrough",
+        "magic": "Magic",
+        "insert": "Insert",
+        "Insert": {
+          "color": "Color",
+          "shadow": "Shadow",
+          "shadowColor": "Shadow color",
+          "shadowNone": "No shadow",
+          "gradient": "Gradient",
+          "rainbow": "Rainbow",
+          "transition": "Transition",
+          "pride": "Pride",
+          "click": "Click",
+          "clickRunCommand": "Run command",
+          "clickSuggestCommand": "Suggest command",
+          "clickOpenUrl": "Open URL",
+          "clickOpenFile": "Open file",
+          "clickCopyToClipboard": "Copy to clipboard",
+          "clickChangePage": "Change page",
+          "clickCustom": "Custom",
+          "hover": "Hover",
+          "hoverShowText": "Show text",
+          "hoverShowItem": "Show item",
+          "hoverShowEntity": "Show entity",
+          "chatInsert": "Chat insertion",
+          "key": "Keybind",
+          "lang": "Translation",
+          "langOr": "Translation with fallback",
+          "selector": "Selector",
+          "score": "Score",
+          "nbt": "NBT",
+          "nbtBlock": "Block",
+          "nbtEntity": "Entity",
+          "nbtStorage": "Storage",
+          "sprite": "Sprite",
+          "head": "Player head",
+          "font": "Font",
+          "fontDefault": "Default",
+          "fontUniform": "Uniform (Unicode)",
+          "fontAlt": "Enchanting Table",
+          "fontIllagerAlt": "Illager Runes",
+          "newline": "Newline",
+          "reset": "Reset",
+          "legacyColors": "Colors",
+          "legacyHex": "Hex color",
+          "colorBlack": "Black",
+          "colorDarkBlue": "Dark blue",
+          "colorDarkGreen": "Dark green",
+          "colorDarkAqua": "Dark aqua",
+          "colorDarkRed": "Dark red",
+          "colorDarkPurple": "Dark purple",
+          "colorGold": "Gold",
+          "colorGray": "Gray",
+          "colorDarkGray": "Dark gray",
+          "colorBlue": "Blue",
+          "colorGreen": "Green",
+          "colorAqua": "Aqua",
+          "colorRed": "Red",
+          "colorLightPurple": "Light purple",
+          "colorYellow": "Yellow",
+          "colorWhite": "White"
+        }
+      },
+      "Format": {
+        "label": "Format",
+        "minimessage": "MiniMessage",
+        "legacy": "Legacy (& / §)",
+        "spriteVersion": "Sprite version"
+      },
+      "Limits": {
+        "lines": "lines",
+        "chars": "chars",
+        "truncated": "Minecraft limit"
+      },
+      "Interactive": {
+        "copiedValue": "Copied: {value}",
+        "openUrl": "Opening URL: {value}",
+        "openFile": "Opening file: {value}",
+        "runCommand": "Run command: {value}",
+        "suggestCommand": "Suggested in chat: {value}",
+        "changePage": "Go to page {value}",
+        "custom": "Custom event: {value}",
+        "inserted": "Inserted (Shift+Click): {value}",
+        "insertHint": "Hold Shift + click to insert: \"{value}\""
       }
     },
     "ServerFlagsGenerator": {
@@ -720,6 +1045,46 @@
         "night": "Night",
         "midnight": "Midnight"
       }
+    },
+    "FontConverter": {
+      "title": "Font Converter",
+      "description": "Convert text into different Unicode fonts",
+      "preserveTags": "Preserve Minecraft tags",
+      "preserveTagsTooltip": "Keeps color codes (&a, §l), MiniMessage tags ('<red>'), and placeholders (%player%) unchanged",
+      "normalText": "Normal text",
+      "convertedText": "Converted text",
+      "inputPlaceholder": "Enter text",
+      "outputEmpty": "Result",
+      "clear": "Clear",
+      "copy": "Copy",
+      "copiedShort": "Copied",
+      "copied": "Copied to clipboard",
+      "Fonts": {
+        "small": "Small Caps",
+        "inverse": "Inverse",
+        "circled": "Circled",
+        "negative_circled": "Negative Circled",
+        "squared": "Squared",
+        "negative_squared": "Negative Squared",
+        "regional_indicator": "Regional Indicator",
+        "outlined": "Outlined",
+        "fullwidth": "Fullwidth",
+        "mathematical": "Thin",
+        "mathematical_bold": "Bold",
+        "mathematical_italic": "Italic",
+        "mathematical_bold_italic": "Bold Italic",
+        "mathematical_monospace": "Monospace",
+        "mathematical_double_struck": "Double Struck",
+        "mathematical_script": "Script",
+        "mathematical_bold_script": "Bold Script",
+        "mathematical_bold_fraktur": "Fraktur",
+        "brackets": "Brackets",
+        "combining": "Combining",
+        "superscript": "Superscript",
+        "subscript": "Subscript",
+        "scribble": "Scribble",
+        "big_scribble": "Big Scribble"
+      }
     }
   },
   "FlectoneVault": {
@@ -740,6 +1105,9 @@
     "note": "Note",
     "callout": "You can also view it in the form of a <a>table</a>",
     "error": "Table is empty or data not found"
+  },
+  "Shared": {
+    "search": "Search"
   },
   "NotFound": {
     "title": "404",

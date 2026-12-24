@@ -58,7 +58,6 @@ export const TextureGenerator = () => {
   const t = useTranslations("FlectoneTools.TextureGenerator")
 
   const framesAccumulatorRef = useRef<ImageData[]>([])
-  const animatedKeysRef = useRef<Set<string>>(new Set())
   const pendingItemsRef = useRef<ImageData[]>([])
   const isStoppedRef = useRef<boolean>(false)
 
@@ -74,7 +73,6 @@ export const TextureGenerator = () => {
     setIsGenerating(false)
     setIsPaused(false)
     framesAccumulatorRef.current = []
-    animatedKeysRef.current = new Set()
     pendingItemsRef.current = []
   }
 
@@ -107,7 +105,6 @@ export const TextureGenerator = () => {
     setIsGenerating(false)
     setIsPaused(false)
     framesAccumulatorRef.current = []
-    animatedKeysRef.current = new Set()
     pendingItemsRef.current = []
 
     startPreviewTransition(async () => {
@@ -186,7 +183,7 @@ export const TextureGenerator = () => {
           setGeneratedFrames((prev) => [...prev, frame])
           setLatestKey(key)
           setTimeout(() => {
-            animatedKeysRef.current.add(key)
+            setLatestKey((prev) => (prev === key ? null : prev))
           }, 500)
         }
 
@@ -240,7 +237,6 @@ export const TextureGenerator = () => {
     setGeneratedFrames([])
     setLatestKey(null)
     framesAccumulatorRef.current = []
-    animatedKeysRef.current = new Set()
     setActionData(null)
     pendingItemsRef.current = []
     await runGeneration(previewData)
@@ -264,11 +260,11 @@ export const TextureGenerator = () => {
     inputClassName?: string
   }
 
-  const Preview = ({
+  const renderPreview = ({
     inputLabel,
     inputActiveLabel,
     inputClassName,
-  }: PreviewProps) => {
+  }: PreviewProps = {}) => {
     return (
       <div
         className="grid justify-center gap-y-0.5"
@@ -284,10 +280,7 @@ export const TextureGenerator = () => {
         {displayArray &&
           displayArray.map((image, index) => {
             const key = `${image.x}-${image.y}`
-            const isNew =
-              generatedFrames.length > 0 &&
-              key === latestKey &&
-              !animatedKeysRef.current.has(key)
+            const isNew = generatedFrames.length > 0 && key === latestKey
             return (
               <img
                 key={key}
@@ -327,11 +320,11 @@ export const TextureGenerator = () => {
                 isProcessingPreview ? (
                   <LoaderCircle className="size-[0.8em] animate-spin text-fd-primary" />
                 ) : (
-                  <Preview
-                    inputLabel={t("input")}
-                    inputClassName="w-52"
-                    inputActiveLabel={t("drag")}
-                  />
+                  renderPreview({
+                    inputLabel: t("input"),
+                    inputClassName: "w-52",
+                    inputActiveLabel: t("drag"),
+                  })
                 )
               }
             />
@@ -342,7 +335,7 @@ export const TextureGenerator = () => {
                 {isProcessingPreview ? (
                   <LoaderCircle className="size-[0.8em] animate-spin text-fd-primary" />
                 ) : (
-                  <Preview inputClassName="py-1.5" />
+                  renderPreview({ inputClassName: "py-1.5" })
                 )}
                 <div className="flex h-3.5 items-center gap-1">
                   <p className="text-[#ABD5E3]! [text-shadow:1.2px_1.2px_0px_#212F38]">
@@ -382,7 +375,7 @@ export const TextureGenerator = () => {
                 {isProcessingPreview ? (
                   <LoaderCircle className="size-[0.8em] animate-spin text-fd-primary" />
                 ) : (
-                  <Preview inputClassName="py-1.5" />
+                  renderPreview({ inputClassName: "py-1.5" })
                 )}
               </div>
             </div>

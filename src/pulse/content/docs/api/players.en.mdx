@@ -120,8 +120,7 @@ FPlayer byUuid = fPlayerService.getFPlayer(bukkitPlayer.getUniqueId());
 | `getPlatformFPlayers()` | Players the platform can see |
 | `getFPlayersWithConsole()` | Players online together with the console |
 | `findAllFPlayers()` | Every player from the database |
-| `getFPlayersByIp(String ip, int limit, int offset)` | Players from one address page by page |
-| `getTotalFPlayersCountByIp(String ip)` | The number of players from one address |
+| `getFPlayersByIp(String ip)` | Players from one address |
 
 ### Cache and saving
 
@@ -206,7 +205,6 @@ Available `SettingText` values
 | Method | What it does |
 |--------|--------------|
 | `isVanished(FEntity)` | Checks whether an entity is hidden |
-| `isVanished(FEntity, boolean checkVanishIntegration)` | The same, but with third party vanish plugins in mind |
 | `canSeeVanished(FEntity target, FEntity viewer)` | Checks whether a viewer sees a hidden entity |
 
 ```java

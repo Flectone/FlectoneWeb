@@ -120,8 +120,7 @@ FPlayer byUuid = fPlayerService.getFPlayer(bukkitPlayer.getUniqueId());
 | `getPlatformFPlayers()` | Игроков, которых видит платформа |
 | `getFPlayersWithConsole()` | Игроков онлайн вместе с консолью |
 | `findAllFPlayers()` | Всех игроков из базы данных |
-| `getFPlayersByIp(String ip, int limit, int offset)` | Игроков с одного адреса постранично |
-| `getTotalFPlayersCountByIp(String ip)` | Количество игроков с одного адреса |
+| `getFPlayersByIp(String ip)` | Игроков с одного адреса |
 
 ### Кэш и сохранение
 
@@ -206,7 +205,6 @@ String locale = socialService.getSetting(fPlayer, SettingText.LOCALE);
 | Метод | Что делает |
 |-------|------------|
 | `isVanished(FEntity)` | Проверяет, скрыта ли сущность |
-| `isVanished(FEntity, boolean checkVanishIntegration)` | То же самое, но с учётом сторонних vanish плагинов |
 | `canSeeVanished(FEntity target, FEntity viewer)` | Проверяет, видит ли наблюдатель скрытую сущность |
 
 ```java

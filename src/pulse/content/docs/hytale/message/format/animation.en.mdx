@@ -10,7 +10,7 @@ It can be used in any messages that change over time (for example, in header/foo
 ![animation](/pulse/hytale/message_format_animation.webp)
 
 <Callout type="info" title="Information">
-    How to make your own animation? For example a running dot in the TAB
+    How to make your own animation? For example a running dot in the sidebar
 
     <Steps>
         <Step>
@@ -33,7 +33,7 @@ It can be used in any messages that change over time (for example, in header/foo
             ```
         </Step>
         <Step>
-            Insert `<animation:loading>` into a message that updates over time, for example into `message.tab.header`
+            Insert `<animation:loading>` into a message that updates over time, for example into `message.sidebar`
         </Step>
         <Step>
             Reload FlectonePulse with `/flectonepulse reload`
@@ -72,6 +72,10 @@ You can generate an animation using our service [Text Animation](https://flecton
 ### `values`
 
 A list of all animations with settings, where the key is the animation name
+
+#### `raw`
+
+Whether the text will be displayed exactly as written, i.e., formatting will **not** be applied
 
 #### `interval`
 

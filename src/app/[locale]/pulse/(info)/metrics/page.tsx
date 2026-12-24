@@ -3,14 +3,12 @@ import HeroCard from "@/components/shared/hero-card"
 import PageTemplate from "@/components/shared/page-template"
 import { createMetadata } from "@/lib/create-metadata"
 import Callout from "@/components/shared/callout"
-import {
-  BarChartComponent,
-  GeoMapChartComponent,
-  PieChartComponent,
-  TreemapChartComponent,
-  TwoAreaChartComponent,
-  TwoPieChartComponent,
-} from "./_components/charts"
+import { BarChartComponent } from "./_components/bar-chart"
+import { GeoMapChartComponent } from "./_components/geo-map-chart"
+import { PieChartComponent } from "./_components/pie-chart"
+import { TreemapChartComponent } from "./_components/treemap-chart"
+import { TwoAreaChartComponent } from "./_components/two-area-chart"
+import { TwoPieChartComponent } from "./_components/two-pie-chart"
 import { getTranslations } from "next-intl/server"
 
 export const generateMetadata = createMetadata({
@@ -30,7 +28,7 @@ export default async function MetricsPage() {
         {t.rich("Callout.text", {
           a: (chunks) => (
             <Link
-              className="hover:text-fd-muted-primary text-fd-primary transition"
+              className="border-b-2 border-primary text-foreground transition hover:opacity-80"
               href="/pulse/docs/config/metrics"
             >
               {chunks}
@@ -109,21 +107,18 @@ export default async function MetricsPage() {
       />
       <BarChartComponent
         layout="horizontal"
-        minVisible={0}
         barPath="field?name=proxyMode"
         title={t("items.proxyMode")}
         barLabel={t("labels.count")}
       />
       <BarChartComponent
         layout="horizontal"
-        minVisible={0}
         barPath="field?name=onlineMode"
         title={t("items.onlineMode")}
         barLabel={t("labels.count")}
       />
       <BarChartComponent
         layout="horizontal"
-        minVisible={0}
         barPath="field?name=databaseMode"
         title={t("items.databaseMode")}
         barLabel={t("labels.count")}

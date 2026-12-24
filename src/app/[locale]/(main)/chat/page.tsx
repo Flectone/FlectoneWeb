@@ -51,6 +51,7 @@ export default function ChatPage() {
             alt="flectonechat"
             src={t("imagePath")}
             className="rounded-md border-[0.5px]"
+            loading="eager"
           />
         </Container>
       </div>

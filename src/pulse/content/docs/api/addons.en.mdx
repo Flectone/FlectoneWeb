@@ -1,0 +1,443 @@
+---
+title: Addons
+description: How to write a cross-platform FlectonePulse addon, load it and embed your settings into YAML files
+tag: "api"
+icon: Puzzle
+---
+If your extension only needs the FlectonePulse API and does not rely on native Bukkit, Fabric, NeoForge, Sponge or Hytale classes, you can package it as an addon. One jar file dropped into `FlectonePulse/addons` runs the same way on every platform
+
+If you are writing a regular plugin or mod that needs platform classes, you can still use the addon system inside it. That gives you a ready lifecycle that handles `/flectonepulse reload` and embedded YAML configs
+
+<Callout type="idea" title="Starter templates">
+
+Ready-to-use example projects live in the [FlectonePulseAddon](https://github.com/Flectone/FlectonePulseAddon) repository. The [standalone](https://github.com/Flectone/FlectonePulseAddon/tree/standalone) branch contains a cross-platform addon with `.yml` resources, and the [plugin](https://github.com/Flectone/FlectonePulseAddon/tree/plugin) branch shows how to register an addon from a Bukkit/Paper plugin
+
+</Callout>
+
+<br></br>
+
+# How an addon is structured
+
+Any addon is a plain class that implements `AddonInitializer` and carries the `@Addon` annotation. FlectonePulse uses `AddonInitializer` to start, reload and stop your code, and reads the name, version, dependencies and required libraries from `@Addon`
+
+```java
+package com.example.myaddon;
+
+import net.flectone.pulse.AddonInitializer;
+import net.flectone.pulse.FlectonePulse;
+import net.flectone.pulse.annotation.Addon;
+import net.flectone.pulse.logging.FLogger;
+
+@Addon(
+        id = "my_addon",
+        name = "MyAddon",
+        version = "1.0.0",
+        authors = {"TheFaser"}
+)
+public class MyAddon implements AddonInitializer {
+
+    @Override
+    public void onEnable(FlectonePulse flectonePulse) {
+        flectonePulse.get(FLogger.class).info("MyAddon enabled");
+    }
+
+    @Override
+    public void onDisable() {
+        // cancel your tasks and release resources here
+    }
+
+}
+```
+
+Once built, drop the jar file into `FlectonePulse/addons` and start the server. FlectonePulse finds the `@Addon` class and enables it automatically
+
+<br></br>
+
+# Building the project
+
+For `@Addon` to be processed during compilation, add `net.flectone.pulse:api` in Gradle as both `compileOnly` and `annotationProcessor`. In Maven no extra setup is needed, a regular `provided` dependency is enough
+
+<Tabs items={['groovy', 'kotlin', 'xml']}>
+  <Tab value="groovy">
+    ```groovy
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        compileOnly 'net.flectone.pulse:api:1.16.0'
+        annotationProcessor 'net.flectone.pulse:api:1.16.0'
+    }
+    ```
+  </Tab>
+  <Tab value="kotlin">
+    ```kotlin
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        compileOnly("net.flectone.pulse:api:1.16.0")
+        annotationProcessor("net.flectone.pulse:api:1.16.0")
+    }
+    ```
+  </Tab>
+  <Tab value="xml">
+    ```xml
+    <dependency>
+        <groupId>net.flectone.pulse</groupId>
+        <artifactId>api</artifactId>
+        <version>1.16.0</version>
+        <scope>provided</scope>
+    </dependency>
+    ```
+  </Tab>
+</Tabs>
+
+<br></br>
+
+# `@Addon` parameters
+
+<span>Package `net.flectone.pulse.annotation`</span>
+
+Only `id` is required, everything else can be omitted if the defaults fit you
+
+| Parameter | Default | What it sets |
+|-----------|---------|--------------|
+| `id` | required | Unique lowercase identifier matching `[a-z0-9][a-z0-9_-]*` |
+| `name` | value of `id` | Display name shown in logs |
+| `version` | `"1.0.0"` | Version string shown in logs |
+| `authors` | `{}` | List of authors |
+| `dependencies` | `{}` | Ids of other addons that must load and enable before this one |
+| `libraries` | `{}` | External Maven libraries in `groupId:artifactId:version` format downloaded automatically before the addon loads |
+
+If your addon needs a third party library from Maven Central, you do not have to shade it into your jar. List its coordinates in `libraries` and FlectonePulse downloads and loads it before calling `onLoad`
+
+<Callout type="warn" title="Warning">
+
+An addon dropped into `FlectonePulse/addons` must have a public no-arg constructor, otherwise FlectonePulse cannot instantiate it on its own
+
+</Callout>
+
+<br></br>
+
+# Lifecycle
+
+<span>Package `net.flectone.pulse`</span>
+
+An addon runs through three stages defined in `AddonInitializer`. This split ensures your configs are read together with FlectonePulse's core files and reloaded cleanly on `/flectonepulse reload`
+
+| Method | When it runs | What to do inside |
+|--------|--------------|-------------------|
+| `onLoad(FlectonePulse)` | Once on startup, before YAML files are read | Register your configs and localizations via `AddonConfigRegistry` |
+| `onEnable(FlectonePulse)` | After configs and core modules are ready, and after every `/flectonepulse reload` | Register listeners, commands and start tasks |
+| `onDisable()` | Before every reload and on server shutdown | Cancel your tasks and release resources |
+
+The full sequence looks like this
+
+<Steps>
+    <Step>
+        FlectonePulse finds jar files in `FlectonePulse/addons` and sorts them by `dependencies`
+    </Step>
+    <Step>
+        Libraries listed in `libraries` are downloaded, then `onLoad` runs once
+    </Step>
+    <Step>
+        Core configs and localizations are read and merged together with addon sections
+    </Step>
+    <Step>
+        Core FlectonePulse modules start up, then `onEnable` runs for every addon
+    </Step>
+    <Step>
+        On `/flectonepulse reload`, `onDisable` runs, configs are read again and `onEnable` runs with the updated values
+    </Step>
+</Steps>
+
+<Callout type="idea" title="Note">
+
+Inside an addon's `onEnable` you can use regular `listenerRegistry.register(...)` instead of `registerPermanent(...)`, because `onEnable` runs again automatically after every reload
+
+</Callout>
+
+<br></br>
+
+# Addon configs and localizations
+
+<span>Packages `net.flectone.pulse.platform.registry`, `net.flectone.pulse.config`, `net.flectone.pulse.constant`</span>
+
+To avoid creating separate settings files for every addon, the API provides `AddonConfigRegistry`. It embeds your addon's section right into FlectonePulse's core YAML files under `addons.<key>`. Because of that, your settings reload automatically on `/flectonepulse reload` and work in the web editor out of the box
+
+Define your settings structure as a `record`, register it in `onLoad` and keep the returned `AddonConfig` or `AddonLocalization` handle. On every reload the value inside the handle updates automatically
+
+```java
+public record Settings(boolean enable, Destination destination) {
+}
+
+public record Messages(String format) {
+}
+```
+
+```java
+private AddonConfig<Settings> config;
+private AddonLocalization<Messages> localization;
+
+@Override
+public void onLoad(FlectonePulse flectonePulse) {
+    AddonConfigRegistry configRegistry = flectonePulse.get(AddonConfigRegistry.class);
+
+    config = configRegistry.register(
+            AddonFileTarget.MESSAGE,
+            "welcome_addon",
+            Settings.class,
+            new Settings(true, Destination.EMPTY_CHAT),
+            "WelcomeAddon settings"
+    );
+
+    localization = configRegistry.registerLocalization(
+            "welcome_addon",
+            Messages.class,
+            Map.of(
+                    "en_us", new Messages("<fcolor:1>Welcome back, <fcolor:2><nickname>"),
+                    "ru_ru", new Messages("<fcolor:1>С возвращением, <fcolor:2><nickname>")
+            )
+    );
+}
+```
+
+After the server starts, your section appears in `message.yml`
+
+```yaml
+addons:
+  # WelcomeAddon settings
+  welcome_addon:
+    enable: true
+    destination:
+      type: "CHAT"
+```
+
+And translations are added to `localizations/en_us.yml` and `localizations/ru_ru.yml`
+
+```yaml
+addons:
+  welcome_addon:
+    format: "<fcolor:1>Welcome back, <fcolor:2><nickname>"
+```
+
+### Ready `.yml` files from resources
+
+When you have many settings, writing them through Java constructors gets messy. Instead, place ready `.yml` files into `src/main/resources` and pass their paths to `registerResource` and `registerLocalizationResources`
+
+```yaml
+# src/main/resources/config/message.yml
+enable: true
+destination:
+  type: "CHAT"
+```
+
+```yaml
+# src/main/resources/localizations/en_us.yml
+format: "<fcolor:1>Welcome back, <fcolor:2><nickname>"
+```
+
+```java
+@Override
+public void onLoad(FlectonePulse flectonePulse) {
+    AddonConfigRegistry configRegistry = flectonePulse.get(AddonConfigRegistry.class);
+
+    config = configRegistry.registerResource(
+            AddonFileTarget.MESSAGE,
+            "welcome_addon",
+            Settings.class,
+            "config/message.yml",
+            "WelcomeAddon settings"
+    );
+
+    localization = configRegistry.registerLocalizationResources(
+            "welcome_addon",
+            Messages.class,
+            Map.of(
+                    "en_us", "localizations/en_us.yml",
+                    "ru_ru", "localizations/ru_ru.yml"
+            )
+    );
+}
+```
+
+FlectonePulse reads these files straight from the jar and embeds their defaults into the core configs the exact same way as Java objects
+
+### Target files
+
+Choose the target file through the `AddonFileTarget` enum
+
+| Value | File |
+|-------|------|
+| `CONFIG` | `config.yml` |
+| `COMMAND` | `command.yml` |
+| `INTEGRATION` | `integration.yml` |
+| `MESSAGE` | `message.yml` |
+| `PERMISSION` | `permission.yml` |
+
+Localizations are always saved in `localizations/*.yml` under `addons.<key>`
+
+### `AddonConfigRegistry` methods
+
+Default values can come either from a Java object or from a YAML resource inside your jar
+
+| Method | What it does |
+|--------|--------------|
+| `register(target, key, type, defaultValue)` | Registers a config section with a default Java object |
+| `register(target, key, type, defaultValue, description)` | The same, plus a YAML comment above the section |
+| `registerResource(target, key, type, resourcePath[, description])` | Loads default values from a YAML file inside jar resources |
+| `registerLocalization(key, type, defaultLocalization)` | Registers a localization section with one default for every locale |
+| `registerLocalization(key, type, defaultsByLocale[, description])` | Registers a localization with per-locale defaults |
+| `registerLocalizationResources(key, type, resourcePathsByLocale[, description])` | Loads per-locale defaults from YAML files inside jar resources |
+| `unregister(target, key)` | Unregisters a config section without deleting user values on disk |
+| `unregisterLocalization(key)` | Unregisters a localization section without deleting user values on disk |
+
+### Working with `AddonConfig<T>` and `AddonLocalization<T>`
+
+| Interface | Method | What it does |
+|-----------|--------|--------------|
+| `AddonConfig<T>` | `get()` | Gives the current loaded config value |
+| `AddonConfig<T>` | `save(T value)` | Replaces the value and writes the target file to disk |
+| `AddonConfig<T>` | `target()`, `key()`, `type()` | Section metadata |
+| `AddonConfig<T>` | `unregister()` | Detaches the handle without touching the file on disk |
+| `AddonLocalization<T>` | `get()` | Gives the localization for the server default language |
+| `AddonLocalization<T>` | `get(String locale)` | Gives the localization for a locale, falling back to the server default |
+| `AddonLocalization<T>` | `get(FPlayer)` | Gives the localization for a player's language setting |
+| `AddonLocalization<T>` | `all()` | Gives all loaded localizations keyed by locale name |
+| `AddonLocalization<T>` | `key()`, `type()`, `unregister()` | Metadata and detaching the handle |
+
+<Callout type="info" title="Information">
+
+If a user writes an invalid value type or deletes a field in YAML, FlectonePulse restores the default value automatically. Custom locales inside `localizations` are preserved too and receive default values automatically
+
+</Callout>
+
+<br></br>
+
+# Complete addon example
+
+A small `WelcomeAddon` that stores its settings in `message.yml`, translations in `localizations/*.yml` and greets players on join
+
+```java
+package com.example.welcomeaddon;
+
+import net.flectone.pulse.AddonInitializer;
+import net.flectone.pulse.FlectonePulse;
+import net.flectone.pulse.annotation.Addon;
+import net.flectone.pulse.annotation.Pulse;
+import net.flectone.pulse.config.AddonConfig;
+import net.flectone.pulse.config.AddonLocalization;
+import net.flectone.pulse.constant.AddonFileTarget;
+import net.flectone.pulse.constant.ModuleName;
+import net.flectone.pulse.dispatcher.MessageDispatcher;
+import net.flectone.pulse.listener.PulseListener;
+import net.flectone.pulse.model.entity.FPlayer;
+import net.flectone.pulse.model.event.EventMetadata;
+import net.flectone.pulse.model.event.message.context.MessageContext;
+import net.flectone.pulse.model.event.player.PlayerJoinEvent;
+import net.flectone.pulse.model.value.Destination;
+import net.flectone.pulse.model.value.Range;
+import net.flectone.pulse.platform.registry.AddonConfigRegistry;
+import net.flectone.pulse.platform.registry.ListenerRegistry;
+
+import java.util.Map;
+
+@Addon(
+        id = "welcome_addon",
+        name = "WelcomeAddon",
+        version = "1.0.0",
+        authors = {"TheFaser"}
+)
+public class WelcomeAddon implements AddonInitializer, PulseListener {
+
+    public record Settings(boolean enable, Destination destination) {
+    }
+
+    public record Messages(String format) {
+    }
+
+    private AddonConfig<Settings> config;
+    private AddonLocalization<Messages> localization;
+    private MessageDispatcher dispatcher;
+
+    @Override
+    public void onLoad(FlectonePulse flectonePulse) {
+        AddonConfigRegistry configRegistry = flectonePulse.get(AddonConfigRegistry.class);
+
+        config = configRegistry.register(
+                AddonFileTarget.MESSAGE,
+                "welcome_addon",
+                Settings.class,
+                new Settings(true, Destination.EMPTY_CHAT),
+                "WelcomeAddon settings"
+        );
+
+        localization = configRegistry.registerLocalization(
+                "welcome_addon",
+                Messages.class,
+                Map.of(
+                        "en_us", new Messages("<fcolor:1>Welcome back, <fcolor:2><nickname>"),
+                        "ru_ru", new Messages("<fcolor:1>С возвращением, <fcolor:2><nickname>")
+                )
+        );
+    }
+
+    @Override
+    public void onEnable(FlectonePulse flectonePulse) {
+        if (!config.get().enable()) return;
+
+        dispatcher = flectonePulse.get(MessageDispatcher.class);
+        flectonePulse.get(ListenerRegistry.class).register(this);
+    }
+
+    @Pulse
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        FPlayer player = event.player();
+        if (player.isUnknown() || player.isConsole()) return;
+
+        dispatcher.dispatch(EventMetadata.builder()
+                .filter(player)
+                .range(Range.Type.PLAYER)
+                .destination(config.get().destination())
+                .messageContext(receiver -> MessageContext.builder()
+                        .module(ModuleName.ADDON)
+                        .sender(player)
+                        .receiver(receiver)
+                        .message(localization.get(receiver).format())
+                        .build()
+                )
+                .build()
+        );
+    }
+
+}
+```
+
+<br></br>
+
+# Addon inside a plugin or mod
+
+<span>Package `net.flectone.pulse.platform.registry`</span>
+
+If your project is a regular Bukkit plugin or Fabric mod that needs native platform classes or constructor arguments, you do not need to put it in `FlectonePulse/addons`. Instead, create an instance of your `AddonInitializer` and pass it to `AddonRegistry.register()`. The class must still carry `@Addon`, and any `libraries` listed there are downloaded automatically too
+
+```java
+import net.flectone.pulse.FlectonePulse;
+import net.flectone.pulse.FlectonePulseAPI;
+import net.flectone.pulse.platform.registry.AddonRegistry;
+
+FlectonePulse flectonePulse = FlectonePulseAPI.getInstance();
+if (flectonePulse != null && flectonePulse.isReady()) {
+    AddonRegistry addonRegistry = flectonePulse.get(AddonRegistry.class);
+    addonRegistry.register(myAddon);
+}
+```
+
+| Method | What it does |
+|--------|--------------|
+| `register(AddonInitializer)` | Registers an external addon, downloads its libraries, calls `onLoad` and immediately calls `onEnable` if the core is already running |
+| `unregister(AddonInitializer)` | Disables and unregisters a single addon |
+| `getAddons()` | Gives all loaded addons in load order |
+| `getAddon(String id)` | Finds a loaded addon by its `id` |

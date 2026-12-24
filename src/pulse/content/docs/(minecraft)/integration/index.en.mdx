@@ -29,6 +29,10 @@ Link to the API for displaying the player's entire skin. The final link will loo
     `avatar_api_url` is used in the [greeting](/pulse/docs/message/greeting/) module, and `body_api_url` in the `<skin>` tag of the [replacement](/pulse/docs/message/format/replacement/) module
 </Callout>
 
+### `clear_message_filter`
+
+A list of strings removed from `<final_clear_message>` before sending messages to integrations such as Discord, Telegram or Twitch. Useful when messages have custom prefixes or symbols that should not appear in messengers
+
 <br></br>
 
 # <include>../../../../parts/words.en.mdx#permission</include>

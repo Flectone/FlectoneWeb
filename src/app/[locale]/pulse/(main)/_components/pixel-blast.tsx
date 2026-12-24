@@ -389,7 +389,7 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
     scene: THREE.Scene
     camera: THREE.OrthographicCamera
     material: THREE.ShaderMaterial
-    clock: THREE.Clock
+    timer: THREE.Timer
     clickIx: number
     uniforms: {
       uResolution: { value: THREE.Vector2 }
@@ -519,7 +519,7 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
       const quadGeom = new THREE.PlaneGeometry(2, 2)
       const quad = new THREE.Mesh(quadGeom, material)
       scene.add(quad)
-      const clock = new THREE.Clock()
+      const timer = new THREE.Timer()
       const setSize = () => {
         try {
           const w = container.clientWidth || 1
@@ -636,15 +636,16 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
       }
       renderer.domElement.addEventListener("webglcontextlost", onContextLost)
 
-      const animate = () => {
+      const animate = (timestamp: number) => {
         if (autoPauseOffscreen && !visibilityRef.current.visible) {
           raf = requestAnimationFrame(animate)
           return
         }
 
         try {
+          timer.update(timestamp)
           uniforms.uTime.value =
-            timeOffset + clock.getElapsedTime() * speedRef.current
+            timeOffset + timer.getElapsed() * speedRef.current
           if (liquidEffect) {
             const liqEffect = liquidEffect as Effect & {
               uniforms: Map<string, THREE.Uniform>
@@ -682,7 +683,7 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
         scene,
         camera,
         material,
-        clock,
+        timer,
         clickIx: 0,
         uniforms,
         resizeObserver: ro,

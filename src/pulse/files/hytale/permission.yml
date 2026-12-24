@@ -502,10 +502,10 @@ command:
     name: "flectonepulse.module.command.sprite"
     type: "TRUE"
     cooldown_bypass:
-      name: "flectonepulse.module.command.spy.cooldown.bypass"
+      name: "flectonepulse.module.command.sprite.cooldown.bypass"
       type: "OP"
     sound:
-      name: "flectonepulse.module.command.spy.sound"
+      name: "flectonepulse.module.command.sprite.sound"
       type: "TRUE"
 #endregion sprite
 #region spy
@@ -841,14 +841,14 @@ message:
   name: "flectonepulse.module.message"
   type: "TRUE"
 #endregion message
-#region afk
+#region messageafk
   afk:
     name: "flectonepulse.module.message.afk"
     type: "TRUE"
     sound:
       name: "flectonepulse.module.message.afk.sound"
       type: "TRUE"
-#endregion afk
+#endregion messageafk
 #region anvil
   anvil:
     name: "flectonepulse.module.message.anvil"
@@ -860,7 +860,7 @@ message:
     type: "TRUE"
     types:
       announcement:
-        name: "flectonepulse.module.message.auto.sound"
+        name: "flectonepulse.module.message.auto.announcement"
         type: "TRUE"
 #endregion auto
 #region book
@@ -1353,11 +1353,11 @@ message:
       name: "flectonepulse.module.message.status.icon"
       type: "TRUE"
 #endregion icon
-#region motd
+#region messagemotd
     motd:
       name: "flectonepulse.module.message.status.motd"
       type: "TRUE"
-#endregion motd
+#endregion messagemotd
 #region players
     players:
       name: "flectonepulse.module.message.status.players"

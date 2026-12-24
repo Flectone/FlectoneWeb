@@ -10,7 +10,7 @@
 #
 #region version
 server: "00000000-0000-0000-0000-000000000000"
-version: "1.15.2"
+version: "1.16.0"
 #endregion version
 #region language
 language:
@@ -46,9 +46,6 @@ executor:
     time_unit: "SECONDS"
   shutdown_timeout:
     duration: 5
-    time_unit: "SECONDS"
-  stall_timeout:
-    duration: 30
     time_unit: "SECONDS"
 #endregion executor
 #region proxy
@@ -243,6 +240,11 @@ cache:
       time_unit: "HOURS"
       size: 1000
 #endregion cache
+#region zerominimessage
+zerominimessage:
+  enable: true
+  jit: true
+#endregion zerominimessage
 #region metrics
 metrics:
   enable: true

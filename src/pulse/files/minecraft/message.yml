@@ -81,7 +81,7 @@ bubble:
   enable: true
   destination:
     type: "HEAD_TEXT"
-    visible_to_self: true
+    visible_to_self: false
     hide_when_sneaking: false
     filter_ignores: false
     movable: true
@@ -97,7 +97,7 @@ bubble:
       background: "#00000040"
       animation_time: 5
       offset_x: 0.0
-      offset_y: 0.3
+      offset_y: 0.2
       offset_z: 0.0
       scale: 1.0
       scale_with_player: true
@@ -240,7 +240,6 @@ format:
     destination:
       type: "TOAST"
       icon: "minecraft:bell"
-      subtext: ""
       style: "TASK"
     sound:
       enable: true
@@ -461,7 +460,7 @@ nameplate:
   refresh: 100
   destination:
     type: "HEAD_TEXT"
-    visible_to_self: true
+    visible_to_self: false
     hide_when_sneaking: false
     filter_ignores: false
     movable: false

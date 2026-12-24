@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono, Inter } from "next/font/google"
+import { Geist_Mono, Inter } from "next/font/google"
 import { NextIntlClientProvider } from "next-intl"
 import "../globals.css"
 import "lucide-static/font/lucide.css"
@@ -42,6 +42,7 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <ThemeProvider>
             <RootProvider
+              theme={{ enabled: false }}
               search={{
                 SearchDialog: SearchComponent,
               }}

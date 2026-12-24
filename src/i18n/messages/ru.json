@@ -36,13 +36,6 @@
       "applicationName": "Flectone",
       "keywords": "флектон, Флектон, плагин, плагин майнкрафт, плагин на чат, плагин на чат майнкрафт, чат, майнкрафт, флектонпульс flectonepulse",
       "image": "/assets/flectone_logo.png",
-      "Download": {
-        "title": "Скачать | FlectonePulse",
-        "description": "Скачайте FlectonePulse прямо сейчас и начните настраивать свой сервер!",
-        "applicationName": "FlectonePulse",
-        "keywords": "скачать флектонпульс, скачать flectonepulse, скачать плагин на чат, скачать плагин на чат майнкрафт, скачать чат, скачать майнкрафт, скачать флектон, скачать Флектон",
-        "image": "/assets/flectone_logo.png"
-      },
       "Metrics": {
         "title": "Аналитика | FlectonePulse",
         "description": "На этой странице собраны основные графики по работе серверов",
@@ -54,6 +47,22 @@
         "description": "Все изменения для каждой версии FlectonePulse",
         "applicationName": "Flectone",
         "image": "/assets/flectone_logo.png"
+      },
+      "Addons": {
+        "title": "Аддоны | FlectonePulse",
+        "description": "Дополнения и расширения для плагина FlectonePulse",
+        "applicationName": "FlectonePulse",
+        "keywords": "аддоны flectonepulse, дополнения flectonepulse, flectonepulse addons, плагин флектонпульс",
+        "image": "/assets/flectone_logo.png"
+      },
+      "Editor": {
+        "title": "Веб-редактор | FlectonePulse",
+        "description": "Визуальный веб-редактор конфигураций FlectonePulse с живым предпросмотром всех модулей и команд для Minecraft и Hytale",
+        "applicationName": "FlectonePulse",
+        "image": "/assets/flectone_logo.png"
+      },
+      "Admin": {
+        "title": "Панель администратора | FlectonePulse"
       }
     },
     "Tools": {
@@ -116,6 +125,12 @@
         "description": "Описание",
         "applicationName": "TimeConvertor",
         "image": "/assets/flectone_logo.png"
+      },
+      "FontConverter": {
+        "title": "Конвертер шрифтов | FlectoneTools",
+        "description": "Конвертация текста в разные шрифты Unicode — маленький шрифт, в кружках, в квадратах, жирный, курсив, надстрочный, подстрочный, перевёрнутый и другие",
+        "applicationName": "FontConverter",
+        "image": "/assets/flectone_logo.png"
       }
     },
     "Vault": {
@@ -160,20 +175,13 @@
       "vault": "FlectoneVault"
     },
     "HeroCard": {
-      "badge": "с 2019 года ● открытый код",
       "title": "Flectone",
-      "description": "Плагины, онлайн-инструменты и туториалы для Minecraft. Бесплатно, без подписок и с открытым кодом"
+      "description": "Бесплатные проекты и инструменты для Minecraft и Hytale"
     },
-    "more": "Подробнее",
     "archive": "Архив",
     "FlectonePulse": {
       "title": "Pulse",
-      "description": "Проект для настройки сообщений сервера",
-      "Badges": {
-        "versions": "1.8.8+",
-        "commands": "50+ команды",
-        "integrations": "30+ интеграций"
-      }
+      "description": "Проект для настройки сообщений сервера"
     },
     "Members": {
       "title": "Команда <b>Flectone</b>",
@@ -232,113 +240,109 @@
     "imagePath": "/assets/flectonechat/flectonechat_preview_ru.webp"
   },
   "FlectonePulse": {
+    "Admin": {
+      "sessionExpired": "Сессия истекла, войди снова",
+      "unknownError": "Неизвестная ошибка",
+      "tokens": "Токены",
+      "addons": "Аддоны",
+      "chooseLanguage": "Выбрать язык",
+      "signOut": "Выйти",
+      "menu": "Меню",
+      "refresh": "Обновить",
+      "createToken": "Создать токен",
+      "addAddon": "Добавить аддон",
+      "searchPlaceholder": "Поиск...",
+      "filterAll": "Все",
+      "filterValid": "Валидные",
+      "filterInvalid": "Невалидные",
+      "loading": "Загрузка...",
+      "edit": "Редактировать",
+      "cancel": "Отмена",
+      "save": "Сохранить",
+      "create": "Создать",
+      "done": "Готово",
+      "Login": {
+        "tooManyAttempts": "Слишком много попыток. Повтори через {seconds} секунд",
+        "invalidPasswordOrCode": "Неверный пароль или код",
+        "invalidPassword": "Неверный пароль",
+        "loginFailed": "Ошибка входа",
+        "notConfigured": "Админ-панель не настроена на сервере.",
+        "password": "Пароль",
+        "togglePassword": "Показать пароль",
+        "verificationCode": "Код подтверждения",
+        "signIn": "Войти"
+      },
+      "Tokens": {
+        "never": "Бессрочно",
+        "updated": "Токен обновлён",
+        "columnToken": "Токен",
+        "columnServers": "Серверы",
+        "columnStatus": "Статус",
+        "columnExpires": "Срок",
+        "empty": "Токенов нет",
+        "statusValid": "Валиден",
+        "statusExpired": "Истёк",
+        "statusInvalid": "Невалиден",
+        "disable": "Отключить",
+        "enable": "Включить",
+        "newTitle": "Новый токен",
+        "editTitle": "Редактировать токен",
+        "label": "Метка",
+        "serverLimit": "Лимит серверов",
+        "expiration": "Срок действия",
+        "days7": "7 дней",
+        "days30": "30 дней",
+        "days90": "90 дней",
+        "customDate": "Дата"
+      },
+      "Addons": {
+        "updated": "Аддон обновлён",
+        "added": "Аддон добавлен",
+        "columnAddon": "Аддон",
+        "columnAuthor": "Автор",
+        "columnDescription": "Описание",
+        "columnStatus": "Статус",
+        "empty": "Аддонов нет",
+        "published": "Опубликован",
+        "hidden": "Скрыт",
+        "hide": "Скрыть",
+        "publish": "Показать",
+        "editTitle": "Редактировать аддон",
+        "newTitle": "Новый аддон",
+        "name": "Название",
+        "author": "Автор",
+        "avatarUrl": "Ссылка на иконку",
+        "projectUrl": "Ссылка на проект",
+        "descriptionRu": "Описание (Русский)",
+        "descriptionEn": "Описание (English)"
+      }
+    },
     "HeaderLinks": {
       "documentation": "Документация",
-      "analytics": "Аналитика",
-      "changelog": "Изменения",
-      "download": "Скачать"
+      "editor": "Редактор",
+      "addons": "Аддоны"
     },
     "Main": {
       "HeroCard": {
-        "badge": "Плагин для Minecraft и Hytale",
         "slogan": "Каждое сообщение под <b>вашим</b> контролем!",
         "description": "Настраивай чат, команды, ТАБ и интеграции без десятка сторонних плагинов",
         "support": "Поддержка",
+        "editor": "Редактор",
         "documentation": "Документация",
-        "download": "Скачать"
-      },
-      "Stats": {
-        "commands": "Команд в чате",
-        "integrations": "Интеграций",
-        "versions": "Версии Minecraft",
-        "messages": "Видов сообщений"
-      },
-      "Features": {
-        "title": "Что умеет <b>FlectonePulse</b>",
-        "button": "Перейти к документации",
-        "description": "Пролистай и загляни в документацию по любой из этих возможностей",
-        "more": "Подробнее",
-        "Format": {
-          "title": "Форматирование текста",
-          "description": "Градиенты, радуга, анимации и цвета в любом сообщении. От версии 1.8.8 до самой последней"
-        },
-        "Command": {
-          "title": "Более 30 интересных комманд",
-          "description": "Сделай чат более удобным в использовании. Игроки также смогут использовать встроенные мини-игры"
-        },
-        "Integration": {
-          "title": "Интеграция с другими проектами",
-          "description": "Позволь игрокам общаться на разных платформах. Полноценные интеграции с Discord, Twitch и Telegram"
-        },
-        "Symbol": {
-          "title": "Эмодзи и символы",
-          "description": "Игроки находят и вставляют Unicode-символы прямо в чате, по категориям"
-        },
-        "Status": {
-          "title": "MOTD и иконка сервера",
-          "description": "Описание, иконка, версия и список игроков для сервера"
-        }
-      },
-      "Modules": {
-        "title": "Всё разбито на <b>модули</b>",
-        "description": "Каждый конфиг настраивается или отключается в конфиге. Вот основные из них",
-        "Chat": {
-          "title": "Чаты и их типы",
-          "description": "Локальный, глобальный и чат по мирам. У каждого свой формат, радиус и права"
-        },
-        "Minigame": {
-          "title": "Мини-игры в чате",
-          "description": "Сапёр, кости, камень-ножницы-бумага и шар предсказаний прямо в сообщениях"
-        },
-        "Moderation": {
-          "title": "Фильтры сообщений",
-          "description": "Мат, капс, флуд и повторы плагин поправит или удалит сам"
-        },
-        "Destination": {
-          "title": "Куда придёт сообщение",
-          "description": "Чат, титры, экшнбар, боссбар или всплывающее уведомление – на твой выбор"
-        },
-        "Tab": {
-          "title": "ТАБ и скорборд",
-          "description": "Заголовок, футер, имена игроков, сайдбар и значения под ником"
-        },
-        "Vanilla": {
-          "title": "Ванильные события",
-          "description": "Вход, выход, смерти и приветствия – все системные сообщения под контролем"
-        },
-        "Replacement": {
-          "title": "Замены в сообщениях",
-          "description": "Предмет из руки, скин, координаты, ссылки и статистика прямо в чате"
-        },
-        "Object": {
-          "title": "Свои текстуры",
-          "description": "Добавляй картинки и иконки в чат, MOTD и интерфейс через объекты"
-        },
-        "Bubble": {
-          "title": "Сообщения в мире",
-          "description": "Текст над головой и подсказка при клике по игроку"
-        },
-        "Punishment": {
-          "title": "Наказания",
-          "description": "Муты, баны, кики и предупреждения со своими причинами и историей"
-        }
-      },
-      "Download": {
-        "title": "Скачай <b>бесплатно</b>",
-        "description": "Выбирай удобную площадку — файл везде один и тот же",
-        "minecraft": "Скачать для <b>Minecraft</b>",
-        "hytale": "Скачать для <b>Hytale</b>",
-        "latestrelease": "Последний релиз",
-        "devbuilds": "Снапшот версии",
-        "download": "Скачать"
+        "addons": "Аддоны"
       },
       "Metrics": {
-        "title": "Аналитика в <b>реальном времени</b>",
-        "description": "Сколько серверов и игроков используют FlectonePulse",
-        "button": "Перейти к аналитике",
         "serverCount": "Серверы",
         "playerCount": "Игроки",
         "activity": "Активность"
+      },
+      "Editor": {
+        "cardTitle": "Веб-редактор конфигов",
+        "cardDescription": "Настраивай все модули FlectonePulse прямо в браузере и сразу смотри результат на экране",
+        "openButton": "Открыть редактор"
+      },
+      "Changelog": {
+        "allChanges": "Все изменения"
       }
     },
     "Docs": {
@@ -356,9 +360,7 @@
       "labels": {
         "servers": "Серверы",
         "players": "Игроки",
-        "count": "Количество",
-        "hideEssentials": "Показать несущественные",
-        "showEssentials": "Скрыть несущественные"
+        "count": "Количество"
       },
       "items": {
         "activity": "Активность",
@@ -382,12 +384,36 @@
       "title": "Список изменений",
       "description": "Все изменения для каждой версии FlectonePulse",
       "version": "Версия",
+      "warning": "Предупреждение",
+      "loadMore": "Загрузить ещё",
       "download": "Скачать",
-      "github": "Гитхаб",
       "features": "Новые возможности",
       "refactors": "Улучшения",
       "bugFixes": "Исправления ошибок",
       "dependencies": "Зависимости"
+    },
+    "Addons": {
+      "title": "Аддоны <b>FlectonePulse</b>",
+      "description": "Расширь возможности FlectonePulse с помощью дополнительных модулей и интеграций",
+      "Submit": {
+        "button": "Добавить аддон",
+        "title": "Добавить свой аддон",
+        "description": "Чтобы добавить аддон в список, напиши нам в Discord и приложи ссылку на проект, иконку и короткое описание.",
+        "close": "Закрыть",
+        "openDiscord": "Перейти в Discord"
+      },
+      "byAuthor": "от {author}",
+      "notFound": "Ничего не найдено по вашему запросу",
+      "empty": "Список аддонов пока пуст",
+      "error": "Не удалось загрузить список аддонов",
+      "retry": "Повторить",
+      "Consent": {
+        "title": "Переход на внешний ресурс",
+        "description": "Команда Flectone не несёт ответственности за содержимое, безопасность и работу сторонних аддонов.",
+        "dontShowAgain": "Больше не показывать это предупреждение",
+        "cancel": "Отмена",
+        "confirm": "Согласен, перейти"
+      }
     }
   },
   "FlectoneTools": {
@@ -430,6 +456,10 @@
       "TimeConvertor": {
         "title": "Конвертер времени",
         "description": "Конвертация тиков Minecraft в реальное время и обратно"
+      },
+      "FontConverter": {
+        "title": "Конвертер шрифтов",
+        "description": "Конвертация текста в разные шрифты Unicode"
       }
     },
     "Form": {
@@ -480,7 +510,7 @@
     },
     "PrefixGenerator": {
       "title": "Генератор префиксов",
-      "description": "Визуальный редактор для создания цветных префиксов с градиентами, символами и разделителями.",
+      "description": "Пиксельный редактор маленьких изображений со слоями, текстом, спрайтами и рисованием для Minecraft.",
       "Settings": {
         "text": "Текст",
         "font": "Шрифт",
@@ -508,6 +538,186 @@
         "bottom": "Низ",
         "right": "Право",
         "left": "Лево"
+      },
+      "Tools": {
+        "select": "Выбор и перемещение",
+        "pencil": "Карандаш (квадратный)",
+        "brush": "Кисть (круглая)",
+        "eraser": "Ластик",
+        "fill": "Заливка",
+        "eyedropper": "Пипетка",
+        "pan": "Перемещение холста"
+      },
+      "ContextMenu": {
+        "addLayer": "Добавить слой",
+        "rename": "Переименовать",
+        "centerOnCanvas": "По центру холста",
+        "hideLayer": "Скрыть слой",
+        "showLayer": "Показать слой",
+        "lockLayer": "Заблокировать",
+        "unlockLayer": "Разблокировать"
+      },
+      "Toolbar": {
+        "undo": "Отменить",
+        "redo": "Повторить",
+        "canvasSettings": "Настройка холста",
+        "templates": "Шаблоны",
+        "project": "Проект",
+        "exportJson": "Сохранить проект (.json)",
+        "importJson": "Загрузить проект (.json)",
+        "expandView": "Развернуть редактор",
+        "collapseView": "Свернуть редактор",
+        "copyPng": "Копировать PNG"
+      },
+      "TemplatePicker": {
+        "title": "Выбор шаблона",
+        "description": "Нажмите на шаблон, чтобы загрузить его в редактор с готовыми слоями."
+      },
+      "ShortcutsDialog": {
+        "toolsGroup": "Инструменты",
+        "editorGroup": "Холст и слои",
+        "space": "Пробел",
+        "pasteImage": "Вставить картинку"
+      },
+      "Templates": {
+        "admin": "ADMIN (оранжевый)",
+        "vip": "VIP (изумрудный + звезда)",
+        "owner": "OWNER (корона + золото)",
+        "mod": "MOD (щит + обводка)",
+        "blank": "Пустой холст"
+      },
+      "Canvas": {
+        "width": "Ширина",
+        "height": "Высота",
+        "presets": "Размеры",
+        "presetNames": {
+          "standardPrefix": "Префикс",
+          "compactPrefix": "Компактный",
+          "wideBadge": "Широкий",
+          "shortTag": "Тег",
+          "icon16": "Иконка",
+          "icon8": "Спрайт"
+        },
+        "snap8px": "Выровнять по сетке 8px",
+        "trimTransparent": "Обрезать пустые края",
+        "zoomOut": "Уменьшить",
+        "zoomIn": "Увеличить",
+        "fitView": "Вписать в окно",
+        "pixelGrid": "Пиксельная сетка 1px",
+        "tileGrid": "Тайловая сетка 8px",
+        "backdrop": {
+          "checker": "Прозрачность",
+          "dark": "Тёмный фон",
+          "light": "Светлый фон",
+          "chat": "Фон чата"
+        },
+        "dropImage": "Отпустите картинку, чтобы добавить слой",
+        "hint": "Alt + колёсико или +/- — зум · Пробел — двигать холст"
+      },
+      "Preview": {
+        "actualSize": "Реальный размер",
+        "minecraftChat": "Предпросмотр в чате Minecraft",
+        "sampleMessage": "Всем привет!"
+      },
+      "Layers": {
+        "title": "Слои",
+        "addText": "Добавить текст",
+        "addRect": "Добавить фон / плашку",
+        "addImage": "Вставить картинку или иконку",
+        "addPixel": "Добавить пиксельный слой",
+        "textShort": "Текст",
+        "rectShort": "Плашка",
+        "imageShort": "Фото",
+        "pixelShort": "Пиксель",
+        "empty": "Нет слоёв. Добавьте текст, плашку, картинку или пиксельный слой.",
+        "types": {
+          "text": "Текст",
+          "rect": "Плашка",
+          "image": "Картинка",
+          "pixel": "Пиксели"
+        },
+        "toggleVisibility": "Скрыть / показать слой",
+        "toggleLock": "Заблокировать / разблокировать",
+        "moveUp": "Выше",
+        "moveDown": "Ниже",
+        "duplicate": "Дублировать слой",
+        "delete": "Удалить слой"
+      },
+      "Inspector": {
+        "canvasTitle": "Холст",
+        "shortcutsTitle": "Горячие клавиши",
+        "undoRedo": "Отмена / Повтор",
+        "nudge": "Сдвиг на 1px (Shift — 4px)",
+        "name": "Название",
+        "align": "Выравнивание",
+        "alignLeft": "По левому краю",
+        "alignCenterH": "По центру горизонтально",
+        "alignRight": "По правому краю",
+        "alignTop": "По верхнему краю",
+        "alignCenterV": "По центру вертикально",
+        "alignBottom": "По нижнему краю",
+        "opacity": "Непрозрачность",
+        "fontSize": "Размер",
+        "letterSpacing": "Интервал",
+        "selectedFragment": "Выделено",
+        "clearSelection": "Снять выделение",
+        "mixedStylesActive": "Разные стили фрагментов",
+        "selectionColor": "Цвет выделения",
+        "resetSelectionColor": "Вернуть цвет слоя",
+        "formatting": "Форматирование",
+        "bold": "Жирный (пиксельный)",
+        "italic": "Курсив (пиксельный)",
+        "underline": "Подчёркнутый",
+        "strikethrough": "Зачёркнутый",
+        "uppercase": "ЗАГЛАВНЫЕ",
+        "pixelOutline": "Пиксельная обводка (1px)",
+        "outline4": "4 стороны",
+        "outline8": "8 сторон",
+        "fitCanvas": "Растянуть",
+        "cornerCut": "Срез углов (пиксельный)",
+        "fill": "Заливка",
+        "replaceImage": "Заменить картинку",
+        "lockRatio": "Сохранять пропорции",
+        "nativeSize": "Исходный",
+        "flipH": "Отразить X",
+        "flipV": "Отразить Y",
+        "crispAlpha": "Чёткие края (без полупрозрачности)",
+        "tint": "Тонирование цветом",
+        "tintColor": "Цвет тона",
+        "brushColor": "Цвет кисти",
+        "brushSize": "Размер кисти",
+        "zoomShortcut": "Масштаб холста",
+        "ruLayoutHint": "Работают на английской и русской раскладке",
+        "tabs": {
+          "canvas": "Холст",
+          "shortcuts": "Клавиши",
+          "text": "Текст",
+          "effects": "Эффекты",
+          "layer": "Слой",
+          "style": "Стиль",
+          "image": "Картинка",
+          "brush": "Кисть"
+        },
+        "mcPalette": "Палитра Minecraft",
+        "pixelsCount": "Нарисовано пикселей",
+        "clearPixels": "Очистить пиксели"
+      },
+      "ImagePicker": {
+        "title": "Вставить картинку или иконку",
+        "description": "Выберите мини-иконку или загрузите своё изображение (также работает Ctrl+V).",
+        "pixelIcons": "Мини-иконки",
+        "upload": "Свой файл",
+        "dropHint": "Перетащите картинку сюда или нажмите",
+        "formatsHint": "PNG, WebP, JPG, GIF, SVG — автоматически подгонится под холст",
+        "chooseFile": "Выбрать файл"
+      },
+      "Messages": {
+        "colorPicked": "Выбран цвет",
+        "copiedPng": "PNG скопирован в буфер обмена",
+        "copyFailed": "Не удалось скопировать PNG",
+        "projectLoaded": "Проект загружен",
+        "invalidProject": "Неверный формат файла проекта",
+        "pastedImage": "Картинка вставлена из буфера обмена"
       },
       "reset": "Сбросить",
       "download": "Скачать PNG"
@@ -593,6 +803,11 @@
       "outputFormat": "Формат вывода",
       "input": "Ввод",
       "placeholder": "Введите текст с цветовыми кодами...",
+      "contextMenuKey": "ПКМ",
+      "contextMenuHint": "по полю ввода для форматирования и вставки тегов",
+      "mobileMenuHint": "— форматирование и вставка тегов",
+      "back": "Назад",
+      "close": "Закрыть",
       "output": "Вывод",
       "outputEmpty": "Вывод появится здесь",
       "preview": "Предпросмотр",
@@ -609,6 +824,9 @@
       "display": "Отображение",
       "copied": "Скопировано в буфер обмена",
       "Previews": {
+        "Common": {
+          "done": "Готово"
+        },
         "Chat": {
           "label": "Чат",
           "Content": {
@@ -618,10 +836,17 @@
           }
         },
         "Sign": {
-          "label": "Табличка"
+          "label": "Табличка",
+          "Content": {
+            "title": "Редактирование таблички"
+          }
         },
         "Book": {
-          "label": "Книга"
+          "label": "Книга",
+          "Content": {
+            "page": "Страница 1 из 1",
+            "sign": "Подписать"
+          }
         },
         "Tab": {
           "label": "Таб",
@@ -632,7 +857,13 @@
         "Motd": {
           "label": "MOTD",
           "Content": {
-            "serverName": "Название сервера"
+            "header": "Сетевая игра",
+            "serverName": "Сервер Minecraft"
+          },
+          "Align": {
+            "left": "По левому краю",
+            "center": "По центру",
+            "right": "По правому краю"
           }
         },
         "Nickname": {
@@ -642,8 +873,9 @@
           "label": "Лор",
           "Content": {
             "sword": "Алмазный меч",
-            "mainHand": "Когда в руке",
-            "damage": "Урона от атаки"
+            "mainHand": "Когда в ведущей руке",
+            "damage": "Урон при атаке",
+            "attackSpeed": "Скорость атаки"
           }
         },
         "Kick": {
@@ -663,6 +895,99 @@
         "insertion": "Вставка",
         "keybind": "Прочее",
         "newline": "Перенос строки"
+      },
+      "ContextMenu": {
+        "cut": "Вырезать",
+        "copy": "Копировать",
+        "paste": "Вставить",
+        "formatting": "Форматирование",
+        "bold": "Жирный",
+        "italic": "Курсив",
+        "underline": "Подчеркивание",
+        "strikethrough": "Зачеркивание",
+        "magic": "Магия",
+        "insert": "Вставка",
+        "Insert": {
+          "color": "Цвет",
+          "shadow": "Тень",
+          "shadowColor": "Цвет тени",
+          "shadowNone": "Без тени",
+          "gradient": "Градиент",
+          "rainbow": "Радуга",
+          "transition": "Переход",
+          "pride": "Прайд",
+          "click": "Клик",
+          "clickRunCommand": "Выполнить команду",
+          "clickSuggestCommand": "Подставить команду",
+          "clickOpenUrl": "Открыть ссылку",
+          "clickOpenFile": "Открыть файл",
+          "clickCopyToClipboard": "Копировать в буфер",
+          "clickChangePage": "Сменить страницу",
+          "clickCustom": "Пользовательское",
+          "hover": "Наведение",
+          "hoverShowText": "Показать текст",
+          "hoverShowItem": "Показать предмет",
+          "hoverShowEntity": "Показать сущность",
+          "chatInsert": "Вставка в чат",
+          "key": "Клавиша",
+          "lang": "Перевод",
+          "langOr": "Перевод с заменой",
+          "selector": "Селектор",
+          "score": "Счёт",
+          "nbt": "NBT",
+          "nbtBlock": "Блок",
+          "nbtEntity": "Сущность",
+          "nbtStorage": "Хранилище",
+          "sprite": "Спрайт",
+          "head": "Голова игрока",
+          "font": "Шрифт",
+          "fontDefault": "По умолчанию",
+          "fontUniform": "Uniform (Unicode)",
+          "fontAlt": "Стол зачарований",
+          "fontIllagerAlt": "Руны разбойников",
+          "newline": "Перенос строки",
+          "reset": "Сброс",
+          "legacyColors": "Цвета",
+          "legacyHex": "Hex-цвет",
+          "colorBlack": "Чёрный",
+          "colorDarkBlue": "Тёмно-синий",
+          "colorDarkGreen": "Тёмно-зелёный",
+          "colorDarkAqua": "Тёмно-бирюзовый",
+          "colorDarkRed": "Тёмно-красный",
+          "colorDarkPurple": "Тёмно-фиолетовый",
+          "colorGold": "Золотой",
+          "colorGray": "Серый",
+          "colorDarkGray": "Тёмно-серый",
+          "colorBlue": "Синий",
+          "colorGreen": "Зелёный",
+          "colorAqua": "Бирюзовый",
+          "colorRed": "Красный",
+          "colorLightPurple": "Светло-фиолетовый",
+          "colorYellow": "Жёлтый",
+          "colorWhite": "Белый"
+        }
+      },
+      "Format": {
+        "label": "Формат",
+        "minimessage": "MiniMessage",
+        "legacy": "Legacy (& / §)",
+        "spriteVersion": "Версия спрайтов"
+      },
+      "Limits": {
+        "lines": "стр.",
+        "chars": "симв.",
+        "truncated": "лимит Minecraft"
+      },
+      "Interactive": {
+        "copiedValue": "Скопировано: {value}",
+        "openUrl": "Открытие ссылки: {value}",
+        "openFile": "Открытие файла: {value}",
+        "runCommand": "Команда: {value}",
+        "suggestCommand": "Подставлено в чат: {value}",
+        "changePage": "Переход на страницу {value}",
+        "custom": "Пользовательское событие: {value}",
+        "inserted": "Вставлено (Shift+Клик): {value}",
+        "insertHint": "Зажмите Shift + клик для вставки: «{value}»"
       }
     },
     "ServerFlagsGenerator": {
@@ -720,6 +1045,46 @@
         "night": "Ночь",
         "midnight": "Полночь"
       }
+    },
+    "FontConverter": {
+      "title": "Конвертер шрифтов",
+      "description": "Конвертация текста в разные шрифты Unicode",
+      "preserveTags": "Сохранять теги Minecraft",
+      "preserveTagsTooltip": "Не конвертирует цветовые коды (&a, §l), теги MiniMessage ('<red>') и плейсхолдеры (%player%)",
+      "normalText": "Обычный текст",
+      "convertedText": "Конвертированный текст",
+      "inputPlaceholder": "Введите текст",
+      "outputEmpty": "Результат",
+      "clear": "Очистить",
+      "copy": "Копировать",
+      "copiedShort": "Скопировано",
+      "copied": "Скопировано в буфер обмена",
+      "Fonts": {
+        "small": "Маленький шрифт",
+        "inverse": "Перевёрнутый",
+        "circled": "В кружках",
+        "negative_circled": "Тёмные кружки",
+        "squared": "В квадратах",
+        "negative_squared": "Тёмные квадраты",
+        "regional_indicator": "Индикаторы",
+        "outlined": "Контурный",
+        "fullwidth": "Полноширинный",
+        "mathematical": "Тонкий",
+        "mathematical_bold": "Жирный",
+        "mathematical_italic": "Курсив",
+        "mathematical_bold_italic": "Жирный курсив",
+        "mathematical_monospace": "Моноширинный",
+        "mathematical_double_struck": "Двойной контур",
+        "mathematical_script": "Рукописный",
+        "mathematical_bold_script": "Жирный рукописный",
+        "mathematical_bold_fraktur": "Готический",
+        "brackets": "В скобках",
+        "combining": "Комбинированный",
+        "superscript": "Надстрочный",
+        "subscript": "Подстрочный",
+        "scribble": "Каракули",
+        "big_scribble": "Восточный"
+      }
     }
   },
   "FlectoneVault": {
@@ -740,6 +1105,9 @@
     "note": "Примечание",
     "callout": "Так же можно посмотреть в виде <a>таблицы</a>",
     "error": "Таблица пуста или данные не найдены"
+  },
+  "Shared": {
+    "search": "Поиск"
   },
   "NotFound": {
     "title": "404",

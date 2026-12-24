@@ -4,6 +4,7 @@ import {
   ColorTextPreview,
   CoordinatePreview,
   FlagsPreview,
+  FontConverterPreview,
   InventoryPreview,
   PrefixPreview,
   TexturePreview,
@@ -89,6 +90,13 @@ const TOOLS: ToolConfig[] = [
     color: "var(--color-cyan-500)",
     preview: <TimePreview />,
   },
+  {
+    key: "FontConverter",
+    path: "/tools/font-converter",
+    icon: "a-large-small",
+    color: "var(--color-rose-500)",
+    preview: <FontConverterPreview />,
+  },
 ]
 
 export const generateMetadata = createMetadata({
@@ -102,7 +110,7 @@ export default function ToolsPage() {
   return (
     <PageTemplate>
       <HeroCard namespace="FlectoneTools.Main" background={t("background")} />
-      <div className="grid w-full grid-cols-3 gap-6 max-xl:grid-cols-2 max-md:grid-cols-1">
+      <div className="grid w-full grid-cols-2 gap-6 max-md:grid-cols-1">
         {TOOLS.map((tool) => (
           <ToolCard
             key={tool.key}

@@ -1,5 +1,4 @@
 "use client"
-import { Badge } from "@/components/ui/badge"
 import GradientWaves from "./gradient-waves"
 import WebGLBoundary from "@/components/shared/webgl-boundary"
 import { useCurrentTheme } from "@/hooks/use-current-theme"
@@ -50,7 +49,6 @@ export default function HeroCard() {
           />
         </WebGLBoundary>
       </div>
-      <Badge className="z-2">{t("badge")}</Badge>
       <h1 className="z-2 text-7xl font-extrabold">{t("title")}</h1>
       <p className="z-2 w-1/3 text-center text-foreground max-md:w-full">
         {t("description")}

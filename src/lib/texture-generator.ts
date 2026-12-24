@@ -30,7 +30,7 @@ function resolveTextureUrl(url: string): string | null {
   }
 }
 
-export async function getSkinHead(url: string) {
+export async function getSkinHead(url: string, hat = true) {
   const textureUrl = resolveTextureUrl(url)
   if (!textureUrl) return null
 
@@ -53,9 +53,34 @@ export async function getSkinHead(url: string) {
     }
 
     const imageBuffer = Buffer.from(arrayBuffer)
+    const metadata = await sharp(imageBuffer, SHARP_INPUT).metadata()
 
-    const headImage = await sharp(imageBuffer, SHARP_INPUT)
-      .extract({ left: 8, top: 8, width: 8, height: 8 })
+    let baseHead = sharp(imageBuffer, SHARP_INPUT).extract({
+      left: 8,
+      top: 8,
+      width: 8,
+      height: 8,
+    })
+
+    if (
+      hat &&
+      metadata.width !== undefined &&
+      metadata.height !== undefined &&
+      metadata.width >= 48 &&
+      metadata.height >= 16
+    ) {
+      const hatLayer = await sharp(imageBuffer, SHARP_INPUT)
+        .extract({ left: 40, top: 8, width: 8, height: 8 })
+        .ensureAlpha()
+        .png()
+        .toBuffer()
+
+      baseHead = sharp(await baseHead.ensureAlpha().png().toBuffer()).composite(
+        [{ input: hatLayer, left: 0, top: 0 }]
+      )
+    }
+
+    const headImage = await baseHead
       .resize(64, 64, { kernel: sharp.kernel.nearest, fit: "fill" })
       .png()
       .toBuffer()

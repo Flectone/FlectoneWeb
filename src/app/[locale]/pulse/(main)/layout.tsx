@@ -1,6 +1,7 @@
 import Footer from "@/components/shared/footer"
 import { Header } from "@/components/shared/header"
 import LayoutTemplate from "@/components/shared/layout-template"
+import { Toaster } from "@/components/ui/toast"
 import { getTranslations } from "next-intl/server"
 
 export default async function Layout({
@@ -13,13 +14,13 @@ export default async function Layout({
         title={["FlectonePulse", "/"]}
         links={[
           { label: t("documentation"), href: "/pulse/docs" },
-          { label: t("analytics"), href: "/pulse/metrics" },
-          { label: t("changelog"), href: "/pulse/changelog" },
-          { label: t("download"), href: "/pulse#download" },
+          { label: t("editor"), href: "/pulse/editor" },
+          { label: t("addons"), href: "/pulse/addons" },
         ]}
       />
       {children}
       <Footer />
+      <Toaster />
     </LayoutTemplate>
   )
 }
