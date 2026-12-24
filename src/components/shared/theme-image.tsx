@@ -9,6 +9,7 @@ interface ThemeImageProps {
   height?: number
   alt?: string
   className?: string
+  loading?: "eager" | "lazy"
 }
 
 export default function ThemeImage({
@@ -17,6 +18,7 @@ export default function ThemeImage({
   height,
   alt,
   className,
+  loading,
 }: ThemeImageProps) {
   const currentTheme = useCurrentTheme()
   const imageSrc = `${src.split(".")[0]}_${currentTheme}.webp`
@@ -29,6 +31,7 @@ export default function ThemeImage({
         height={height ?? 100}
         alt={alt ?? "alt"}
         className={className}
+        loading={loading}
       />
     </div>
   )

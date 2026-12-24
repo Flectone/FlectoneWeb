@@ -47,22 +47,34 @@ export function TreemapChartComponent({
   const theme = useCurrentTheme()
 
   useEffect(() => {
+    const controller = new AbortController()
+
     const fetchData = async () => {
       try {
-        const res = await fetch(METRICS_API_BASE_URL + treemapPath)
+        const res = await fetch(METRICS_API_BASE_URL + treemapPath, {
+          signal: controller.signal,
+        })
         if (!res.ok) throw new Error("Network response was not ok")
 
         const json = await res.json()
-        setChartData(json.values ?? [])
+        if (!controller.signal.aborted) {
+          setChartData(json.values ?? [])
+        }
       } catch (error) {
-        console.error("Fetch error:", error)
+        if (controller.signal.aborted) return
         toast.add({ type: "error", description: String(error) })
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
       }
     }
 
     fetchData()
+
+    return () => {
+      controller.abort()
+    }
   }, [treemapPath])
 
   const treemapOption = useMemo((): EChartsOption => {

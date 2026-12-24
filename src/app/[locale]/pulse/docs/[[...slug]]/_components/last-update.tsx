@@ -14,6 +14,7 @@ export default function LastUpdate({ date }: LastUpdateProps): JSX.Element {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   }).format(date)
 
   return (

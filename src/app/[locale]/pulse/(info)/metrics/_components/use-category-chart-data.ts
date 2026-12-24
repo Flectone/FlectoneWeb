@@ -38,12 +38,14 @@ export function useCategoryChartData({
   const isDark = theme === "dark"
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
 
     const fetchData = async () => {
       setLoading(true)
       try {
-        const res = await fetch(METRICS_API_BASE_URL + path)
+        const res = await fetch(METRICS_API_BASE_URL + path, {
+          signal: controller.signal,
+        })
         if (!res.ok) throw new Error("Network response was not ok")
 
         const json = await res.json()
@@ -53,18 +55,18 @@ export function useCategoryChartData({
           locale,
           convert
         )
-        if (!cancelled) setRawProcessedData(processed)
+        if (!controller.signal.aborted) setRawProcessedData(processed)
       } catch (error) {
-        console.error("Fetch error:", error)
+        if (controller.signal.aborted) return
         toast.add({ type: "error", description: String(error) })
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     fetchData()
     return () => {
-      cancelled = true
+      controller.abort()
     }
   }, [path, sort, convert, locale])
 

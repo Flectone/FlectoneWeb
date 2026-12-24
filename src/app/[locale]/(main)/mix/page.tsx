@@ -50,6 +50,7 @@ export default function MixPage() {
             alt="flectonemix"
             src="/assets/flectonemix/flectonemix_preview.webp"
             className="w-full rounded-md border"
+            loading="eager"
           />
         </Container>
       </div>

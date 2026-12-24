@@ -40,14 +40,14 @@ export function AnimationPreview() {
 
 export function PrefixPreview() {
   return (
-    <span className="flex items-center gap-2 font-[Minecraft] text-2xl">
+    <div className="flex items-center gap-2 font-[Minecraft] text-2xl">
       <div className="flex h-[1em] items-center bg-orange-300 px-1">
         <span className="text-md bg-[linear-gradient(90deg,var(--color-red-800),var(--color-error))] bg-clip-text text-transparent">
           ADMIN
         </span>
       </div>
       <span className="text-fd-foreground">TheFaser</span>
-    </span>
+    </div>
   )
 }
 

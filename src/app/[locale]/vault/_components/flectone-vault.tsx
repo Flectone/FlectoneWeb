@@ -2,9 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react"
 import { VaultCard, VaultCardLoading } from "./vault-card"
-import { useLocale } from "next-intl"
-import { useTranslations } from "next-intl"
-import { Input } from "@/components/ui/input"
+import { useLocale, useTranslations } from "next-intl"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Button } from "@/components/ui/button"
 import { ArrowDownUp } from "lucide-react"
@@ -12,7 +10,6 @@ import Pagination from "@/components/shared/pagination"
 import SearchInput from "@/components/shared/search-input"
 import { toast } from "@/components/ui/toast"
 import Callout from "@/components/shared/callout"
-import Link from "next/link"
 
 export interface VaultItem {
   image: string
@@ -69,30 +66,40 @@ export default function FlectoneVault() {
   const t = useTranslations("FlectoneVault")
 
   useEffect(() => {
+    const controller = new AbortController()
+
     async function fetchData() {
       try {
         setLoading(true)
         setError(null)
 
-        const res = await fetch("/api/sheets")
+        const res = await fetch("/api/sheets", { signal: controller.signal })
         if (!res.ok) throw new Error("Data error")
 
         const data = await res.json()
-        setResult(Array.isArray(data) ? data : [])
+        if (!controller.signal.aborted) {
+          setResult(Array.isArray(data) ? data : [])
+        }
       } catch (err: unknown) {
-        console.error("Fetch data error:", err)
+        if (controller.signal.aborted) return
         setError(err instanceof Error ? err.message : "Error")
         toast.add({
           type: "error",
           description: t("error"),
         })
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
       }
     }
 
     fetchData()
-  }, [])
+
+    return () => {
+      controller.abort()
+    }
+  }, [t])
 
   const filteredChunkedItems = useMemo(() => {
     const filtered = result.filter((item) => {

@@ -263,6 +263,7 @@ function formatDate(dateStr: string, localeValue: string) {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   })
 }
 

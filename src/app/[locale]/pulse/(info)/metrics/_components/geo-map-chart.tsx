@@ -43,19 +43,23 @@ export function GeoMapChartComponent({
   const theme = useCurrentTheme()
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
 
     const fetchGeoAndData = async () => {
       setLoading(true)
       try {
         const mapRes = await fetch(
-          "https://fastly.jsdelivr.net/npm/echarts@4.9.0/map/json/world.json"
+          "https://fastly.jsdelivr.net/npm/echarts@4.9.0/map/json/world.json",
+          { signal: controller.signal }
         )
         const worldJson = await mapRes.json()
+        if (controller.signal.aborted) return
         echarts.registerMap("world", worldJson)
-        if (!cancelled) setMapLoaded(true)
+        setMapLoaded(true)
 
-        const res = await fetch(METRICS_API_BASE_URL + geoPath)
+        const res = await fetch(METRICS_API_BASE_URL + geoPath, {
+          signal: controller.signal,
+        })
         if (!res.ok) throw new Error("Network response was not ok")
 
         const json = await res.json()
@@ -70,18 +74,18 @@ export function GeoMapChartComponent({
           convert
         )
 
-        if (!cancelled) setChartData(processed)
+        if (!controller.signal.aborted) setChartData(processed)
       } catch (error) {
-        console.error("Geo fetch error:", error)
+        if (controller.signal.aborted) return
         toast.add({ type: "error", description: String(error) })
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     fetchGeoAndData()
     return () => {
-      cancelled = true
+      controller.abort()
     }
   }, [geoPath, sort, convert, locale])
 

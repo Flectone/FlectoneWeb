@@ -84,7 +84,6 @@ export function TwoAreaChartComponent({
         }
       } catch (error) {
         if (!controller.signal.aborted) {
-          console.error("Fetch error:", error)
           toast.add({ type: "error", description: String(error) })
         }
       } finally {
