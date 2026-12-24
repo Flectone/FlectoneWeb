@@ -1,13 +1,16 @@
 "use client"
 
 import { type MouseEvent, useEffect, useState } from "react"
+import { Plus } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import Pagination from "@/components/shared/pagination"
 import SearchInput from "@/components/shared/search-input"
+import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 import { AddonCard, AddonCardLoading } from "./addon-card"
 import AddonConsentDialog from "./addon-consent-dialog"
+import AddonSubmitDialog from "./addon-submit-dialog"
 import {
   ADDONS_API_URL,
   CONSENT_STORAGE_KEY,
@@ -27,6 +30,7 @@ export default function PulseAddons() {
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [reloadKey, setReloadKey] = useState(0)
   const [pendingLink, setPendingLink] = useState("")
+  const [submitOpen, setSubmitOpen] = useState(false)
 
   const locale = useLocale()
   const t = useTranslations("FlectonePulse.Addons")
@@ -160,7 +164,17 @@ export default function PulseAddons() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:items-stretch">
-          <SearchInput value={search} onChange={handleSearchChange} />
+          <div className="flex flex-1 items-center gap-2 max-sm:flex-col max-sm:items-stretch">
+            <SearchInput value={search} onChange={handleSearchChange} />
+            <Button
+              variant="secondary"
+              className="shrink-0"
+              onClick={() => setSubmitOpen(true)}
+            >
+              <Plus />
+              {t("Submit.button")}
+            </Button>
+          </div>
 
           {pageCount > 1 && (
             <div className="flex justify-end">
@@ -222,6 +236,8 @@ export default function PulseAddons() {
         pendingLink={pendingLink}
         onClose={() => setPendingLink("")}
       />
+
+      <AddonSubmitDialog open={submitOpen} onOpenChange={setSubmitOpen} />
     </div>
   )
 }

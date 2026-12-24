@@ -395,6 +395,13 @@
     "Addons": {
       "title": "FlectonePulse <b>Addons</b>",
       "description": "Extend FlectonePulse with additional modules and integrations",
+      "Submit": {
+        "button": "Add addon",
+        "title": "Submit your addon",
+        "description": "To add your addon to the list, reach out to us in Discord with a link to the project, an icon, and a short description.",
+        "close": "Close",
+        "openDiscord": "Open Discord"
+      },
       "byAuthor": "by {author}",
       "notFound": "Nothing was found for your query",
       "empty": "No addons available yet",
