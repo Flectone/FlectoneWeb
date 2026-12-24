@@ -41,7 +41,7 @@ export default async function PulseHomePage({
 
       {latestChangelog && (
         <section id="download" className="container mx-auto scroll-mt-24">
-          <VersionCard item={latestChangelog} isLatest compact />
+          <VersionCard item={latestChangelog} compact />
         </section>
       )}
 

@@ -4,12 +4,8 @@ import { type MouseEvent, useEffect, useState } from "react"
 import { useLocale } from "next-intl"
 import {
   Carousel,
-  CarouselBreadcrumbs,
   CarouselContent,
-  CarouselControls,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/components/ui/carousel"
 import {
   AddonCard,
@@ -142,11 +138,6 @@ export default function AddonsCarousel() {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselControls>
-          <CarouselPrevious />
-          <CarouselBreadcrumbs />
-          <CarouselNext />
-        </CarouselControls>
       </Carousel>
 
       <AddonConsentDialog

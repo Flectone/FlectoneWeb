@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, type ReactNode, useContext } from "react"
+import { createContext, type ReactNode, useContext, useMemo } from "react"
 import type { ModuleDefinition } from "./bundle-types"
 
 export type EditorPlatform = "minecraft" | "hytale"
@@ -85,10 +85,13 @@ export function EditorPlatformProvider({
   platform: EditorPlatform
   children: ReactNode
 }) {
+  const value = useMemo(
+    () => ({ platform, isHytale: platform === "hytale" }),
+    [platform]
+  )
+
   return (
-    <EditorPlatformContext.Provider
-      value={{ platform, isHytale: platform === "hytale" }}
-    >
+    <EditorPlatformContext.Provider value={value}>
       {children}
     </EditorPlatformContext.Provider>
   )

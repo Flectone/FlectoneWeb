@@ -175,8 +175,8 @@ export default function Changelog({ items }: ChangelogProps) {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      {visibleItems.map((item, index) => (
-        <VersionCard key={item.version} item={item} isLatest={index === 0} />
+      {visibleItems.map((item) => (
+        <VersionCard key={item.version} item={item} />
       ))}
 
       {hasMore && (

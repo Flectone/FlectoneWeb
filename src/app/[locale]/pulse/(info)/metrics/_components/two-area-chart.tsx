@@ -44,11 +44,17 @@ export function TwoAreaChartComponent({
   const locale = useLocale() === "ru" ? "ru-RU" : "en-US"
 
   useEffect(() => {
+    const controller = new AbortController()
+
     const fetchData = async () => {
       try {
         const [firstRes, secondRes] = await Promise.all([
-          fetch(METRICS_API_BASE_URL + firstAreaPath),
-          fetch(METRICS_API_BASE_URL + secondAreaPath),
+          fetch(METRICS_API_BASE_URL + firstAreaPath, {
+            signal: controller.signal,
+          }),
+          fetch(METRICS_API_BASE_URL + secondAreaPath, {
+            signal: controller.signal,
+          }),
         ])
         if (!firstRes.ok || !secondRes.ok) {
           return
@@ -69,16 +75,26 @@ export function TwoAreaChartComponent({
             }
           }
         )
-        setData(mergedArray.slice(1, -1))
+        if (!controller.signal.aborted) {
+          setData(mergedArray.slice(1, -1))
+        }
       } catch (error) {
-        console.error("Fetch error:", error)
-        toast.add({ type: "error", description: String(error) })
+        if (!controller.signal.aborted) {
+          console.error("Fetch error:", error)
+          toast.add({ type: "error", description: String(error) })
+        }
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
       }
     }
 
     fetchData()
+
+    return () => {
+      controller.abort()
+    }
   }, [firstAreaPath, secondAreaPath])
 
   return (

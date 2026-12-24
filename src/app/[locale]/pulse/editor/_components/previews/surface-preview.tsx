@@ -23,6 +23,7 @@ import {
 } from "../../_lib/minimessage-helper"
 import type { DestinationValue, ToastStyle } from "../../_lib/types"
 import {
+  HYTALE_STAGE_PCT_PER_BLOCK,
   Hytale3DPlayer,
   Minecraft3DPlayer,
   PLAYER_FEET_PCT,
@@ -729,7 +730,8 @@ export function LiveMinecraftSurfacePreview({
     scale: number
   ) =>
     isHytale
-      ? PLAYER_FEET_PCT + (offsetY + 0.08 + row * space) * STAGE_PCT_PER_BLOCK
+      ? PLAYER_FEET_PCT +
+        (offsetY + 0.08 + row * space) * HYTALE_STAGE_PCT_PER_BLOCK
       : PLAYER_HEAD_TOP_PCT +
         (offsetY + row * space * scale) * STAGE_PCT_PER_BLOCK
 

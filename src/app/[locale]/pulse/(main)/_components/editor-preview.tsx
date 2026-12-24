@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   Gauge,
   List,
@@ -20,6 +20,10 @@ import type {
 } from "../../editor/_lib/bundle-types"
 import { localizeModule } from "../../editor/_lib/editor-i18n"
 import { EditorPlatformProvider } from "../../editor/_lib/editor-platform"
+import {
+  setActiveEditorPlatform,
+  setActiveSessionMedia,
+} from "../../editor/_lib/minimessage-helper"
 import { MODULE_MAP } from "../../editor/_lib/module-catalog"
 import { EditorScopedStyles } from "../../editor/_components/editor-scoped-styles"
 import {
@@ -64,7 +68,11 @@ export default function EditorPreview({
   const locale = useLocale()
   const uiLocale = locale === "en" ? "en" : "ru"
 
-  const [bundle, setBundle] = useState<PulseConfigBundle>(initialBundle)
+  const [bundle, setBundle] = useState<PulseConfigBundle>(() => {
+    setActiveEditorPlatform("minecraft")
+    setActiveSessionMedia({}, {}, {})
+    return initialBundle
+  })
   const [activeModule, setActiveModule] = useState<ShowcaseModule>("msg_chat")
   const [uploadedImages, setUploadedImages] = useState<Record<string, string>>(
     {}
@@ -78,8 +86,17 @@ export default function EditorPreview({
     []
   )
 
+  useEffect(() => {
+    setActiveEditorPlatform("minecraft")
+    setActiveSessionMedia({}, {}, uploadedImages)
+  }, [uploadedImages])
+
   const uploadImage = useCallback((fileName: string, dataUri: string) => {
-    setUploadedImages((prev) => ({ ...prev, [fileName]: dataUri }))
+    setUploadedImages((prev) => {
+      const next = { ...prev, [fileName]: dataUri }
+      setActiveSessionMedia({}, {}, next)
+      return next
+    })
     setMediaRevision((prev) => prev + 1)
   }, [])
 
@@ -163,7 +180,7 @@ export default function EditorPreview({
                   </div>
                 </div>
 
-                <div className="fp-editor-root min-w-0 lg:col-span-8 lg:h-[744px] lg:overflow-y-auto">
+                <div className="fp-editor-root fp-scroll min-w-0 lg:col-span-8 lg:h-[744px] lg:overflow-y-auto">
                   <EditorScopedStyles />
                   {activeModule === "msg_chat" && (
                     <BundleChatStudio

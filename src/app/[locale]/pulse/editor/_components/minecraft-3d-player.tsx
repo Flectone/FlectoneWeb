@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 export const PLAYER_FEET_PCT = 8.85
 export const PLAYER_HEAD_TOP_PCT = 56.73
 export const STAGE_PCT_PER_BLOCK = 23.94
+export const HYTALE_STAGE_PCT_PER_BLOCK = 26.6
 
 const THEFASER_SKIN_PRIMARY =
   "https://textures.minecraft.net/texture/2171ce5c31c22d66cbe6fe5a20ae8edf3b5925774b9ca83d2e953ad0ca18f53c"

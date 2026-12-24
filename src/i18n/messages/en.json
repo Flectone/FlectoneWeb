@@ -36,13 +36,6 @@
       "applicationName": "Flectone",
       "keywords": "flectone, Flectone, plugin, minecraft plugin, chat plugin, minecraft chat plugin, chat, minecraft, flectonepulse",
       "image": "/assets/flectone_logo.png",
-      "Download": {
-        "title": "Download | FlectonePulse",
-        "description": "Download FlectonePulse right now and start configuring your server!",
-        "applicationName": "FlectonePulse",
-        "keywords": "download flectonepulse, download flectonepulse, download chat plugin, download minecraft chat plugin, download chat, download minecraft, download flectone, download flectone",
-        "image": "/assets/flectone_logo.png"
-      },
       "Metrics": {
         "title": "Analytics | FlectonePulse",
         "description": "This page contains key server performance graphs",
@@ -182,20 +175,13 @@
       "vault": "FlectoneVault"
     },
     "HeroCard": {
-      "badge": "since 2019 ● open source",
       "title": "Flectone",
       "description": "Free projects and tools for Minecraft and Hytale"
     },
-    "more": "Learn more",
     "archive": "Archive",
     "FlectonePulse": {
       "title": "Pulse",
-      "description": "A project for configuring server messages",
-      "Badges": {
-        "versions": "1.8.8+",
-        "commands": "50+ commands",
-        "integrations": "30+ integrations"
-      }
+      "description": "A project for configuring server messages"
     },
     "Members": {
       "title": "The <b>Flectone</b> Team",
@@ -334,130 +320,28 @@
     "HeaderLinks": {
       "documentation": "Documentation",
       "editor": "Editor",
-      "analytics": "Analytics",
-      "changelog": "Changelog",
-      "addons": "Addons",
-      "download": "Download"
+      "addons": "Addons"
     },
     "Main": {
       "HeroCard": {
-        "badge": "Plugin for Minecraft and Hytale",
         "slogan": "Every message under <b>your</b> control!",
         "description": "Configure chat, commands, TAB, and integrations without a dozen third-party plugins",
         "support": "Support",
         "editor": "Editor",
         "documentation": "Documentation",
-        "addons": "Addons",
-        "download": "Download"
-      },
-      "Stats": {
-        "commands": "Сhat commands",
-        "integrations": "Integrations",
-        "versions": "Minecraft versions",
-        "messages": "Types of messages"
-      },
-      "Features": {
-        "title": "What <b>FlectonePulse</b> can do",
-        "description": "Scroll through and check documentation for any of these features",
-        "button": "Go to documentation",
-        "more": "Learn more",
-        "Format": {
-          "title": "Text formatting",
-          "description": "Gradients, rainbow, animations, and colors in any message. From version 1.8.8 to the latest"
-        },
-        "Command": {
-          "title": "Over 30 interesting commands",
-          "description": "Make chat more convenient to use. Players can also use built-in mini-games"
-        },
-        "Integration": {
-          "title": "Integration with other projects",
-          "description": "Allow players to communicate across different platforms. Full integrations with Discord, Twitch, and Telegram"
-        },
-        "Symbol": {
-          "title": "Emoji and symbols",
-          "description": "Players can find and paste Unicode symbols directly in chat by category"
-        },
-        "Status": {
-          "title": "MOTD and server icon",
-          "description": "Description, icon, version, and list of players for the server"
-        }
-      },
-      "Modules": {
-        "title": "Everything split into <b>modules</b>",
-        "description": "Each module is configured or disabled separately. Here are the main ones",
-        "Chat": {
-          "title": "Chats and their types",
-          "description": "Local, global, and world chat. Each has its own format, radius, and permissions"
-        },
-        "Minigame": {
-          "title": "Chat mini-games",
-          "description": "Minesweeper, dice, rock-paper-scissors, and magic 8-ball right in messages"
-        },
-        "Moderation": {
-          "title": "Message filters",
-          "description": "Profanity, caps, flood, and repetitions will be corrected or removed automatically by the plugin"
-        },
-        "Destination": {
-          "title": "Where the message goes",
-          "description": "Chat, titles, actionbar, bossbar, or popup notification – your choice"
-        },
-        "Tab": {
-          "title": "TAB and scoreboard",
-          "description": "Header, footer, player names, sidebar, and values under the nickname"
-        },
-        "Vanilla": {
-          "title": "Vanilla events",
-          "description": "Joins, leaves, deaths, and welcomes – all system messages under control"
-        },
-        "Replacement": {
-          "title": "Message replacements",
-          "description": "Held item, skin, coordinates, links, and stats right in chat"
-        },
-        "Object": {
-          "title": "Custom textures",
-          "description": "Add images and icons to chat, MOTD, and interface via objects"
-        },
-        "Bubble": {
-          "title": "In-world messages",
-          "description": "Text bubbles above heads and a tooltip when clicking a player"
-        },
-        "Punishment": {
-          "title": "Punishments",
-          "description": "Mutes, bans, kicks, and warnings with custom reasons and history"
-        }
-      },
-      "Download": {
-        "title": "Download for <b>free</b>",
-        "description": "Choose a convenient platform — the file is the same everywhere",
-        "minecraft": "Download for <b>Minecraft</b>",
-        "hytale": "Download for <b>Hytale</b>",
-        "latestrelease": "Latest release",
-        "devbuilds": "Snapshot versions",
-        "download": "Download"
-      },
-      "Addons": {
-        "title": "Community <b>addons</b>",
-        "label": "Community addons",
-        "description": "Extensions that expand the capabilities of FlectonePulse",
-        "button": "All addons"
+        "addons": "Addons"
       },
       "Metrics": {
-        "title": "Analytics <b>right now</b>",
-        "description": "How many servers and players are using FlectonePulse",
-        "button": "Go to analytic",
         "serverCount": "Servers",
         "playerCount": "Players",
         "activity": "Activity"
       },
       "Editor": {
-        "title": "Configure in the <b>web editor</b>",
         "cardTitle": "Web config editor",
         "cardDescription": "Configure all FlectonePulse modules right in your browser and see the result live",
-        "openButton": "Open editor",
-        "defaultMessage": "Selling mending elytra for 12 diamonds!"
+        "openButton": "Open editor"
       },
       "Changelog": {
-        "title": "Latest <b>update</b>",
         "allChanges": "All changes"
       }
     },
@@ -500,11 +384,9 @@
       "title": "Changelog",
       "description": "All changes for each version of FlectonePulse",
       "version": "Version",
-      "latest": "Latest",
       "warning": "Warning",
       "loadMore": "Load more",
       "download": "Download",
-      "github": "Github",
       "features": "Features",
       "refactors": "Refactors",
       "bugFixes": "Bug Fixes",
@@ -516,7 +398,6 @@
       "byAuthor": "by {author}",
       "notFound": "Nothing was found for your query",
       "empty": "No addons available yet",
-      "errorTitle": "Loading error",
       "error": "Failed to load addons list",
       "retry": "Retry",
       "Consent": {

@@ -346,7 +346,6 @@ export function DownloadVersionButton({
 
 interface VersionCardProps {
   item: ChangelogItem
-  isLatest?: boolean
   compact?: boolean
 }
 

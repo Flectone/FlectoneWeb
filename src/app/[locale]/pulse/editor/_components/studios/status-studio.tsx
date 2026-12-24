@@ -432,7 +432,8 @@ export function BundleStatusStudio({
         : t("statusStudio.incompatibleVersionText")
 
   return (
-    <ModuleWorkspace
+    <>
+      <ModuleWorkspace
       header={
         <ModulePageHeader
           title={t("statusStudio.serverStatus")}
@@ -673,47 +674,6 @@ export function BundleStatusStudio({
               placeholder="server-icon.png"
               onChange={(next) => updateStatusCfg(["icon", "values"], next)}
             />
-            <input
-              ref={iconFileInputRef}
-              type="file"
-              accept="image/png"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                e.target.value = ""
-                if (!file) return
-                void readPngFileAsDataUri(file, {
-                  exactWidth: 64,
-                  exactHeight: 64,
-                }).then((loaded) => {
-                  if (!loaded.ok) {
-                    toast.add({
-                      type: "error",
-                      description:
-                        loaded.error === "exact_size"
-                          ? t("statusStudio.iconMustBe64x64")
-                          : t("statusStudio.pngOnlyError"),
-                    })
-                    return
-                  }
-                  uploadImage(loaded.fileName, loaded.dataUri)
-                  const nextIcons = [
-                    loaded.fileName,
-                    ...iconValues.filter(
-                      (v) => v.toLowerCase() !== loaded.fileName.toLowerCase()
-                    ),
-                  ]
-                  onUpdateBundle((prev) => ({
-                    ...prev,
-                    message: setAtSegments(
-                      setAtSegments(prev.message, ["status", "icon", "enable"], true),
-                      ["status", "icon", "values"],
-                      nextIcons
-                    ),
-                  }))
-                })
-              }}
-            />
             <Button
               type="button"
               size="sm"
@@ -737,5 +697,47 @@ export function BundleStatusStudio({
         </>
       }
     />
+      <input
+        ref={iconFileInputRef}
+        type="file"
+        accept="image/png"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ""
+          if (!file) return
+          void readPngFileAsDataUri(file, {
+            exactWidth: 64,
+            exactHeight: 64,
+          }).then((loaded) => {
+            if (!loaded.ok) {
+              toast.add({
+                type: "error",
+                description:
+                  loaded.error === "exact_size"
+                    ? t("statusStudio.iconMustBe64x64")
+                    : t("statusStudio.pngOnlyError"),
+              })
+              return
+            }
+            uploadImage(loaded.fileName, loaded.dataUri)
+            const nextIcons = [
+              loaded.fileName,
+              ...iconValues.filter(
+                (v) => v.toLowerCase() !== loaded.fileName.toLowerCase()
+              ),
+            ]
+            onUpdateBundle((prev) => ({
+              ...prev,
+              message: setAtSegments(
+                setAtSegments(prev.message, ["status", "icon", "enable"], true),
+                ["status", "icon", "values"],
+                nextIcons
+              ),
+            }))
+          })
+        }}
+      />
+    </>
   )
 }
