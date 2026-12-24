@@ -1,8 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { ExternalLink } from "lucide-react"
 import { useLocale } from "next-intl"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
+import { Link } from "@/i18n/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   ChartContainer,
@@ -24,12 +26,14 @@ export function TwoAreaChartComponent({
   firstAreaPath,
   secondAreaPath,
   title,
+  titleHref,
   firstAreaLabel,
   secondAreaLabel,
 }: {
   firstAreaPath: string
   secondAreaPath: string
   title: string
+  titleHref?: string
   firstAreaLabel: string
   secondAreaLabel: string
 }) {
@@ -100,8 +104,24 @@ export function TwoAreaChartComponent({
   return (
     <Card className="h-full w-full border shadow-none ring-0">
       <CardHeader className="flex items-center justify-between border-b">
-        <CardTitle>
-          {loading ? <Skeleton className="h-6 w-25" /> : title}
+        <CardTitle
+          className={
+            titleHref ? "text-lg leading-tight font-bold sm:text-xl" : undefined
+          }
+        >
+          {loading ? (
+            <Skeleton className="h-6 w-25" />
+          ) : titleHref ? (
+            <Link
+              href={titleHref}
+              className="group inline-flex items-center gap-1.5 transition-colors hover:text-primary"
+            >
+              <span>{title}</span>
+              <ExternalLink className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+            </Link>
+          ) : (
+            title
+          )}
         </CardTitle>
         <div className="flex gap-4">
           {(["firstValue", "secondValue"] as const).map((chart) => {
@@ -115,10 +135,10 @@ export function TwoAreaChartComponent({
               )
             }
             return (
-              <div key={chart} className="flex items-end gap-1">
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <div
-                    className="h-2 w-2 rounded-xs"
+              <div key={chart} className="flex items-baseline gap-1.5">
+                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <span
+                    className="size-2.5 shrink-0 rounded-xs"
                     style={{ backgroundColor: chartConfig[chart].color }}
                   />
                   {chartConfig[chart].label}

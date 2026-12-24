@@ -48,6 +48,7 @@ export default async function PulseHomePage({
       <section className="container mx-auto">
         <TwoAreaChartComponent
           title={t("Metrics.activity")}
+          titleHref="/pulse/metrics"
           firstAreaPath="serverCount"
           secondAreaPath="playerCount"
           firstAreaLabel={t("Metrics.serverCount")}
