@@ -17,6 +17,7 @@
     "refactors": [
       "Removed support for legacy `&@` gradients",
       "Removed the built-in Spark web server; `/flectonepulse editor` now works through the website",
+      "Merged export and import in `/flectonepulse` into `export` and `import`",
       "Removed `executor.stall_timeout` from `config.yml`",
       "Vanilla translations and sprite atlases are now fetched directly from Mojang",
       "In Minecraft, `visible_to_self` is now disabled by default for `bubble` and `nameplate`",
