@@ -59,7 +59,7 @@ How does it work? First, the plugin creates a message internally and obtains a `
 
 <Callout type="warn" title="Warning">
 
-For this to work, the server must be running `Paper` or its fork, or `Fabric`, or `NeoForge`. On `Sponge`, you need to configure `commands.aliases` in the file `config/sponge/sponge.conf`, for example `me=flectonepulse`
+For this to work, the server must be running `Paper` or its fork, or `Fabric`, or `NeoForge`
 
 </Callout>
 
@@ -78,11 +78,17 @@ When enabled, issues may arise with plugins/mods that interact with the player d
 If enabled, `FlectonePulse` will remove and re-add its own commands upon `/flectonepulse reload`. This can cause `tps` and `mspt` drops due to the large number of packets, so it's better to disable this setting if you encounter such an issue.
 
 
-If disabled, to properly disable a command from `FlectonePulse` (in `commands.yml`), the server will need to be restarted.
+If disabled, to properly disable a command from `FlectonePulse` (in `command.yml`), the server will need to be restarted.
 
 ### `vanilla_commands_to_remove`
 
 A list of commands **not** from `FlectonePulse` that should be disabled when the server starts. This makes it possible to replace already occupied commands, such as `/me` or `/ban`
+
+<Callout type="info" title="Information">
+
+On `Sponge`, you need to configure `commands.aliases` in the file `config/sponge/sponge.conf`, for example `me=flectonepulse`
+
+</Callout>
 
 <br></br>
 

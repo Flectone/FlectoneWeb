@@ -240,7 +240,6 @@ format:
     destination:
       type: "TOAST"
       icon: "minecraft:bell"
-      subtext: ""
       style: "TASK"
     sound:
       enable: true

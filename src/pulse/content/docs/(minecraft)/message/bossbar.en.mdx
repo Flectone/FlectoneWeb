@@ -46,18 +46,18 @@ The key is the boss bar name (e.g., `entity.minecraft.ender_dragon`), and the va
     For example, I want a chat message saying "It's a dragon!" to appear when a player enters the dragon's boss bar zone.
     ```yaml
     announce:
-    entity.minecraft.ender_dragon:
-    destination:
-    type: "CHAT"
-    sound:
-    enable: false
+      entity.minecraft.ender_dragon:
+        destination:
+          type: "CHAT"
+        sound:
+          enable: false
     ```
 
     The message must also be added to the localization:
 
     ```yaml
     announce:
-    entity.minecraft.ender_dragon: "It's a dragon!"
+      entity.minecraft.ender_dragon: "It's a dragon!"
     ```
 </Callout>
 
@@ -73,3 +73,7 @@ The key is the boss bar name (e.g., `entity.minecraft.ender_dragon`), and the va
 <include>../../../../files/minecraft/permission.yml#bossbar</include>
 
 <include>../../../../parts/permission/permissionTier3.en.mdx</include>
+
+### `types`
+
+Permissions to display each boss bar from `types`
